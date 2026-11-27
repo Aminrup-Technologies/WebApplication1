@@ -91,6 +91,7 @@
 | [Security inspectors](modules/security-admin.md) | Present |
 | [Public site](modules/public-site.md) | Present |
 | [Legacy Admin](modules/legacy-admin.md) | Present |
+| [e-LMS Phase-1 blueprint](modules/e-lms-phase1-blueprint.md) | Draft (not implemented; branch `feature/e-lms-phase1`) |
 
 Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/README.md`](business/README.md).
 

@@ -18,3 +18,5 @@ Reverse-document tables from **code and scripts**, not from an assumed schema du
 | SP call list | [stored-procedure-call-contracts.md](stored-procedure-call-contracts.md) |
 
 Payroll sheet tables beyond the SPs on `pyrl_managedashbrd.aspx.cs` are **not** reverse-documented (bodies not in repo). Helpdesk ticket table is only known via `usp_InsertHelpDeskTicket` parameters.
+
+Proposed e-LMS tables are specified only in the Draft [e-LMS Phase-1 blueprint](../modules/e-lms-phase1-blueprint.md). They are not created and have no call sites yet.

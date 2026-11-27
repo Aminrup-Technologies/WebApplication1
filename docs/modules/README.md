@@ -25,3 +25,4 @@ Do not invent modules. Start from [`appendix/repository-inventory.md`](../append
 - [Security inspectors](security-admin.md)
 - [Public site](public-site.md)
 - [Legacy Admin](legacy-admin.md)
+- [e-LMS Phase-1 blueprint](e-lms-phase1-blueprint.md) — Draft. Not built. Not an inventory module.
