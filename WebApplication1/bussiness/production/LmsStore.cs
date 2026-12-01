@@ -1,3 +1,4 @@
+/* When: 2026-12-01 | Why: Correct adjudicated eLMS P1 security and progress-integrity defects | What: Encode learner-facing question text and derive progress mode from persisted topic/player configuration instead of trusting client input. */
 /* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Collections.Generic;
@@ -733,6 +734,11 @@ WHERE en.WorkmanSL = @WorkmanSL AND t.Id = @TopicId",
             DateTime updated = DateTime.MinValue;
             if (topic["ProgressUpdatedOn"] != DBNull.Value) updated = Convert.ToDateTime(topic["ProgressUpdatedOn"]);
             int next = stored;
+            string persistedMode = PlayerKind(Convert.ToString(topic["ContentType"]), Convert.ToString(topic["ContentUrl"]));
+            if (!string.Equals(mode, persistedMode, StringComparison.OrdinalIgnoreCase))
+            {
+                mode = persistedMode;
+            }
             if (string.Equals(mode, "video", StringComparison.OrdinalIgnoreCase) || string.Equals(mode, "youtube", StringComparison.OrdinalIgnoreCase))
             {
                 if (reportedPercent < 0) reportedPercent = 0;

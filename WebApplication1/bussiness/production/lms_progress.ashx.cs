@@ -1,4 +1,6 @@
+/* When: 2026-12-01 | Why: Correct adjudicated eLMS P1 security and progress-integrity defects | What: Encode learner-facing question text and derive progress mode from persisted topic/player configuration instead of trusting client input. */
 using System;
+using System.Data;
 using System.Web;
 using System.Web.SessionState;
 
@@ -34,9 +36,17 @@ namespace WebApplication1.bussiness.production
             int reported;
             int.TryParse(context.Request.Form["topic"], out topicId);
             int.TryParse(context.Request.Form["progress"], out reported);
-            string mode = context.Request.Form["mode"] ?? "";
+            string requestedMode = context.Request.Form["mode"] ?? "";
             string workman = context.Session["WORKMAN"].ToString().Trim();
-            LmsMilestoneResult result = LmsStore.RecordMilestone(workman, topicId, mode, reported);
+            DataRow topic = LmsStore.LearnerTopic(workman, topicId);
+            string persistedMode = topic == null
+                ? string.Empty
+                : LmsStore.PlayerKind(Convert.ToString(topic["ContentType"]), Convert.ToString(topic["ContentUrl"]));
+            if (!string.Equals(requestedMode, persistedMode, StringComparison.OrdinalIgnoreCase))
+            {
+                requestedMode = persistedMode;
+            }
+            LmsMilestoneResult result = LmsStore.RecordMilestone(workman, topicId, requestedMode, reported);
             bool ok = string.IsNullOrEmpty(result.Message);
             context.Response.Write("{\"ok\":" + (ok ? "true" : "false")
                 + ",\"progress\":" + result.Progress.ToString()

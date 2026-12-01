@@ -4,6 +4,9 @@
     <link href="css/lms.css" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <%
+    /* When: 2026-12-01 | Why: Correct adjudicated eLMS P1 security and progress-integrity defects | What: Encode learner-facing question text and derive progress mode from persisted topic/player configuration instead of trusting client input. */
+    %>
     <div class="right_col lms-page" role="main">
         <div class="page-title modern-page-header"><div class="title_left"><h3>e-LMS</h3></div></div>
         <div class="clearfix"></div>
@@ -38,7 +41,7 @@
                             <ItemTemplate>
                                 <div class="form-group">
                                     <asp:HiddenField ID="hidQuestionId" runat="server" Value='<%# Eval("Id") %>' />
-                                    <strong><%# Eval("QuestionText") %></strong>
+                                    <strong><%#: Eval("QuestionText") %></strong>
                                     <asp:RadioButtonList ID="rblOptions" runat="server"></asp:RadioButtonList>
                                     <asp:CheckBoxList ID="cblOptions" runat="server" Visible="false"></asp:CheckBoxList>
                                 </div>
