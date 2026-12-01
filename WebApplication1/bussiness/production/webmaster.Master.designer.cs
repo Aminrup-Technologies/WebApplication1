@@ -445,6 +445,31 @@ namespace WebApplication1.gentelella_master.production {
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl hlpdsk_view;
         
         /// <summary>
+        /// eLMS control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl eLMS;
+
+        /// <summary>
+        /// LMS_Home control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl LMS_Home;
+
+        /// <summary>
+        /// LMS_MyLearning control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl LMS_MyLearning;
+
+        /// <summary>
+        /// LMS_Admin control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl LMS_Admin;
+
+        /// <summary>
+        /// LMS_Assign control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl LMS_Assign;
+
+        /// <summary>
         /// Analytics control.
         /// </summary>
         /// <remarks>
