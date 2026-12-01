@@ -1,3 +1,4 @@
+/* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Data;
 using System.Web.UI.WebControls;
@@ -23,7 +24,7 @@ namespace WebApplication1.bussiness.production
             }
             if (!IsPostBack)
             {
-                if (Request.QueryString["msg"] != null) lblMsg.Text = Request.QueryString["msg"];
+                if (Request.QueryString["msg"] != null) lblMsg.Text = Server.HtmlEncode(Request.QueryString["msg"]);
                 BindCourses();
                 BindCatalogs();
                 SelectCourseFromQuery();

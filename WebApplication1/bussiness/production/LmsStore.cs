@@ -1,3 +1,4 @@
+/* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -460,10 +461,15 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     SqlParameter[] update = RuleParameters(courseId, ruleName, isActive, designation, category, country, state, region, company, worksite, workman);
                     List<SqlParameter> all = new List<SqlParameter>(update);
                     all.Add(IntParam("@Id", ruleId));
-                    Exec(conn, tx, @"UPDATE dbo.tbl_lms_assignment_rule
+                    int updated = Exec(conn, tx, @"UPDATE dbo.tbl_lms_assignment_rule
 SET RuleName = @RuleName, IsActive = @IsActive, SkillDesignationDB = @SkillDesignationDB, SkillCategoryDB = @SkillCategoryDB,
     WorkCountry = @WorkCountry, WorkState = @WorkState, WorkRegion = @WorkRegion, WorkCompany = @WorkCompany, Worksite_Code = @Worksite_Code
 WHERE Id = @Id AND CourseId = @CourseId", all.ToArray());
+                    if (updated == 0)
+                    {
+                        result.Message = "The rule was not updated. Open it from the list and save again.";
+                        return result;
+                    }
                 }
                 Exec(conn, tx, "DELETE FROM dbo.tbl_lms_rule_employee WHERE RuleId = @RuleId", IntParam("@RuleId", ruleId));
                 for (int i = 0; i < codes.Count; i++)
