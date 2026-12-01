@@ -269,6 +269,7 @@
     <Content Include="bussiness\production\create_supplymemo.aspx" />
     <Content Include="bussiness\production\CSMDocShiftOverview.aspx" />
     <Content Include="bussiness\production\csm_tbtform.aspx" />
+    <Content Include="bussiness\production\css\lms.css" />
     <Content Include="bussiness\production\css\loader.css" />
     <Content Include="bussiness\production\css\Site.css" />
     <Content Include="Content\job360-cockpit.css" />
@@ -323,6 +324,13 @@
     <Content Include="bussiness\production\LiveJOB_pnl.aspx" />
     <Content Include="bussiness\production\Live_overall_pnl.aspx" />
     <Content Include="bussiness\production\login.aspx" />
+    <Content Include="bussiness\production\lms_admin.aspx" />
+    <Content Include="bussiness\production\lms_home.aspx" />
+    <Content Include="bussiness\production\lms_assign.aspx" />
+    <Content Include="bussiness\production\lms_certificate.aspx" />
+    <Content Include="bussiness\production\lms_learn.aspx" />
+    <Content Include="bussiness\production\lms_progress.ashx" />
+    <Content Include="bussiness\production\lms_mylearning.aspx" />
     <Content Include="bussiness\production\magician.aspx" />
     <Content Include="bussiness\production\manage_jobid_v2.aspx" />
     <Content Include="bussiness\production\manage_job_exceptions.aspx" />
@@ -6148,6 +6156,52 @@
       <DependentUpon>create_jobid.aspx</DependentUpon>
     </Compile>
     <Compile Include="bussiness\production\DB_Utility_OH4Y.cs" />
+    <Compile Include="bussiness\production\LmsStore.cs" />
+    <Compile Include="bussiness\production\lms_admin.aspx.cs">
+      <DependentUpon>lms_admin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_admin.aspx.designer.cs">
+      <DependentUpon>lms_admin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_assign.aspx.cs">
+      <DependentUpon>lms_assign.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_assign.aspx.designer.cs">
+      <DependentUpon>lms_assign.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_home.aspx.cs">
+      <DependentUpon>lms_home.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_home.aspx.designer.cs">
+      <DependentUpon>lms_home.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_certificate.aspx.cs">
+      <DependentUpon>lms_certificate.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_certificate.aspx.designer.cs">
+      <DependentUpon>lms_certificate.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_learn.aspx.cs">
+      <DependentUpon>lms_learn.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_learn.aspx.designer.cs">
+      <DependentUpon>lms_learn.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_progress.ashx.cs">
+      <DependentUpon>lms_progress.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\lms_mylearning.aspx.cs">
+      <DependentUpon>lms_mylearning.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\lms_mylearning.aspx.designer.cs">
+      <DependentUpon>lms_mylearning.aspx</DependentUpon>
+    </Compile>
     <Compile Include="bussiness\production\emp_bulkregistration.aspx.cs">
       <DependentUpon>emp_bulkregistration.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

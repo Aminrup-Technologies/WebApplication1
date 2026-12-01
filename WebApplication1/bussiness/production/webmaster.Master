@@ -436,6 +436,15 @@
                                             </ul>
                                         </li>
 
+                                        <li id="eLMS" runat="server" visible="false"><a><i class="fa fa-book"></i>e-LMS<span class="fa fa-chevron-down"></span></a>
+                                            <ul class="nav child_menu">
+                                                <li id="LMS_Home" runat="server" visible="false"><a href="lms_home.aspx">e-LMS</a></li>
+                                                <li id="LMS_MyLearning" runat="server" visible="false"><a href="lms_mylearning.aspx">My Learning</a></li>
+                                                <li id="LMS_Admin" runat="server" visible="false"><a href="lms_admin.aspx">Courses</a></li>
+                                                <li id="LMS_Assign" runat="server" visible="false"><a href="lms_assign.aspx">Assign Courses</a></li>
+                                            </ul>
+                                        </li>
+
                                         <li id="Analytics" runat="server" visible="false"><a><i class="fa fa-edit"></i>Reports & Analytics<span class="fa fa-chevron-down"></span></a>
                                             <ul class="nav child_menu">
                                                 <li id="anlys_musterdeta" runat="server" visible="false"><a href="anlys_musterdeta.aspx">Master Data</a></li>

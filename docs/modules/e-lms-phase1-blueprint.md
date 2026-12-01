@@ -1,6 +1,6 @@
 # e-LMS Phase-1 blueprint
 
-**Status:** Draft. This is the build contract for Phase-1. None of the pages, tables, or the `LMS_ADMIN` code exist in the repo yet.  
+**Status:** Draft decision record. The pages and `LMS_ADMIN` check are implemented on `feature/e-lms-phase1`. Tables exist only after `scripts/create_lms_module.sql` is applied. See [e-lms.md](e-lms.md).  
 **Branch:** `feature/e-lms-phase1`  
 **Base:** `Jul_to_Sep_2026_Suport_N_Dev_Works`  
 **Kind:** Blueprint. Do not treat the proposed tables or pages as reverse-documented evidence.
@@ -160,7 +160,7 @@ Add parent `eLMS` in `bussiness/production/webmaster.Master`, `visible="false"`,
 
 `ApplyPermissions` only shows a parent that is listed in its `switch`. **Verified** in `webmaster.Master.cs`.
 
-`scripts/create_lms_module.sql` seeds permission code `LMS_ADMIN` into `tlb_permissions`. Admin pages call `AuthorizationService.CanAccess`. `USERTYPE == Admin` already passes `CanAccess`. **Verified** in `App_Code/AuthorizationService.cs`. Other staff need an overlay grant. The script does not invent `tlb_emp_roles` rows. Sidebar rows in `tlb_EmployeePermissions` (`ParentKey = eLMS`, `Emp_PermissionValue` = the role's `RolePermissionDB`) stay commented examples. Hiding a menu item does not block the URL. **Verified** in [role-catalog-and-menus.md](../database/role-catalog-and-menus.md). Learner queries always filter by Session `WORKMAN`. Admin URLs are refused without `LMS_ADMIN`.
+`scripts/create_lms_module.sql` seeds permission code `LMS_ADMIN` into `tlb_permissions` when that table already exists. Admin pages call `AuthorizationService.CanAccess`. `CanAccess` returns true for `LMS_ADMIN` when `USERTYPE` is Admin. That Admin short-circuit is only for this code. Other staff need an overlay grant. The script does not invent `tlb_emp_roles` rows. Sidebar rows in `tlb_EmployeePermissions` (`ParentKey = eLMS`, `Emp_PermissionValue` = the role's `RolePermissionDB`) stay commented examples. Hiding a menu item does not block the URL. **Verified** in [role-catalog-and-menus.md](../database/role-catalog-and-menus.md). Learner queries always filter by Session `WORKMAN`. Admin URLs are refused without `LMS_ADMIN`.
 
 ## Phase-1 acceptance
 

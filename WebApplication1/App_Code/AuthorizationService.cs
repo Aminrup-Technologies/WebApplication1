@@ -40,6 +40,7 @@ namespace WebApplication1.bussiness.production
         public const string LegacyPayrollDashboard = "LEGACY_PAYROLL_DASHBOARD";
         public const string LegacyAttachManpower = "LEGACY_ATTACH_MANPOWER";
         public const string LegacyExpenseHeads = "LEGACY_EXPENSE_HEADS";
+        public const string LmsAdmin = "LMS_ADMIN";
     }
 
     public static class AuthorizationService
@@ -108,6 +109,11 @@ namespace WebApplication1.bussiness.production
                 return DescribeSwitchUser(session).Granted;
             }
 
+            if (string.Equals(code, AuthorizationFeatureCodes.LmsAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
+            {
+                return true;
+            }
+
             if (MatchesLegacyModuleAuthority(session, code)) return true;
 
             string overlaySource;
@@ -164,7 +170,8 @@ namespace WebApplication1.bussiness.production
                 AuthorizationFeatureCodes.UserAdmin,
                 AuthorizationFeatureCodes.LegacyPayrollDashboard,
                 AuthorizationFeatureCodes.LegacyAttachManpower,
-                AuthorizationFeatureCodes.LegacyExpenseHeads
+                AuthorizationFeatureCodes.LegacyExpenseHeads,
+                AuthorizationFeatureCodes.LmsAdmin
             };
         }
 
@@ -291,6 +298,14 @@ namespace WebApplication1.bussiness.production
                 item.Granted = true;
                 item.Source = SourceModuleException;
                 item.Detail = "USERTYPE Admin or Office Staff (module-local).";
+                return item;
+            }
+
+            if (string.Equals(code, AuthorizationFeatureCodes.LmsAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
+            {
+                item.Granted = true;
+                item.Source = SourceUserType;
+                item.Detail = "USERTYPE Admin.";
                 return item;
             }
 

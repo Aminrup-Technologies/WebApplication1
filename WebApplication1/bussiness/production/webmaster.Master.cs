@@ -55,6 +55,15 @@ namespace WebApplication1.gentelella_master.production
                     // 3. Load and Apply Permissions
                     DataTable permissions = LoadPermissions(Session["RolePermissionDB"].ToString());
                     ApplyPermissions(permissions);
+                    if (AuthorizationService.CanAccess(AuthorizationFeatureCodes.LmsAdmin))
+                    {
+                        eLMS.Visible = true;
+                        LMS_Home.Visible = true;
+                        LMS_MyLearning.Visible = true;
+                        LMS_Admin.Visible = true;
+                        LMS_Assign.Visible = true;
+                    }
+                    if (eLMS.Visible) LMS_Home.Visible = true;
                 }
             }
         }
@@ -150,6 +159,7 @@ namespace WebApplication1.gentelella_master.production
                         case "Expenses": Expenses.Visible = parentVisibility[parentKey]; break;
                         case "Helpdesk": Helpdesk.Visible = parentVisibility[parentKey]; break;
                         case "Analytics": Analytics.Visible = parentVisibility[parentKey]; break;
+                        case "eLMS": eLMS.Visible = parentVisibility[parentKey]; break;
                     }
                 }
 
