@@ -18,6 +18,8 @@
     <add key="SwitchUserAuthorizedUsers" value="J8" />
     <!-- Optional target WorkmanSL allowlist. Empty or exactly * = any Active employee. A comma-separated CSV restricts switch targets to those codes only. Independent of who may initiate (SwitchUserAuthorizedUsers). -->
     <add key="SwitchUserAuthorizedTargets" value="" />
+    <!-- WorkmanSL CSV for attach_manpower: grants LEGACY_ATTACH_MANPOWER via config AND skips ExactRegionMatch (JOBID-only ownership). Hardcoded J8/A84/K208/N21 still get the feature without region exemption unless listed here. Example: J8,J1 -->
+    <add key="AttachManpowerRegionExemptUsers" value="" />
     <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
     <add key="TimeThresholdHours" value="72" />
     <add key="F17_GrossBreaker_KPO" value="18500" />

@@ -8,6 +8,11 @@
  *      Office Staff who are not on that allowlist cannot impersonate.
  *      IsAdmin() is USERTYPE == Admin only. DescribeIdentity evaluates another employee
  *      through the same gates and restores the live Session.
+ *
+ * WHEN: 2026-12-02
+ * WHY: Attach manpower region exemption for named operators (J8/J1) without widening all hardcoded holders.
+ * WHAT: LEGACY_ATTACH_MANPOWER ConfigKeyFor → AttachManpowerRegionExemptUsers. Same CSV grants
+ *      CanAccess and IsAttachManpowerRegionExempt (attach_manpower skips ExactRegionMatch).
  */
 
 using System;
@@ -56,6 +61,12 @@ namespace WebApplication1.bussiness.production
         public const string SourceNone = "NONE";
 
         public const string OfficeStaffUserType = "Office Staff";
+
+        /// <summary>
+        /// AppSettings CSV of WorkmanSL values that receive LEGACY_ATTACH_MANPOWER via config
+        /// and may open attach_manpower jobs without ExactRegionMatch.
+        /// </summary>
+        public const string AttachManpowerRegionExemptUsersAppSetting = "AttachManpowerRegionExemptUsers";
 
         public static bool IsAuthenticated()
         {
@@ -139,6 +150,23 @@ namespace WebApplication1.bussiness.production
             if (HasOverlayPermission(session, code, out overlayIgnored)) return true;
             if (IsWorkmanOnConfigAllowlist(session, code)) return true;
             return IsWorkmanOnHardcodedList(session, code);
+        }
+
+        /// <summary>
+        /// Effective WORKMAN is on AttachManpowerRegionExemptUsers. Used by attach_manpower
+        /// to skip ExactRegionMatch after CanAccess(LEGACY_ATTACH_MANPOWER) succeeds.
+        /// </summary>
+        public static bool IsAttachManpowerRegionExempt()
+        {
+            return IsAttachManpowerRegionExempt(CurrentSession());
+        }
+
+        public static bool IsAttachManpowerRegionExempt(HttpSessionState session)
+        {
+            if (session == null) return false;
+            return IsWorkmanInCsv(
+                Read(session, SessionKeys.WorkmanSL),
+                ConfigurationManager.AppSettings[AttachManpowerRegionExemptUsersAppSetting]);
         }
 
         public static IList<EffectivePermission> GetEffectivePermissions()
@@ -473,6 +501,10 @@ namespace WebApplication1.bussiness.production
             if (string.Equals(code, AuthorizationFeatureCodes.PayrollOverride, StringComparison.OrdinalIgnoreCase))
             {
                 return "PayrollAuthorizedUsers";
+            }
+            if (string.Equals(code, AuthorizationFeatureCodes.LegacyAttachManpower, StringComparison.OrdinalIgnoreCase))
+            {
+                return AttachManpowerRegionExemptUsersAppSetting;
             }
             return "";
         }
