@@ -14,9 +14,9 @@
     <add key="AutoLogoutRedirectUrl" value="https://atswork.in/" />
     <add key="vs:EnableBrowserLink" value="false" />
     <add key="PayrollAuthorizedUsers" value="J8" />
-    <!-- Used by ImpersonationAudit.CanImpersonate / Switch User. Comma-separated WorkmanSL allowlist. -->
+    <!-- WorkmanSL codes allowed to initiate Switch User. Each listed operator may switch into any Active employee unless SwitchUserAuthorizedTargets is a restrictive CSV. -->
     <add key="SwitchUserAuthorizedUsers" value="J8" />
-    <!-- Target WorkmanSL codes that may be switched into. Comma-separated. Independent of SwitchUserAuthorizedUsers. Empty allows no targets. A value of exactly * allows any Active employee. -->
+    <!-- Optional target WorkmanSL allowlist. Empty or exactly * = any Active employee. A comma-separated CSV restricts switch targets to those codes only. Independent of who may initiate (SwitchUserAuthorizedUsers). -->
     <add key="SwitchUserAuthorizedTargets" value="" />
     <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
     <add key="TimeThresholdHours" value="72" />

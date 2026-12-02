@@ -1,4 +1,5 @@
 ﻿/* When: 2026-10-13 | Why: Correct switch-user authentication and logout identity lifecycle defects. | What: Clear stale impersonation state only on fresh authentication and reuse original-identity resolution in alternate logout handlers. */
+/* When: 2026-12-02 | Why: SwitchUserAuthorizedUsers alone should find any Active employee. | What: SearchActiveEmployeesForSwitch skips the target IN-list when Targets is empty or *, and still requires a search term. A non-empty Targets CSV still filters to listed WorkmanSLs. */
 /* When: 2026-11-27 | Why: J1 must be able to switch to any Active employee without listing every WorkmanSL. | What: SearchActiveEmployeesForSwitch skips the target IN-list when SwitchUserAuthorizedTargets is exactly *, and still requires a search term. An empty list still returns no rows. */
 /* When: 2026-09-29 | Why: SU-P1-01 — the shared employee-session writer must establish USTATE, SKIL, and DESG from the same row columns homepage_v2 already uses, so a switched or restored session cannot keep the previous employee's scope. | What: ApplySessionFromEmployeeRow now assigns USTATE from WorkState, SKIL from SkillCategory, and DESG from SkillDesignation beside the existing STATE, U_SKILL, and U_DESG writes. No second writer. */
 /*
@@ -162,10 +163,6 @@ namespace WebApplication1.bussiness.production
 
             bool allowAnyTarget = ImpersonationAudit.AllowsAnySwitchTarget();
             string[] authorizedTargets = ImpersonationAudit.ReadAllowlistCodes(ImpersonationAudit.AuthorizedTargetsAppSetting);
-            if (!allowAnyTarget && authorizedTargets.Length == 0)
-            {
-                return new DataTable();
-            }
 
             List<string> filters = new List<string>();
             filters.Add("WorkStatus = @WorkStatus");
@@ -174,6 +171,11 @@ namespace WebApplication1.bussiness.production
 
             if (!allowAnyTarget)
             {
+                if (authorizedTargets.Length == 0)
+                {
+                    return new DataTable();
+                }
+
                 List<string> targetParameterNames = new List<string>();
                 for (int i = 0; i < authorizedTargets.Length; i++)
                 {
