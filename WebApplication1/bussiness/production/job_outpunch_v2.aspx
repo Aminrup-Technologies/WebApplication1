@@ -396,6 +396,11 @@
                                                     <div class="col-lg-2 col-md-4 col-12 form-group mb-3">
                                                         <label class="top-label">Attn Code <span class="req-star">*</span></label>
                                                         <asp:DropDownList ID="DDL_AttenCode" runat="server" CssClass="form-control modern-input"></asp:DropDownList>
+                                                        <asp:RequiredFieldValidator ID="RFV_AttenCode" ValidationGroup="PunchOUT_Button" runat="server"
+                                                            CssClass="text-danger small d-block mt-1" Display="Dynamic"
+                                                            ErrorMessage="Attendance code is required" ForeColor="Red"
+                                                            ControlToValidate="DDL_AttenCode" SetFocusOnError="true"
+                                                            InitialValue="" ToolTip="Kindly select an attendance code"></asp:RequiredFieldValidator>
                                                     </div>
 
                                                     <div class="col-lg-2 col-md-4 col-12 form-group mb-3">
@@ -416,7 +421,8 @@
                                                             ValidationGroup="PunchOUT_Button"
                                                             CssClass="btn btn-danger btn-modern"
                                                             Style="padding: 10px 25px; font-size: 15px; box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);"
-                                                            OnClientClick="showLoader();" OnClick="btn_punchout_Click" />
+                                                            OnClientClick="if (typeof(Page_ClientValidate) === 'function' && !Page_ClientValidate('PunchOUT_Button')) return false; showLoader();"
+                                                            OnClick="btn_punchout_Click" />
                                                     </div>
                                                 </div>
 

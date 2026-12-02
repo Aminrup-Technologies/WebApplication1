@@ -513,6 +513,17 @@ namespace WebApplication1.bussiness.production
             string outtime = $"{txt_date.Text.Trim()} {txt_time.Text}";
             string intime = txt_inpunchtime.Text;
             DateTime dtout = DateTime.Parse(outtime);
+            string attendanceCode = DDL_AttenCode.SelectedValue == null ? "" : DDL_AttenCode.SelectedValue.Trim();
+
+            // V2 placeholder is ListItem("Please Select Option", ""). Legacy outpunch RFV blocked this;
+            // without a server check, Confirm Punch OUT can persist Present-ready hours with a blank code.
+            if (string.IsNullOrEmpty(attendanceCode))
+            {
+                ShowNotification("Validation Error", "Please select an attendance code before punching OUT.", "error");
+                JobWorkflowLogger.LogAction(DDL_JOBID.SelectedValue, "4. OUT-PUNCH (Blocked)", Session["WORKMAN"].ToString(),
+                    $"- Workman: {lbl_empworkman.Text}\n- Reason: Attendance code was not selected.\n- Attempted Out-Time: {outtime}");
+                return false;
+            }
 
             if (!CanPunchOutWithin32Hours(intime))
             {
@@ -559,7 +570,7 @@ namespace WebApplication1.bussiness.production
                     cmd.Parameters.AddWithValue("@ProvidedOT", txt_ot.Text);
                     cmd.Parameters.AddWithValue("@LastModified", DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss tt"));
                     cmd.Parameters.AddWithValue("@AttendanceStatus", JobStatusConstants.EntryExitExit);
-                    cmd.Parameters.AddWithValue("@AttendanceCode", DDL_AttenCode.SelectedValue);
+                    cmd.Parameters.AddWithValue("@AttendanceCode", attendanceCode);
                     cmd.ExecuteNonQuery();
                 }
 
@@ -570,7 +581,7 @@ namespace WebApplication1.bussiness.production
                                     $"- Out-Time      : {dtout.ToString("yyyy-MM-dd HH:mm")}\n" +
                                     $"- Worked Hours  : {workedhours} (Lunch: {lunchyesno})\n" +
                                     $"- Calc OT       : {emp_calOThrs} | Provided OT: {txt_ot.Text}\n" +
-                                    $"- Attn Code     : {DDL_AttenCode.SelectedValue}";
+                                    $"- Attn Code     : {attendanceCode}";
 
                 JobWorkflowLogger.LogAction(DDL_JOBID.SelectedValue, "4. OUT-PUNCH (Individual)", Session["WORKMAN"].ToString(), logDetails);
                 // =======================================================
