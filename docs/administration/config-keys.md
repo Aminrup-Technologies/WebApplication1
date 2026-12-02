@@ -7,6 +7,8 @@
 | Key | Role |
 | --- | --- |
 | `SwitchUserAuthorizedUsers` | CSV of `WorkmanSL` for Switch User **fallback** (with Admin) |
+| `SwitchUserAuthorizedTargets` | Optional Switch target CSV; empty or `*` = any Active |
+| `AttachManpowerRegionExemptUsers` | CSV of `WorkmanSL` for `attach_manpower`: grants `LEGACY_ATTACH_MANPOWER` via config **and** skips ExactRegionMatch (JOBID-only). Hardcoded J8/A84/K208/N21 keep feature access without region exemption unless listed here. |
 | `PayrollAuthorizedUsers` | CSV for payroll overlay fallbacks |
 | `SmtpUser`, `SmtpPass` | Email (MFA OTP, notifications). Host for helpdesk is **hardcoded** `smtp.zoho.in:587` in `HelpdeskCalls.cs` |
 | `Msg91AuthKey`, `Msg91IntegratedNumber`, `Msg91MfaTemplateName`, `Msg91WhatsAppNamespace`, `Msg91WhatsAppLanguage` | WhatsApp OTP |

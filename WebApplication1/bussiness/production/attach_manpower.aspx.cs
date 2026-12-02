@@ -1,4 +1,5 @@
 ﻿/* When: 2026-11-25 | Why: Enforce destination authorization and correct the approved JOB access and SQL defects. | What: Add fail-closed region ownership checks, parameterize JOBID and WORKMAN queries, correct pending OUT, and enforce authorized JOB write-target consistency on final submit. */
+/* When: 2026-12-02 | Why: Named operators (e.g. J8/J1) must attach manpower cross-region under Switch User without weakening every hardcoded holder. | What: AttachManpowerRegionExemptUsers CSV grants LEGACY_ATTACH via config and skips ExactRegionMatch; Bind_JOBIDDetails uses authorized JOB_Region from ownership resolve. */
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,8 +37,9 @@ namespace WebApplication1.bussiness.production
         }
 
         /// <summary>
-        /// Authenticated AND CanAccess(LegacyAttachManpower) AND ValidJOB AND ExactRegionMatch.
-        /// Ownership: exactly one tbl_jobs row for JOBID=@JOBID AND JOB_Region=@Region.
+        /// Authenticated AND CanAccess(LegacyAttachManpower) AND ValidJOB AND
+        /// (ExactRegionMatch OR AttachManpowerRegionExemptUsers).
+        /// Ownership: exactly one tbl_jobs row for JOBID=@JOBID[, JOB_Region=@Region].
         /// </summary>
         private bool TryEnsureAuthorizedJob(string jobid, out string authorizedJobId)
         {
@@ -48,6 +50,7 @@ namespace WebApplication1.bussiness.production
         /// <summary>
         /// Same as TryEnsureAuthorizedJob(jobid, out authorizedJobId), also returning
         /// JOB_Region from the authorized tbl_jobs row (not from ViewState/labels).
+        /// Region-exempt operators resolve by JOBID only; others require Session REGION match.
         /// </summary>
         private bool TryEnsureAuthorizedJob(string jobid, out string authorizedJobId, out string authorizedJobRegion)
         {
@@ -72,9 +75,11 @@ namespace WebApplication1.bussiness.production
                 return false;
             }
 
+            bool regionExempt = AuthorizationService.IsAttachManpowerRegionExempt();
+
             object regionObj = Session["REGION"];
             string region = regionObj == null ? null : regionObj.ToString();
-            if (string.IsNullOrWhiteSpace(region))
+            if (!regionExempt && string.IsNullOrWhiteSpace(region))
             {
                 DenyInaccessibleJob();
                 return false;
@@ -82,11 +87,24 @@ namespace WebApplication1.bussiness.production
 
             try
             {
-                string ownershipQuery = "SELECT JOBID, JOB_Region FROM tbl_jobs WHERE JOBID = @JOBID AND JOB_Region = @Region";
-                SqlParameter[] ownershipParams = {
-                    new SqlParameter("@JOBID", jobid),
-                    new SqlParameter("@Region", region)
-                };
+                string ownershipQuery;
+                SqlParameter[] ownershipParams;
+                if (regionExempt)
+                {
+                    ownershipQuery = "SELECT JOBID, JOB_Region FROM tbl_jobs WHERE JOBID = @JOBID";
+                    ownershipParams = new SqlParameter[] {
+                        new SqlParameter("@JOBID", jobid)
+                    };
+                }
+                else
+                {
+                    ownershipQuery = "SELECT JOBID, JOB_Region FROM tbl_jobs WHERE JOBID = @JOBID AND JOB_Region = @Region";
+                    ownershipParams = new SqlParameter[] {
+                        new SqlParameter("@JOBID", jobid),
+                        new SqlParameter("@Region", region)
+                    };
+                }
+
                 DataTable ownershipDt = dbcl.SPreturn_dt(ownershipQuery, ownershipParams);
                 if (ownershipDt == null || ownershipDt.Rows.Count != 1)
                 {
@@ -168,25 +186,19 @@ namespace WebApplication1.bussiness.production
         private bool Bind_JOBIDDetails(string jobid)
         {
             string authorizedJobId;
-            if (!TryEnsureAuthorizedJob(jobid, out authorizedJobId))
+            string authorizedJobRegion;
+            if (!TryEnsureAuthorizedJob(jobid, out authorizedJobId, out authorizedJobRegion))
             {
-                return false;
-            }
-
-            object regionObj = Session["REGION"];
-            string region = regionObj == null ? null : regionObj.ToString();
-            if (string.IsNullOrWhiteSpace(region))
-            {
-                DenyInaccessibleJob();
                 return false;
             }
 
             try
             {
+                // Use JOB_Region from ownership resolve (not Session REGION) so region-exempt operators can bind cross-region jobs.
                 string query = "select CreatedDate, Creator_Name, Creator_Workman, Creator_Region, Creator_Company, Creator_Site, Creator_SiteCode, WorkOrderNo, JOBID, JOB_Region, JOB_Company, JOB_Site, JOB_SiteCode, JOB_InchargeWrk, JOB_InchargeName, JOB_Dept, JOB_Location, JOB_Shift, JOB_PermitNo from tbl_jobs where JOBID=@JOBID AND JOB_Region=@Region";
                 SqlParameter[] pram = {
                                           new SqlParameter("@JOBID", authorizedJobId),
-                                          new SqlParameter("@Region", region),
+                                          new SqlParameter("@Region", authorizedJobRegion),
                                       };
                 dt = dbcl.SPreturn_dt(query, pram);
                 if (dt.Rows.Count != 1)
