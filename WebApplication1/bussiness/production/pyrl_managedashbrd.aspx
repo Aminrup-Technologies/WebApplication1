@@ -9,20 +9,7 @@
             <div class="col-md-12" id="Supvkpirow" runat="server" visible="true">
                 <div class="x_panel">
                     <div class="x_title">
-                        <h2>Employee Payroll Management : </h2>
-                        <%--<ul class="nav navbar-right panel_toolbox"></ul>--%>
-                        <div id="StateSelector" runat="server" class="col-md-2 col-sm-6 form-group" visible="false">
-                            <asp:DropDownList ID="DDL_WorkStates" runat="server" CssClass="form-control form-control-sm rounded" OnSelectedIndexChanged="DDL_WorkStates_SelectedIndexChanged" AutoPostBack="true"></asp:DropDownList>
-                        </div>
-                        <div id="RegionSelector" runat="server" visible="false" class="col-md-2 col-sm-6  form-group">
-                            <asp:DropDownList ID="DDL_WorkRegion" CssClass="form-control form-control-sm rounded" runat="server" AutoPostBack="true" OnSelectedIndexChanged="DDL_WorkRegion_SelectedIndexChanged"></asp:DropDownList>
-                        </div>
-                        <div id="RegionComSelector" runat="server" visible="false" class="col-md-2 col-sm-6  form-group">
-                            <asp:DropDownList ID="DDL_Company" runat="server" CssClass="form-control form-control-sm rounded" AutoPostBack="true" OnSelectedIndexChanged="DDL_Company_SelectedIndexChanged"></asp:DropDownList>
-                        </div>
-                        <div id="DataLocker" runat="server" visible="true" class="col-md-2 col-sm-6  form-group">
-                            <asp:Button ID="btn_datalocker" runat="server" Text="Lock" CssClass="btn btn-success btn-sm" OnClick="btn_datalocker_Click" />
-                        </div>
+                        <h2>Employee Payroll Management</h2>
                         <div class="clearfix"></div>
                     </div>
                 </div>

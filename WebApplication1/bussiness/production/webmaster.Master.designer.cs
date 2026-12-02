@@ -522,6 +522,31 @@ namespace WebApplication1.gentelella_master.production {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lbl_loginusername2;
+
+        /// <summary>
+        /// pnl_regionLocker control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnl_regionLocker;
+
+        /// <summary>
+        /// DDL_LockerState control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList DDL_LockerState;
+
+        /// <summary>
+        /// DDL_LockerRegion control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList DDL_LockerRegion;
+
+        /// <summary>
+        /// DDL_LockerCompany control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList DDL_LockerCompany;
+
+        /// <summary>
+        /// btn_regionLocker control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btn_regionLocker;
         
         /// <summary>
         /// lnk_switchUser control.

@@ -68,6 +68,11 @@ namespace WebApplication1.bussiness.production
         /// </summary>
         public const string AttachManpowerRegionExemptUsersAppSetting = "AttachManpowerRegionExemptUsers";
 
+        /// <summary>
+        /// AppSettings CSV of WorkmanSL values that see the top-bar state/region/company locker.
+        /// </summary>
+        public const string RegionLockerAuthorizedUsersAppSetting = "RegionLockerAuthorizedUsers";
+
         public static bool IsAuthenticated()
         {
             return IsAuthenticated(CurrentSession());
@@ -150,6 +155,29 @@ namespace WebApplication1.bussiness.production
             if (HasOverlayPermission(session, code, out overlayIgnored)) return true;
             if (IsWorkmanOnConfigAllowlist(session, code)) return true;
             return IsWorkmanOnHardcodedList(session, code);
+        }
+
+        /// <summary>
+        /// Effective WORKMAN is on RegionLockerAuthorizedUsers and has a home state, region, and company.
+        /// This is the only gate for the top-bar locker. It does not grant EXPORT_PAYROLL.
+        /// </summary>
+        public static bool CanUseRegionLocker()
+        {
+            return CanUseRegionLocker(CurrentSession());
+        }
+
+        public static bool CanUseRegionLocker(HttpSessionState session)
+        {
+            if (!IsAuthenticated(session)) return false;
+            if (session[SessionKeys.UserState] == null
+                || session[SessionKeys.Region] == null
+                || session[SessionKeys.CompanyCode] == null)
+            {
+                return false;
+            }
+            return IsWorkmanInCsv(
+                Read(session, SessionKeys.WorkmanSL),
+                ConfigurationManager.AppSettings[RegionLockerAuthorizedUsersAppSetting]);
         }
 
         /// <summary>
