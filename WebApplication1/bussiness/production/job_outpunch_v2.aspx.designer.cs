@@ -364,6 +364,15 @@ namespace WebApplication1.bussiness.production {
         protected global::System.Web.UI.WebControls.DropDownList DDL_AttenCode;
         
         /// <summary>
+        /// RFV_AttenCode control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator RFV_AttenCode;
+        
+        /// <summary>
         /// txt_ot control.
         /// </summary>
         /// <remarks>
