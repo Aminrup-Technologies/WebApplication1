@@ -41,8 +41,6 @@ namespace WebApplication1.bussiness.production
                         string[] retrievedArray = (string[])Session["Changer"];
                         region = retrievedArray[1].ToString();
                         state = retrievedArray[0].ToString();
-
-                        Session["Changer"] = null;
                     }
                     else
                     {

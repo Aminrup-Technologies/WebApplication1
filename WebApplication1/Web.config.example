@@ -14,6 +14,8 @@
     <add key="AutoLogoutRedirectUrl" value="https://atswork.in/" />
     <add key="vs:EnableBrowserLink" value="false" />
     <add key="PayrollAuthorizedUsers" value="J8" />
+    <!-- WorkmanSL values that see the top-bar state/region/company locker. Comma-separated. Empty hides it for everyone. -->
+    <add key="RegionLockerAuthorizedUsers" value="J8" />
     <!-- WorkmanSL codes allowed to initiate Switch User. Each listed operator may switch into any Active employee unless SwitchUserAuthorizedTargets is a restrictive CSV. -->
     <add key="SwitchUserAuthorizedUsers" value="J8" />
     <!-- Optional target WorkmanSL allowlist. Empty or exactly * = any Active employee. A comma-separated CSV restricts switch targets to those codes only. Independent of who may initiate (SwitchUserAuthorizedUsers). -->

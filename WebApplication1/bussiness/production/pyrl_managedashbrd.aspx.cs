@@ -28,7 +28,6 @@ namespace WebApplication1.bussiness.production
         public static string state = string.Empty;
         public static string region = string.Empty;
         public static string comp = string.Empty;
-        public static string datalock = string.Empty;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -52,30 +51,14 @@ namespace WebApplication1.bussiness.production
                         region = retrievedArray[1].ToString();
                         comp = retrievedArray[2].ToString();
                         state = retrievedArray[0].ToString();
-                        datalock = retrievedArray[3].ToString();
                         Session["Changer"] = null;
                         Session["Changer"] = retrievedArray;
-
-                        if (datalock == "1")
-                        {
-                            btn_datalocker.Text = "Un-Lock";
-                            btn_datalocker.CssClass = "btn btn-danger btn-sm";
-                        }
-                        else
-                        {
-                            btn_datalocker.Text = "Lock";
-                            btn_datalocker.CssClass = "btn btn-success btn-sm";
-                        }
                     }
                     else
                     {
                         region = Session["REGION"].ToString();
                         comp = Session["COMPANY_CODE"].ToString();
                         state = Session["STATE"].ToString();
-                        datalock = "0";
-                        string[] Bindervalue = { state, region, comp, "1" };
-                        Session["Changer"] = null;
-                        Session["Changer"] = Bindervalue;
                     }
 
                     // Retrieving from session only if it has a value
@@ -126,15 +109,12 @@ namespace WebApplication1.bussiness.production
                     if (AuthorizationService.CanAccess(AuthorizationFeatureCodes.ExportPayroll))
                     {
                         AGL_F17.Visible = false; KPO_F17.Visible = false; NINL_F17.Visible = false; JSR_F17.Visible = false; ATS_F17.Visible = true;
-                        StateSelector.Visible = true; RegionSelector.Visible = true; RegionComSelector.Visible = true;
-                        //CheckforUser();
                         f17_row.Visible = true; rpts_row.Visible = true;
                         control_panel.Visible = true;
                     }
                     else
                     {
                         AGL_F17.Visible = false; KPO_F17.Visible = false; NINL_F17.Visible = false; JSR_F17.Visible = false; ATS_F17.Visible = false;
-                        StateSelector.Visible = false; DDL_WorkStates.Enabled = false;
                         control_panel.Visible = false; rpts_row.Visible = false;
                         f17_row.Visible = false;
                     }
@@ -146,130 +126,11 @@ namespace WebApplication1.bussiness.production
 
         private void PageLoaderData()
         {
-            string CmdString3 = "select State_Name, State_Code from tlb_work_state";
-            BindCountryState(CmdString3);
-
-            string CmdString1 = "select Work_Region_Name, Work_Region_Code from tlb_work_state_region order by Id";
-            BindWorkRegion(CmdString1);
-
-            string CmdString2 = "select Company_Name, Company_Code from tlb_workregion_company order by Id";
-            BindCompany(CmdString2);
-
             PayrollFactorsInputs_Checker(state, region, comp);
             BindSP_GetEmpBankFactor_Status(state, region, comp);
             BindDeductionStatus(state, region, comp);
             GetWorksiteCount("IN", state, region, comp);
             Indicator();
-
-            DDL_WorkRegion.SelectedValue = region;
-            DDL_WorkRegion.Enabled = false;
-
-            DDL_WorkStates.SelectedValue = state;
-            DDL_WorkStates.Enabled = true;
-
-            DDL_Company.SelectedValue = comp;
-            DDL_Company.Enabled = false;
-
-            string[] Bindervalue = { state, region, comp, "1"};
-            Session["Changer"] = null;
-            Session["Changer"] = Bindervalue;
-        }
-
-        private void BindCountryState(string CmdString)
-        {
-            dbcl.Sqlconnection();
-            dbcl.ConnectDb();
-            SqlCommand Cmd = new SqlCommand(CmdString, dbcl.Conn);
-            Cmd.CommandType = CommandType.Text;
-            DDL_WorkStates.DataSource = Cmd.ExecuteReader();
-            DDL_WorkStates.DataTextField = "State_Name";
-            DDL_WorkStates.DataValueField = "State_Code";
-            DDL_WorkStates.DataBind();
-            DDL_WorkStates.Items.Insert(0, "Please Select Option");
-            dbcl.DisconnectDb();
-        }
-
-        private void CheckforUser()
-        {
-            DDL_WorkRegion.SelectedValue = Session["REGION"].ToString();
-            DDL_WorkRegion.Enabled = false;
-
-            DDL_WorkStates.SelectedValue = Session["STATE"].ToString();
-            DDL_WorkStates.Enabled = true;
-
-            DDL_Company.SelectedValue = Session["COMPANY_CODE"].ToString();
-            DDL_Company.Enabled = false;
-        }
-
-        private void BindWorkRegion(string CmdString)
-        {
-            dbcl.Sqlconnection();
-            dbcl.ConnectDb();
-            SqlCommand Cmd = new SqlCommand(CmdString, dbcl.Conn);
-            Cmd.CommandType = CommandType.Text;
-            DDL_WorkRegion.DataSource = Cmd.ExecuteReader();
-            DDL_WorkRegion.DataTextField = "Work_Region_Name";
-            DDL_WorkRegion.DataValueField = "Work_Region_Code";
-            DDL_WorkRegion.DataBind();
-            DDL_WorkRegion.Items.Insert(0, "Please Select Option");
-            dbcl.DisconnectDb();
-        }
-
-        protected void DDL_WorkRegion_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            lbl_factorsstatus.Text = "***";
-            lbl_bankdatastatus.Text = "***";
-            lbl_activedeductions.Text = "***";
-            lbl_inactivedeductions.Text = "***";
-            lbl_activeworksites.Text = "***";
-
-            string DDL_Value = DDL_WorkRegion.SelectedValue.ToString();
-
-            string CmdString2 = "select Company_Name, Company_Code from tlb_workregion_company where Work_Region_Code='" + DDL_Value + "' order by Id";
-            BindCompany(CmdString2);
-
-            DDL_Company.Enabled = true;
-            RegionComSelector.Visible = true;
-        }
-
-        private void BindCompany(string CmdString)
-        {
-            dbcl.Sqlconnection();
-            dbcl.ConnectDb();
-            SqlCommand Cmd = new SqlCommand(CmdString, dbcl.Conn);
-            Cmd.CommandType = CommandType.Text;
-            DDL_Company.DataSource = Cmd.ExecuteReader();
-            DDL_Company.DataTextField = "Company_Name";
-            DDL_Company.DataValueField = "Company_Code";
-            DDL_Company.DataBind();
-            DDL_Company.Items.Insert(0, "Please Select Option");
-            dbcl.DisconnectDb();
-        }
-
-        protected void DDL_Company_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string DDL_StateValue = DDL_WorkStates.SelectedValue.ToString();
-            string DDL_Value = DDL_WorkRegion.SelectedValue.ToString();
-            string DDL_CompValue = DDL_Company.SelectedValue.ToString();
-
-            lbl_factorsstatus.Text = "***";
-            lbl_bankdatastatus.Text = "***";
-            lbl_activedeductions.Text = "***";
-            lbl_inactivedeductions.Text = "***";
-            lbl_activeworksites.Text = "***";
-
-            PayrollFactorsInputs_Checker(DDL_StateValue, DDL_Value, DDL_CompValue);
-            BindSP_GetEmpBankFactor_Status(DDL_StateValue, DDL_Value, DDL_CompValue);
-            BindDeductionStatus(DDL_StateValue, DDL_Value, DDL_CompValue);
-            GetWorksiteCount("IN", DDL_StateValue, DDL_Value, DDL_CompValue);
-            Indicator();
-
-            string[] Bindervalue = { DDL_StateValue, DDL_Value, DDL_CompValue, "1" };
-            Session["Changer"] = null;
-            Session["Changer"] = Bindervalue;
-
-            DataLocker.Visible = true;
-            btn_datalocker.Enabled = true;
         }
 
 
@@ -579,82 +440,6 @@ namespace WebApplication1.bussiness.production
             {
                 ATS_F17.Disabled = true;
             }
-        }
-
-        protected void DDL_WorkStates_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string CmdString1 = "select Work_Region_Name, Work_Region_Code from tlb_work_state_region where State_Code ='"+DDL_WorkStates.SelectedValue.ToString()+"' order by Id";
-            BindWorkRegion(CmdString1);
-
-            RegionSelector.Visible= true;
-            DDL_WorkRegion.Enabled = true;
-
-            //DDL_WorkRegion.Enabled = false;
-            DDL_Company.Enabled = false;
-        }
-
-        protected void btn_datalocker_Click(object sender, EventArgs e)
-        {
-            string DDL_StateValue = DDL_WorkStates.SelectedValue.ToString();
-            string DDL_Value = DDL_WorkRegion.SelectedValue.ToString();
-            string DDL_CompValue = DDL_Company.SelectedValue.ToString();
-
-            if (btn_datalocker.Text == "Lock")
-            {
-                string[] Bindervalue = { DDL_StateValue, DDL_Value, DDL_CompValue, "1" };
-                Session["Changer"] = null;
-                Session["Changer"] = Bindervalue;
-
-                DataLocker.Visible = true;
-                btn_datalocker.Text = "Un-Lock";
-                btn_datalocker.CssClass = "btn btn-danger btn-sm";
-            }
-            else if (btn_datalocker.Text == "Un-Lock")
-            {
-                string[] Bindervalue2 = { Session["STATE"].ToString(), Session["REGION"].ToString(), Session["COMPANY_CODE"].ToString(), "0" };
-                Session["Changer"] = null;
-                Session["Changer"] = Bindervalue2;
-
-                DataLocker.Visible = true;
-                btn_datalocker.Text = "Lock";
-                btn_datalocker.CssClass = "btn btn-success btn-sm";
-            }
-
-
-
-            //LoginUserData userContext = new LoginUserData();
-
-            //if (btn_datalocker.Text == "Lock")
-            //{
-            //    // Setting values
-            //    userContext.State = DDL_StateValue;
-            //    userContext.Value = DDL_Value;
-            //    userContext.CompValue = DDL_CompValue;
-            //    userContext.Datalock = "1";
-
-            //    DataLocker.Visible = true;
-            //    btn_datalocker.Text = "Un-Lock";
-            //    btn_datalocker.CssClass = "btn btn-danger btn-sm";
-            //}
-            //else
-            //{
-            //    // Setting values
-            //    userContext.State = string.Empty;
-            //    userContext.Value = string.Empty;
-            //    userContext.CompValue = string.Empty;
-            //    userContext.Datalock = "0";
-
-            //    DataLocker.Visible = true;
-            //    btn_datalocker.Text = "Lock";
-            //    btn_datalocker.CssClass = "btn btn-success btn-sm";
-            //}
-
-
-            // Storing in session
-            //Session["Changer"] = userContext;
-
-            //Response.Redirect("pyrl_managedashbrd.aspx");
-
         }
 
         protected void Clear_Deductions()

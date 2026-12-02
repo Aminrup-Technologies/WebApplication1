@@ -1,4 +1,5 @@
-﻿/* When: 2026-09-29 | Why: SU-P1-02 — logout while switched must mark the original authenticated user offline and must not change the target employee's LoginStatus or LastLogout. | What: btn_lgout_Click and LogoutUser resolve the presence login id and Workman through ImpersonationAudit.GetLogoutPresenceIdentity before the existing muster updates. Normal logout still uses the effective session user. */
+﻿/* When: 2026-12-02 | Why: The payroll state/region/company lock lived only on pyrl_managedashbrd, so J8 had to open that page before other screens could read Session["Changer"]. | What: The same locker now sits on webmaster.Master for ExportPayroll users. Lock writes {state, region, company, "1"}; Un-Lock restores the employee's own STATE/REGION/COMPANY_CODE with "0" and reloads the current page. */
+/* When: 2026-09-29 | Why: SU-P1-02 — logout while switched must mark the original authenticated user offline and must not change the target employee's LoginStatus or LastLogout. | What: btn_lgout_Click and LogoutUser resolve the presence login id and Workman through ImpersonationAudit.GetLogoutPresenceIdentity before the existing muster updates. Normal logout still uses the effective session user. */
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -28,6 +29,7 @@ namespace WebApplication1.gentelella_master.production
             }
 
             BindImpersonationChrome();
+            ApplyRegionLockerVisibility();
 
             if (!IsPostBack)
             {
@@ -64,8 +66,160 @@ namespace WebApplication1.gentelella_master.production
                         LMS_Assign.Visible = true;
                     }
                     if (eLMS.Visible) LMS_Home.Visible = true;
+                    if (pnl_regionLocker.Visible)
+                    {
+                        BindRegionLocker();
+                    }
                 }
             }
+        }
+
+        /// <summary>
+        /// Session["Changer"] is { state, region, company, lockFlag }.
+        /// "1" is a locked payroll context. "0" is the employee's own home context.
+        /// </summary>
+        private void ApplyRegionLockerVisibility()
+        {
+            pnl_regionLocker.Visible = AuthorizationService.CanUseRegionLocker();
+        }
+
+        private void BindRegionLocker()
+        {
+            string state;
+            string region;
+            string company;
+            string lockFlag;
+            ReadLockerContext(out state, out region, out company, out lockFlag);
+
+            BindLockerList(DDL_LockerState,
+                "SELECT State_Name, State_Code FROM tlb_work_state ORDER BY State_Name",
+                null, "State_Name", "State_Code");
+            SelectIfPresent(DDL_LockerState, state);
+
+            BindRegionsForState(DDL_LockerState.SelectedValue);
+            SelectIfPresent(DDL_LockerRegion, region);
+
+            BindCompaniesForRegion(DDL_LockerRegion.SelectedValue);
+            SelectIfPresent(DDL_LockerCompany, company);
+
+            ApplyLockerButton(lockFlag == "1");
+        }
+
+        private void ReadLockerContext(out string state, out string region, out string company, out string lockFlag)
+        {
+            string[] changer = Session["Changer"] as string[];
+            if (changer != null && changer.Length >= 4)
+            {
+                state = changer[0] ?? "";
+                region = changer[1] ?? "";
+                company = changer[2] ?? "";
+                lockFlag = changer[3] ?? "0";
+                return;
+            }
+
+            state = Session[SessionKeys.UserState].ToString();
+            region = Session[SessionKeys.Region].ToString();
+            company = Session[SessionKeys.CompanyCode].ToString();
+            lockFlag = "0";
+        }
+
+        private void WriteLockerContext(string state, string region, string company, string lockFlag)
+        {
+            Session["Changer"] = new string[] { state ?? "", region ?? "", company ?? "", lockFlag ?? "0" };
+        }
+
+        private void BindRegionsForState(string stateCode)
+        {
+            if (string.IsNullOrWhiteSpace(stateCode))
+            {
+                DDL_LockerRegion.Items.Clear();
+                DDL_LockerRegion.Items.Insert(0, new ListItem("Please Select Option", ""));
+                return;
+            }
+
+            BindLockerList(DDL_LockerRegion,
+                "SELECT Work_Region_Name, Work_Region_Code FROM tlb_work_state_region WHERE State_Code = @State ORDER BY Id",
+                new SqlParameter[] { new SqlParameter("@State", stateCode) },
+                "Work_Region_Name", "Work_Region_Code");
+        }
+
+        private void BindCompaniesForRegion(string regionCode)
+        {
+            if (string.IsNullOrWhiteSpace(regionCode))
+            {
+                DDL_LockerCompany.Items.Clear();
+                DDL_LockerCompany.Items.Insert(0, new ListItem("Please Select Option", ""));
+                return;
+            }
+
+            BindLockerList(DDL_LockerCompany,
+                "SELECT Company_Name, Company_Code FROM tlb_workregion_company WHERE Work_Region_Code = @Region ORDER BY Id",
+                new SqlParameter[] { new SqlParameter("@Region", regionCode) },
+                "Company_Name", "Company_Code");
+        }
+
+        private void BindLockerList(DropDownList list, string query, SqlParameter[] parameters, string textField, string valueField)
+        {
+            DataTable table = dbcl.SPreturn_dt(query, parameters);
+            list.Items.Clear();
+            list.DataSource = table;
+            list.DataTextField = textField;
+            list.DataValueField = valueField;
+            list.DataBind();
+            list.Items.Insert(0, new ListItem("Please Select Option", ""));
+        }
+
+        private static void SelectIfPresent(DropDownList list, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            ListItem item = list.Items.FindByValue(value);
+            if (item != null) list.SelectedValue = value;
+        }
+
+        private void ApplyLockerButton(bool locked)
+        {
+            DDL_LockerState.Enabled = !locked;
+            DDL_LockerRegion.Enabled = !locked;
+            DDL_LockerCompany.Enabled = !locked;
+            btn_regionLocker.Text = locked ? "Un-Lock" : "Lock";
+            btn_regionLocker.CssClass = locked ? "btn btn-danger btn-sm" : "btn btn-success btn-sm";
+        }
+
+        protected void DDL_LockerState_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            BindRegionsForState(DDL_LockerState.SelectedValue);
+            BindCompaniesForRegion("");
+        }
+
+        protected void DDL_LockerRegion_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            BindCompaniesForRegion(DDL_LockerRegion.SelectedValue);
+        }
+
+        protected void btn_regionLocker_Click(object sender, EventArgs e)
+        {
+            if (btn_regionLocker.Text == "Un-Lock")
+            {
+                WriteLockerContext(
+                    Session[SessionKeys.UserState].ToString(),
+                    Session[SessionKeys.Region].ToString(),
+                    Session[SessionKeys.CompanyCode].ToString(),
+                    "0");
+            }
+            else
+            {
+                string state = DDL_LockerState.SelectedValue;
+                string region = DDL_LockerRegion.SelectedValue;
+                string company = DDL_LockerCompany.SelectedValue;
+                if (string.IsNullOrWhiteSpace(state) || string.IsNullOrWhiteSpace(region) || string.IsNullOrWhiteSpace(company))
+                {
+                    return;
+                }
+                WriteLockerContext(state, region, company, "1");
+            }
+
+            Response.Redirect(Request.RawUrl, false);
+            Context.ApplicationInstance.CompleteRequest();
         }
 
         private void BindImpersonationChrome()
