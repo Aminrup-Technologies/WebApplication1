@@ -1,3 +1,4 @@
+/* When: 2026-12-02 | Why: Enforce topic ownership and atomic question deletion while preserving existing WebForms behavior. | What: Consolidate question/option deletion into one validated transaction, return truthful operation results, and prevent cross-topic side effects. */
 /* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Collections.Generic;
@@ -270,9 +271,10 @@ namespace WebApplication1.bussiness.production
                 return;
             }
             if (e.CommandName != "DeleteQuestion") return;
-            LmsStore.DeleteQuestion(questionId);
+            LmsSaveResult result = LmsStore.DeleteQuestion(questionId, TopicId);
+            lblMsg.Text = result.Message;
+            if (!result.Ok) return;
             if (hidQuestionId.Value == questionId.ToString()) ClearQuestionForm();
-            lblMsg.Text = "Question deleted.";
             gvQuestions.DataSource = LmsStore.Questions(TopicId);
             gvQuestions.DataBind();
             DataRow topic = LmsStore.Topic(TopicId);
