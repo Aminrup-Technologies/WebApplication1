@@ -49,6 +49,7 @@
                         </asp:Repeater>
                         <asp:Button ID="btnSubmit" runat="server" Text="Submit quiz" CssClass="btn btn-success btn-sm" OnClick="btnSubmit_Click" />
                     </asp:Panel>
+                    <%-- When: 2026-12-02 | Why: Bind LMS state-changing requests to the authenticated session to mitigate CSRF. | What: Added session-bound ViewState protection and a cryptographically random session token for progress requests without changing LMS business behavior. --%>
                     <script>
                         (function () {
                             var stage = document.getElementById('<%= lmsStage.ClientID %>');
@@ -64,6 +65,7 @@
                             if (!stage) return;
                             var topic = stage.getAttribute('data-topic');
                             var kind = stage.getAttribute('data-kind');
+                            var progressToken = '<%= System.Web.HttpUtility.JavaScriptStringEncode(ProgressRequestToken) %>';
                             var high = parseInt(stage.getAttribute('data-progress') || '0', 10);
                             var done = stage.getAttribute('data-complete') === '1';
                             var media = kind === 'video' || kind === 'youtube';
@@ -91,7 +93,7 @@
                                 if (posting || now - lastPost < 2000) return;
                                 posting = true;
                                 lastPost = now;
-                                var body = 'topic=' + encodeURIComponent(topic) + '&mode=' + encodeURIComponent(kind) + '&progress=' + encodeURIComponent(progress);
+                                var body = 'topic=' + encodeURIComponent(topic) + '&mode=' + encodeURIComponent(kind) + '&progress=' + encodeURIComponent(progress) + '&token=' + encodeURIComponent(progressToken);
                                 var request = new XMLHttpRequest();
                                 request.open('POST', 'lms_progress.ashx', true);
                                 request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');

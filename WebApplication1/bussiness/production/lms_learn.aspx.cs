@@ -1,6 +1,8 @@
+/* When: 2026-12-02 | Why: Bind LMS state-changing requests to the authenticated session to mitigate CSRF. | What: Added session-bound ViewState protection and a cryptographically random session token for progress requests without changing LMS business behavior. */
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Security.Cryptography;
 using System.Web;
 using System.Web.UI.WebControls;
 
@@ -9,6 +11,36 @@ namespace WebApplication1.bussiness.production
     public partial class lms_learn : System.Web.UI.Page
     {
         private DataTable _options;
+
+        protected string ProgressRequestToken
+        {
+            get
+            {
+                if (Session == null) return "";
+                string token = Session[SessionKeys.LmsProgressToken] as string;
+                return token ?? "";
+            }
+        }
+
+        protected override void OnInit(EventArgs e)
+        {
+            string sessionId = null;
+            try
+            {
+                if (Session != null) sessionId = Session.SessionID;
+            }
+            catch (HttpException)
+            {
+                sessionId = null;
+            }
+            if (string.IsNullOrEmpty(sessionId))
+            {
+                throw new HttpException(403, "A valid session is required.");
+            }
+            ViewStateUserKey = sessionId;
+            EnsureProgressToken();
+            base.OnInit(e);
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -171,6 +203,18 @@ namespace WebApplication1.bussiness.production
                 lnkCertificate.Visible = true;
                 lnkCertificate.NavigateUrl = "lms_certificate.aspx?id=" + result.TopicCertificateId.ToString();
             }
+        }
+
+        private void EnsureProgressToken()
+        {
+            string existing = Session[SessionKeys.LmsProgressToken] as string;
+            if (!string.IsNullOrEmpty(existing)) return;
+            byte[] buffer = new byte[32];
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(buffer);
+            }
+            Session[SessionKeys.LmsProgressToken] = BitConverter.ToString(buffer).Replace("-", "");
         }
     }
 }
