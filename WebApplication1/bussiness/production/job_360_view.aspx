@@ -298,6 +298,12 @@
                             <h2 style="margin: 0;"><i class="fa fa-users"></i>Manpower & Attendance Ledger</h2>
 
                             <div style="display: flex; align-items: center;">
+                                <asp:LinkButton ID="btn_AddManpower" runat="server" CssClass="btn btn-success btn-sm mr-3" OnClick="btn_AddManpower_Click"
+                                    Visible="false" CausesValidation="false"
+                                    ToolTip="Admin only: add a worker to this JOB attendance roster (including after approval).">
+                                    <i class="fa fa-user-plus"></i> Add Manpower
+                                </asp:LinkButton>
+
                                 <asp:CheckBox ID="chk_ShowDeleted" runat="server" AutoPostBack="true"
                                     OnCheckedChanged="chk_ShowDeleted_CheckedChanged"
                                     Text="&nbsp;Show Deleted Records"
@@ -345,13 +351,14 @@
                                         <asp:TemplateField HeaderText="Status">
                                             <ItemTemplate>
                                                 <span class="badge <%# Eval("AttendanceStatus").ToString() == "Present" || Eval("AttendanceStatus").ToString() == "Approved" ? "bg-green" : (Eval("AttendanceStatus").ToString() == "Invalidated" ? "bg-dark" : "bg-red") %>"><%# Eval("AttendanceStatus") %></span>
+                                                <br /><small class="text-muted">Code: <%# Eval("AttendanceCode") %></small>
                                             </ItemTemplate>
                                             <ItemStyle CssClass="text-center" />
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Admin Action" ItemStyle-VerticalAlign="Middle" ItemStyle-Width="15%">
                                             <ItemTemplate>
                                                 <asp:LinkButton ID="btnEditWorker" runat="server" CommandName="EditWorker" CommandArgument='<%# Eval("Id") %>'
-                                                    CssClass="btn btn-warning btn-xs text-dark" ToolTip="Modify Time/OT"
+                                                    CssClass="btn btn-warning btn-xs text-dark" ToolTip="Modify Time/OT/Status/Code"
                                                     Visible='<%# IsAdmin() && Eval("DeleteStatus").ToString() != "1" %>'>
             <i class="fa fa-pencil"></i> Edit
                                                 </asp:LinkButton>
@@ -592,23 +599,157 @@
                             <label class="top-label">OUT Time</label>
                             <asp:TextBox ID="txt_EditOutTime" runat="server" CssClass="form-control modern-input" type="datetime-local"></asp:TextBox>
                         </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-4 form-group">
                             <label class="top-label">Final OT (Hours)</label>
                             <asp:TextBox ID="txt_EditOT" runat="server" CssClass="form-control modern-input text-danger font-weight-bold" type="number" step="0.5"></asp:TextBox>
                         </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Lunch</label>
+                            <asp:DropDownList ID="ddl_EditLunch" runat="server" CssClass="form-control modern-input">
+                                <asp:ListItem Value="No">No</asp:ListItem>
+                                <asp:ListItem Value="Yes">Yes</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-4 form-group">
                             <label class="top-label">Status</label>
                             <asp:DropDownList ID="ddl_EditStatus" runat="server" CssClass="form-control modern-input">
                                 <asp:ListItem Value="Present">Present</asp:ListItem>
-                                <asp:ListItem Value="Exit">Exit</asp:ListItem>
                                 <asp:ListItem Value="Absent">Absent</asp:ListItem>
+                                <asp:ListItem Value="Entry">Entry</asp:ListItem>
+                                <asp:ListItem Value="Exit">Exit</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="top-label">Attendance Code</label>
+                            <asp:DropDownList ID="ddl_EditCode" runat="server" CssClass="form-control modern-input">
+                                <asp:ListItem Value="P">Present (P)</asp:ListItem>
+                                <asp:ListItem Value="Ab">Absent (Ab)</asp:ListItem>
+                                <asp:ListItem Value="HD">Half Day (HD)</asp:ListItem>
+                                <asp:ListItem Value="OD">Off Day (OD)</asp:ListItem>
+                                <asp:ListItem Value="NH">National Holiday (NH)</asp:ListItem>
+                                <asp:ListItem Value="FL">Festival Leave (FL)</asp:ListItem>
+                                <asp:ListItem Value="HP">NH Present (HP)</asp:ListItem>
+                                <asp:ListItem Value="FP">FL Present (FP)</asp:ListItem>
                             </asp:DropDownList>
                         </div>
                     </div>
+                    <p class="text-muted small mb-0 mt-2">Admin correction path for approved jobs. Prefer <strong>Present + P</strong> for paid attendance.</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                     <asp:Button ID="btn_SaveWorkerEdit" runat="server" Text="Save Changes" CssClass="btn btn-success" OnClick="btn_SaveWorkerEdit_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Add Manpower Modal (V2 IN+OUT parity) -->
+    <div class="modal fade" id="modalAddManpower" tabindex="-1" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content modern-panel">
+                <div class="modal-header bg-success text-white">
+                    <h4 class="modal-title font-weight-bold"><i class="fa fa-user-plus"></i>Add Manpower (V2 Data Parity)</h4>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Workman SL</label>
+                            <div class="input-group">
+                                <asp:TextBox ID="txt_AddWorkman" runat="server" CssClass="form-control modern-input" MaxLength="50"></asp:TextBox>
+                                <div class="input-group-append">
+                                    <asp:Button ID="btn_LookupWorkman" runat="server" Text="Lookup" CssClass="btn btn-outline-primary" OnClick="btn_LookupWorkman_Click" CausesValidation="false" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8 form-group">
+                            <label class="top-label">Employee Name</label>
+                            <asp:TextBox ID="txt_AddEmpName" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Designation</label>
+                            <asp:TextBox ID="txt_AddDesignation" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                            <asp:HiddenField ID="hf_AddDesignationDb" runat="server" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Muster Category</label>
+                            <asp:TextBox ID="txt_AddCategory" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                            <asp:HiddenField ID="hf_AddCategoryDb" runat="server" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">PO Skill Category</label>
+                            <asp:TextBox ID="txt_AddPoCategory" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                            <asp:HiddenField ID="hf_AddPoCategoryDb" runat="server" />
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Employee Worksite</label>
+                            <asp:TextBox ID="txt_AddWorksite" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                            <asp:HiddenField ID="hf_AddWorksiteCode" runat="server" />
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label class="top-label">Shift Hrs</label>
+                            <asp:TextBox ID="txt_AddWorkHours" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label class="top-label">Gate Pass</label>
+                            <asp:TextBox ID="txt_AddGatePass" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label class="top-label">Safety Pass</label>
+                            <asp:TextBox ID="txt_AddSafetyPass" runat="server" CssClass="form-control modern-input" ReadOnly="true"></asp:TextBox>
+                        </div>
+                        <div class="col-md-12 form-group mb-2">
+                            <asp:Label ID="lbl_AddGpStatus" runat="server" CssClass="badge bg-secondary" Text=""></asp:Label>
+                            <asp:Label ID="lbl_AddPoSkillNote" runat="server" CssClass="text-muted small ml-2" Text=""></asp:Label>
+                        </div>
+                        <div class="col-md-12 form-group mb-2">
+                            <asp:Label ID="lbl_AddActiveEngagement" runat="server" CssClass="text-info small" Text=""></asp:Label>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">IN Time</label>
+                            <asp:TextBox ID="txt_AddInTime" runat="server" CssClass="form-control modern-input" type="datetime-local"></asp:TextBox>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">OUT Time</label>
+                            <asp:TextBox ID="txt_AddOutTime" runat="server" CssClass="form-control modern-input" type="datetime-local"></asp:TextBox>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label class="top-label">Lunch</label>
+                            <asp:DropDownList ID="ddl_AddLunch" runat="server" CssClass="form-control modern-input">
+                                <asp:ListItem Value="No" Selected="True">No</asp:ListItem>
+                                <asp:ListItem Value="Yes">Yes</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label class="top-label">Provided OT</label>
+                            <asp:TextBox ID="txt_AddOT" runat="server" CssClass="form-control modern-input" type="number" step="0.5" Text="0"></asp:TextBox>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="top-label">Attendance Code</label>
+                            <asp:DropDownList ID="ddl_AddCode" runat="server" CssClass="form-control modern-input">
+                                <asp:ListItem Value="P" Selected="True">Present (P)</asp:ListItem>
+                                <asp:ListItem Value="Ab">Absent (Ab)</asp:ListItem>
+                                <asp:ListItem Value="HD">Half Day (HD)</asp:ListItem>
+                                <asp:ListItem Value="OD">Off Day (OD)</asp:ListItem>
+                                <asp:ListItem Value="NH">National Holiday (NH)</asp:ListItem>
+                                <asp:ListItem Value="FL">Festival Leave (FL)</asp:ListItem>
+                                <asp:ListItem Value="HP">NH Present (HP)</asp:ListItem>
+                                <asp:ListItem Value="FP">FL Present (FP)</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Lookup uses the same muster helper as IN-Punch V2 (<code>FindEmployeeDataforInPunch</code>), including Gate/Safety pass and PO skill mapping from the Work Order matrix.
+                        Save writes a completed Exit attendance row (IN+OUT+OT+Lunch) with job-header parity.
+                        Unlike supervisor IN-Punch, an open Entry on another JOBID does <strong>not</strong> block this admin add — it only warns.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btn_SaveAddManpower" runat="server" Text="Add Worker" CssClass="btn btn-success" OnClick="btn_SaveAddManpower_Click" />
                 </div>
             </div>
         </div>

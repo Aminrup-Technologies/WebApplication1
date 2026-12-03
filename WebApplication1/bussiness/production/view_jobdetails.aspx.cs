@@ -828,6 +828,30 @@ namespace WebApplication1.bussiness.production
             Label JOBID = (Label)GridView2.Rows[e.RowIndex].FindControl("lbl_JOBID");
             string jobid = JOBID.Text.ToString();
 
+            // Fail closed before parsing edit fields when job is already approved.
+            try
+            {
+                dbcl.Sqlconnection();
+                dbcl.ConnectDb();
+                using (SqlCommand lockCmd = new SqlCommand("SELECT TOP 1 Incharge_Approval FROM tbl_jobs WHERE JOBID=@JOBID", dbcl.Conn))
+                {
+                    lockCmd.Parameters.AddWithValue("@JOBID", jobid);
+                    object approvalObj = lockCmd.ExecuteScalar();
+                    string approval = approvalObj == null || approvalObj == DBNull.Value ? string.Empty : approvalObj.ToString();
+                    if (string.Equals(approval, "Approved", StringComparison.OrdinalIgnoreCase))
+                    {
+                        e.Cancel = true;
+                        GridView2.EditIndex = -1;
+                        ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('Blocked', 'Attendance cannot be edited after Site In-Charge approval.');", true);
+                        return;
+                    }
+                }
+            }
+            finally
+            {
+                dbcl.DisconnectDb();
+            }
+
             Label lbl_JOB_Region = (Label)GridView2.Rows[e.RowIndex].FindControl("lbl_JOB_Region");
             string region = lbl_JOB_Region.Text.ToString();
 
@@ -904,7 +928,18 @@ namespace WebApplication1.bussiness.production
                 dbcl.ConnectDb();
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = dbcl.Conn;
-                string CmdString = "UPDATE tbl_attendance set Inpunch_Time=@Inpunch_Time, Outpunch_Time=@Outpunch_Time, WorkedTime=@WorkedTime , WorkedHours=@WorkedHours, LunchFactor=@LunchFactor, Calc_OT=@Calc_OT,  ProvidedOT=@ProvidedOT, LastModified=@LastModified, ModifiedByWrk=@ModifiedByWrk,ModifiedByName=@ModifiedByName,  AttendanceStatus=@AttendanceStatus, AttendanceCode=@AttendanceCode where Id=@Id and JOBID=@JOBID and EmployeeWrk=@EmployeeWrk";
+                // Block post-approval edits even if Action UI is somehow reachable.
+                string CmdString = @"UPDATE tbl_attendance
+                                      SET Inpunch_Time=@Inpunch_Time, Outpunch_Time=@Outpunch_Time, WorkedTime=@WorkedTime,
+                                          WorkedHours=@WorkedHours, LunchFactor=@LunchFactor, Calc_OT=@Calc_OT, ProvidedOT=@ProvidedOT,
+                                          LastModified=@LastModified, ModifiedByWrk=@ModifiedByWrk, ModifiedByName=@ModifiedByName,
+                                          AttendanceStatus=@AttendanceStatus, AttendanceCode=@AttendanceCode
+                                      WHERE Id=@Id AND JOBID=@JOBID AND EmployeeWrk=@EmployeeWrk
+                                        AND EXISTS (
+                                            SELECT 1 FROM tbl_jobs j
+                                            WHERE j.JOBID = @JOBID
+                                              AND ISNULL(j.Incharge_Approval, '') <> 'Approved'
+                                        )";
                 cmd.CommandText = CmdString;
                 cmd.CommandType = CommandType.Text;
                 cmd.Parameters.AddWithValue("@Id", id);
@@ -924,11 +959,13 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@ModifiedByName", Session["USERNAME"].ToString());
                 cmd.Parameters.AddWithValue("@AttendanceStatus", ddl_newattensttaus);
                 cmd.Parameters.AddWithValue("@AttendanceCode", ddl_newattencode);
-                cmd.ExecuteNonQuery();
+                int rows = cmd.ExecuteNonQuery();
                 cmd.Dispose();
 
                 string title = "Notifications :";
-                string body = "Data has been UPDATED !!";
+                string body = rows == 0
+                    ? "Attendance cannot be edited after Site In-Charge approval."
+                    : "Data has been UPDATED !!";
                 ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);
             }
             catch (Exception ex)

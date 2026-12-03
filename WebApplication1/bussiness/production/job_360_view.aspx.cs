@@ -1,6 +1,8 @@
-﻿using System;
+﻿/* When: 2026-12-03 | Why: Post-approval attendance corrections + V2 IN/OUT parity on JOB 360 | What: Admin add/modify manpower with FindEmployeeDataforInPunch, PO skill, SafetyPass, Lunch/Calc_OT */
+using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.IO;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
@@ -288,6 +290,12 @@ namespace WebApplication1.bussiness.production
 
         protected void gvManpower_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            if (!IsAdmin())
+            {
+                ShowNotification("Access Denied", "You do not have permission to modify manpower on JOB 360.", "error");
+                return;
+            }
+
             // GAP 4 IMPLEMENTATION: Granular Roster Purging (Soft Delete)
             if (e.CommandName == "InvalidateWorker")
             {
@@ -357,7 +365,7 @@ namespace WebApplication1.bussiness.production
                 {
                     dbcl.Sqlconnection();
                     dbcl.ConnectDb();
-                    string qry = "SELECT Id, EmployeeName, EmployeeWrk, Inpunch_Time, Outpunch_Time, ProvidedOT, AttendanceStatus FROM tbl_attendance WHERE Id = @Id";
+                    string qry = "SELECT Id, EmployeeName, EmployeeWrk, Inpunch_Time, Outpunch_Time, ProvidedOT, AttendanceStatus, AttendanceCode, LunchFactor FROM tbl_attendance WHERE Id = @Id";
                     using (SqlCommand cmd = new SqlCommand(qry, dbcl.Conn))
                     {
                         cmd.Parameters.AddWithValue("@Id", attendanceId);
@@ -374,8 +382,25 @@ namespace WebApplication1.bussiness.production
 
                                 txt_EditOT.Text = rdr["ProvidedOT"].ToString();
 
-                                if (ddl_EditStatus.Items.FindByValue(rdr["AttendanceStatus"].ToString()) != null)
-                                    ddl_EditStatus.SelectedValue = rdr["AttendanceStatus"].ToString();
+                                string lunch = rdr["LunchFactor"] == DBNull.Value || string.IsNullOrWhiteSpace(rdr["LunchFactor"].ToString())
+                                    ? "No"
+                                    : rdr["LunchFactor"].ToString();
+                                if (ddl_EditLunch.Items.FindByValue(lunch) != null)
+                                    ddl_EditLunch.SelectedValue = lunch;
+                                else
+                                    ddl_EditLunch.SelectedValue = "No";
+
+                                string status = rdr["AttendanceStatus"].ToString();
+                                if (ddl_EditStatus.Items.FindByValue(status) == null)
+                                    ddl_EditStatus.Items.Add(new ListItem(status, status));
+                                ddl_EditStatus.ClearSelection();
+                                ddl_EditStatus.Items.FindByValue(status).Selected = true;
+
+                                string code = rdr["AttendanceCode"] == DBNull.Value ? "P" : rdr["AttendanceCode"].ToString();
+                                if (ddl_EditCode.Items.FindByValue(code) == null)
+                                    ddl_EditCode.Items.Add(new ListItem(code, code));
+                                ddl_EditCode.ClearSelection();
+                                ddl_EditCode.Items.FindByValue(code).Selected = true;
 
                                 // Trigger Modal
                                 ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowEdit", "$('#modalEditWorker').modal('show');", true);
@@ -468,16 +493,73 @@ namespace WebApplication1.bussiness.production
 
         protected void btn_SaveWorkerEdit_Click(object sender, EventArgs e)
         {
+            if (!IsAdmin())
+            {
+                ShowNotification("Access Denied", "You do not have permission to modify manpower on JOB 360.", "error");
+                return;
+            }
+
             try
             {
+                string jobid = txt_jobid.Text.Trim();
+                object inTimeObj = string.IsNullOrEmpty(txt_EditInTime.Text) ? (object)DBNull.Value : Convert.ToDateTime(txt_EditInTime.Text);
+                object outTimeObj = string.IsNullOrEmpty(txt_EditOutTime.Text) ? (object)DBNull.Value : Convert.ToDateTime(txt_EditOutTime.Text);
+
+                int workedMins = 0;
+                decimal workedHours = 0m;
+                if (inTimeObj != DBNull.Value && outTimeObj != DBNull.Value)
+                {
+                    string inFmt = Convert.ToDateTime(inTimeObj).ToString("yyyy-MM-dd hh:mm:ss tt", CultureInfo.InvariantCulture);
+                    string outFmt = Convert.ToDateTime(outTimeObj).ToString("yyyy-MM-dd hh:mm:ss tt", CultureInfo.InvariantCulture);
+                    dbcl.FindEmployeeWorkedTime(inFmt, outFmt, ref workedMins, ref workedHours);
+                }
+
                 dbcl.Sqlconnection();
                 dbcl.ConnectDb();
+
+                string lunch = string.IsNullOrEmpty(ddl_EditLunch.SelectedValue) ? "No" : ddl_EditLunch.SelectedValue;
+                decimal providedOt = string.IsNullOrEmpty(txt_EditOT.Text) ? 0m : Convert.ToDecimal(txt_EditOT.Text);
+                decimal calcOt = providedOt;
+
+                // Recompute Calc_OT the same way OUT-Punch V2 does when both punches exist.
+                if (inTimeObj != DBNull.Value && outTimeObj != DBNull.Value)
+                {
+                    int shiftHours = 8;
+                    using (SqlCommand hrsCmd = new SqlCommand("SELECT TOP 1 ISNULL(WourkHours, 8) FROM tbl_attendance WHERE Id=@Id", dbcl.Conn))
+                    {
+                        hrsCmd.Parameters.AddWithValue("@Id", hf_EditWorkerId.Value);
+                        object hrsObj = hrsCmd.ExecuteScalar();
+                        if (hrsObj != null && hrsObj != DBNull.Value)
+                            int.TryParse(hrsObj.ToString(), out shiftHours);
+                    }
+                    if (shiftHours <= 0) shiftHours = 8;
+
+                    string jobRegion = "";
+                    using (SqlCommand rgnCmd = new SqlCommand("SELECT TOP 1 JOB_Region FROM tbl_jobs WHERE JOBID=@JOBID", dbcl.Conn))
+                    {
+                        rgnCmd.Parameters.AddWithValue("@JOBID", jobid);
+                        object rgnObj = rgnCmd.ExecuteScalar();
+                        if (rgnObj != null && rgnObj != DBNull.Value)
+                            jobRegion = rgnObj.ToString();
+                    }
+
+                    int shiftMins = shiftHours * 60;
+                    if (string.Equals(jobRegion, "NINL", StringComparison.OrdinalIgnoreCase))
+                        dbcl.CalculateOvertimeRev(shiftMins, workedMins, lunch, ref calcOt);
+                    else
+                        dbcl.CalculateOvertime(shiftMins, workedMins, lunch, ref calcOt);
+                }
 
                 string qry = @"UPDATE tbl_attendance 
                        SET Inpunch_Time = @InTime, 
                            Outpunch_Time = @OutTime, 
                            ProvidedOT = @OT, 
+                           Calc_OT = @CalcOT,
+                           LunchFactor = @Lunch,
                            AttendanceStatus = @Status,
+                           AttendanceCode = @Code,
+                           WorkedTime = @WorkedTime,
+                           WorkedHours = @WorkedHours,
                            LastModified = GETDATE(),
                            ModifiedByName = @Admin,
                            ModifiedByWrk = @AdminWrk
@@ -486,21 +568,531 @@ namespace WebApplication1.bussiness.production
                 using (SqlCommand cmd = new SqlCommand(qry, dbcl.Conn))
                 {
                     cmd.Parameters.AddWithValue("@Id", hf_EditWorkerId.Value);
-                    cmd.Parameters.AddWithValue("@JOBID", txt_jobid.Text.Trim());
-                    cmd.Parameters.AddWithValue("@InTime", string.IsNullOrEmpty(txt_EditInTime.Text) ? (object)DBNull.Value : Convert.ToDateTime(txt_EditInTime.Text));
-                    cmd.Parameters.AddWithValue("@OutTime", string.IsNullOrEmpty(txt_EditOutTime.Text) ? (object)DBNull.Value : Convert.ToDateTime(txt_EditOutTime.Text));
-                    cmd.Parameters.AddWithValue("@OT", string.IsNullOrEmpty(txt_EditOT.Text) ? 0 : Convert.ToDecimal(txt_EditOT.Text));
+                    cmd.Parameters.AddWithValue("@JOBID", jobid);
+                    cmd.Parameters.AddWithValue("@InTime", inTimeObj);
+                    cmd.Parameters.AddWithValue("@OutTime", outTimeObj);
+                    cmd.Parameters.AddWithValue("@OT", providedOt);
+                    cmd.Parameters.AddWithValue("@CalcOT", calcOt);
+                    cmd.Parameters.AddWithValue("@Lunch", lunch);
                     cmd.Parameters.AddWithValue("@Status", ddl_EditStatus.SelectedValue);
+                    cmd.Parameters.AddWithValue("@Code", ddl_EditCode.SelectedValue);
+                    cmd.Parameters.AddWithValue("@WorkedTime", workedMins);
+                    cmd.Parameters.AddWithValue("@WorkedHours", workedHours);
                     cmd.Parameters.AddWithValue("@Admin", Session["USERNAME"].ToString());
                     cmd.Parameters.AddWithValue("@AdminWrk", Session["WORKMAN"].ToString());
 
                     cmd.ExecuteNonQuery();
                 }
+
+                JobWorkflowLogger.LogAction(jobid, "ADMIN 360: ATTENDANCE EDITED", Session["WORKMAN"].ToString(),
+                    $"Id={hf_EditWorkerId.Value}, Status={ddl_EditStatus.SelectedValue}, Code={ddl_EditCode.SelectedValue}, Lunch={lunch}, OT={providedOt}, CalcOT={calcOt}, WorkedHrs={workedHours}.");
+
                 ShowNotification("Worker Updated", "Attendance details updated successfully.", "success");
-                Load360View(txt_jobid.Text); // Refresh the dashboard
+                Load360View(jobid);
             }
             catch (Exception ex) { ShowNotification("Update Error", ex.Message, "error"); }
             finally { dbcl.DisconnectDb(); }
+        }
+
+        protected void btn_AddManpower_Click(object sender, EventArgs e)
+        {
+            if (!IsAdmin())
+            {
+                ShowNotification("Access Denied", "You do not have permission to add manpower on JOB 360.", "error");
+                return;
+            }
+
+            ClearAddManpowerForm();
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+        }
+
+        protected void btn_LookupWorkman_Click(object sender, EventArgs e)
+        {
+            if (!IsAdmin())
+            {
+                ShowNotification("Access Denied", "You do not have permission to add manpower on JOB 360.", "error");
+                return;
+            }
+
+            string wrk = (txt_AddWorkman.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(wrk))
+            {
+                ShowNotification("Validation", "Enter a Workman SL to lookup.", "warning");
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                return;
+            }
+
+            try
+            {
+                if (!dbcl.CheckEmployeeActiveStatus(wrk))
+                {
+                    ClearAddManpowerForm(keepWorkman: true);
+                    ShowNotification("Not Found", $"No active muster data found for workman {wrk}.", "warning");
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                    return;
+                }
+
+                string name = "", workhours = "", worksitename = "", worksitecode = "";
+                string category = "", categorycode = "", designation = "", designationcode = "";
+                string gpno = "", gpexp = "", sftyno = "", sftyexp = "", pvexp = "";
+
+                // Same muster helper used by IN-Punch V2.
+                dbcl.FindEmployeeDataforInPunch(wrk, ref name, ref workhours, ref worksitename, ref worksitecode,
+                    ref category, ref categorycode, ref designation, ref designationcode,
+                    ref gpno, ref gpexp, ref sftyno, ref sftyexp, ref pvexp);
+
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    ClearAddManpowerForm(keepWorkman: true);
+                    ShowNotification("Not Found", $"Workman {wrk} was not found in muster.", "warning");
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                    return;
+                }
+
+                string poSkill = "", poSkillCode = "";
+                EnsureWoSkillMatrixLoaded();
+                PullPoSkill(designation, ref poSkill, ref poSkillCode);
+                bool poMismatch = string.IsNullOrEmpty(poSkill) && string.IsNullOrEmpty(poSkillCode);
+                if (poMismatch)
+                {
+                    poSkill = category;
+                    poSkillCode = categorycode;
+                    lbl_AddPoSkillNote.Text = "PO skill not mapped for this designation — fell back to muster category.";
+                    lbl_AddPoSkillNote.CssClass = "text-warning small ml-2";
+                }
+                else
+                {
+                    lbl_AddPoSkillNote.Text = "PO skill mapped from Work Order matrix.";
+                    lbl_AddPoSkillNote.CssClass = "text-muted small ml-2";
+                }
+
+                txt_AddWorkman.Text = wrk;
+                txt_AddEmpName.Text = name.Trim();
+                txt_AddDesignation.Text = designation;
+                hf_AddDesignationDb.Value = designationcode;
+                txt_AddCategory.Text = category;
+                hf_AddCategoryDb.Value = categorycode;
+                txt_AddPoCategory.Text = poSkill;
+                hf_AddPoCategoryDb.Value = poSkillCode;
+                txt_AddWorksite.Text = worksitename;
+                hf_AddWorksiteCode.Value = worksitecode;
+                txt_AddWorkHours.Text = string.IsNullOrWhiteSpace(workhours) ? "8" : workhours;
+                txt_AddGatePass.Text = gpno;
+                txt_AddSafetyPass.Text = sftyno;
+
+                int gpDays = 0;
+                FindGatePassDaysLeft(gpexp, ref gpDays);
+                DateTime gpExpDt;
+                if (!string.IsNullOrWhiteSpace(gpexp) && DateTime.TryParse(gpexp, out gpExpDt))
+                {
+                    if (gpDays < 0)
+                    {
+                        lbl_AddGpStatus.Text = $"Gate Pass expired ({Math.Abs(gpDays)} days ago) — {gpExpDt.ToString("dd-MMM-yyyy")}";
+                        lbl_AddGpStatus.CssClass = "badge bg-danger";
+                        ShowNotification("Expired", "Gate pass is expired. Review before adding.", "warning");
+                    }
+                    else
+                    {
+                        lbl_AddGpStatus.Text = $"Gate Pass active ({gpDays} days left) — {gpExpDt.ToString("dd-MMM-yyyy")}";
+                        lbl_AddGpStatus.CssClass = "badge bg-success";
+                    }
+                }
+                else
+                {
+                    lbl_AddGpStatus.Text = "Gate Pass expiry not available";
+                    lbl_AddGpStatus.CssClass = "badge bg-secondary";
+                }
+
+                // Admin 360 path: warn if worker has open Entry elsewhere, but do NOT block (IN-Punch V2 would).
+                string activeJobs = FindActiveEngagementJobIds(wrk, excludeJobId: (txt_jobid.Text ?? "").Trim());
+                if (!string.IsNullOrEmpty(activeJobs))
+                {
+                    lbl_AddActiveEngagement.Text = $"Open Entry on: {activeJobs}. Admin add is still allowed (completed Present row); close that OUT separately if needed.";
+                    lbl_AddActiveEngagement.CssClass = "text-warning small font-weight-bold";
+                    ShowNotification("Active Engagement", $"Worker is Entry on {activeJobs}. Addition on this JOB is still allowed.", "warning");
+                }
+                else
+                {
+                    lbl_AddActiveEngagement.Text = "No open Entry on another JOBID.";
+                    lbl_AddActiveEngagement.CssClass = "text-success small";
+                }
+
+                if (poMismatch)
+                    ShowNotification("Notice", "PO Skill Mismatch detected. Muster category used as fallback.", "warning");
+            }
+            catch (Exception ex)
+            {
+                ShowNotification("Lookup Error", ex.Message, "error");
+            }
+            finally
+            {
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+            }
+        }
+
+        protected void btn_SaveAddManpower_Click(object sender, EventArgs e)
+        {
+            if (!IsAdmin())
+            {
+                ShowNotification("Access Denied", "You do not have permission to add manpower on JOB 360.", "error");
+                return;
+            }
+
+            string jobid = txt_jobid.Text.Trim();
+            string wrk = (txt_AddWorkman.Text ?? "").Trim();
+            string empName = (txt_AddEmpName.Text ?? "").Trim();
+
+            if (string.IsNullOrEmpty(jobid) || string.IsNullOrEmpty(wrk) || string.IsNullOrEmpty(empName))
+            {
+                ShowNotification("Validation", "Lookup a valid workman before adding.", "warning");
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                return;
+            }
+
+            if (string.IsNullOrEmpty(txt_AddInTime.Text) || string.IsNullOrEmpty(txt_AddOutTime.Text))
+            {
+                ShowNotification("Validation", "IN and OUT times are required.", "warning");
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                return;
+            }
+
+            try
+            {
+                DateTime inTime = Convert.ToDateTime(txt_AddInTime.Text);
+                DateTime outTime = Convert.ToDateTime(txt_AddOutTime.Text);
+                if (outTime <= inTime)
+                {
+                    ShowNotification("Validation", "OUT time must be after IN time.", "warning");
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                    return;
+                }
+
+                int workedMins = 0;
+                decimal workedHours = 0m;
+                string inFmt = inTime.ToString("yyyy-MM-dd hh:mm:ss tt", CultureInfo.InvariantCulture);
+                string outFmt = outTime.ToString("yyyy-MM-dd hh:mm:ss tt", CultureInfo.InvariantCulture);
+                dbcl.FindEmployeeWorkedTime(inFmt, outFmt, ref workedMins, ref workedHours);
+
+                decimal providedOt = string.IsNullOrEmpty(txt_AddOT.Text) ? 0m : Convert.ToDecimal(txt_AddOT.Text);
+                int shiftHours = 8;
+                int.TryParse(txt_AddWorkHours.Text, out shiftHours);
+                if (shiftHours <= 0) shiftHours = 8;
+
+                string lunch = string.IsNullOrEmpty(ddl_AddLunch.SelectedValue) ? "No" : ddl_AddLunch.SelectedValue;
+                string poCategory = string.IsNullOrWhiteSpace(txt_AddPoCategory.Text) ? txt_AddCategory.Text : txt_AddPoCategory.Text;
+                string poCategoryCode = string.IsNullOrWhiteSpace(hf_AddPoCategoryDb.Value) ? hf_AddCategoryDb.Value : hf_AddPoCategoryDb.Value;
+                string worksiteName = string.IsNullOrWhiteSpace(txt_AddWorksite.Text) ? "" : txt_AddWorksite.Text.Trim();
+                string worksiteCode = string.IsNullOrWhiteSpace(hf_AddWorksiteCode.Value) ? "" : hf_AddWorksiteCode.Value.Trim();
+
+                dbcl.Sqlconnection();
+                dbcl.ConnectDb();
+
+                // Prevent duplicate active rows for same worker on this JOB only.
+                // Open Entry on a *different* JOBID is intentionally NOT a blocker here (admin correction path).
+                using (SqlCommand dup = new SqlCommand(@"SELECT COUNT(1) FROM tbl_attendance
+                                                         WHERE JOBID=@JOBID AND EmployeeWrk=@Wrk
+                                                           AND ISNULL(DeleteStatus,0)=0", dbcl.Conn))
+                {
+                    dup.Parameters.AddWithValue("@JOBID", jobid);
+                    dup.Parameters.AddWithValue("@Wrk", wrk);
+                    if (Convert.ToInt32(dup.ExecuteScalar()) > 0)
+                    {
+                        ShowNotification("Duplicate", $"Worker {wrk} already exists on this JOB. Edit the existing row instead.", "warning");
+                        ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+                        return;
+                    }
+                }
+
+                string activeElsewhere = FindActiveEngagementJobIds(wrk, excludeJobId: jobid);
+
+                DataRow job;
+                using (SqlDataAdapter da = new SqlDataAdapter("SELECT TOP 1 * FROM tbl_jobs WHERE JOBID=@JOBID", dbcl.Conn))
+                {
+                    da.SelectCommand.Parameters.AddWithValue("@JOBID", jobid);
+                    DataTable dtJob = new DataTable();
+                    da.Fill(dtJob);
+                    if (dtJob.Rows.Count == 0)
+                    {
+                        ShowNotification("Error", "JOB header not found.", "error");
+                        return;
+                    }
+                    job = dtJob.Rows[0];
+                }
+
+                string jobRegion = GetSafeString(job, "JOB_Region", "");
+                decimal calcOt = 0m;
+                int shiftMins = shiftHours * 60;
+                if (string.Equals(jobRegion, "NINL", StringComparison.OrdinalIgnoreCase))
+                    dbcl.CalculateOvertimeRev(shiftMins, workedMins, lunch, ref calcOt);
+                else
+                    dbcl.CalculateOvertime(shiftMins, workedMins, lunch, ref calcOt);
+
+                string approval = GetSafeString(job, "Incharge_Approval", "Pending");
+                bool isApproved = string.Equals(approval, "Approved", StringComparison.OrdinalIgnoreCase);
+
+                using (SqlCommand cmd = new SqlCommand("SP_Insert_EmployeeAttendance", dbcl.Conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@CreatedDate", Convert.ToDateTime(job["CreatedDate"]));
+                    cmd.Parameters.AddWithValue("@Creator_Name", GetSafeString(job, "Creator_Name", ""));
+                    cmd.Parameters.AddWithValue("@Creator_Workman", GetSafeString(job, "Creator_Workman", ""));
+                    cmd.Parameters.AddWithValue("@Creator_Region", GetSafeString(job, "Creator_Region", ""));
+                    cmd.Parameters.AddWithValue("@Creator_Company", GetSafeString(job, "Creator_Company", ""));
+                    cmd.Parameters.AddWithValue("@Creator_SiteName", GetSafeString(job, "Creator_Site", ""));
+                    cmd.Parameters.AddWithValue("@Creator_SiteCode", GetSafeString(job, "Creator_SiteCode", ""));
+                    cmd.Parameters.AddWithValue("@JOBID", jobid);
+                    cmd.Parameters.AddWithValue("@WorkOrderNo", GetSafeString(job, "WorkOrderNo", ""));
+                    cmd.Parameters.AddWithValue("@PermitNo", GetSafeString(job, "JOB_PermitNo", "N/A"));
+                    cmd.Parameters.AddWithValue("@JOB_Region", jobRegion);
+                    cmd.Parameters.AddWithValue("@JOB_Company", GetSafeString(job, "JOB_Company", ""));
+                    cmd.Parameters.AddWithValue("@JOB_SiteName", GetSafeString(job, "JOB_Site", ""));
+                    cmd.Parameters.AddWithValue("@JOB_SiteCode", GetSafeString(job, "JOB_SiteCode", ""));
+                    cmd.Parameters.AddWithValue("@JOB_InchargeWrk", GetSafeString(job, "JOB_InchargeWrk", ""));
+                    cmd.Parameters.AddWithValue("@JOB_InchargeName", GetSafeString(job, "JOB_InchargeName", ""));
+                    cmd.Parameters.AddWithValue("@JOB_Dept", GetSafeString(job, "JOB_Dept", ""));
+                    cmd.Parameters.AddWithValue("@JOB_Location", GetSafeString(job, "JOB_Location", ""));
+                    cmd.Parameters.AddWithValue("@SiteIncharge_Approval", isApproved ? "Approved" : approval);
+                    cmd.Parameters.AddWithValue("@SubmitterName", Session["USERNAME"].ToString());
+                    cmd.Parameters.AddWithValue("@SubmitterWrk", Session["WORKMAN"].ToString());
+                    cmd.Parameters.AddWithValue("@SubmitterStatus", "Exit");
+                    cmd.Parameters.AddWithValue("@EmployeeName", empName);
+                    cmd.Parameters.AddWithValue("@EmployeeWrk", wrk);
+                    cmd.Parameters.AddWithValue("@EmpCategory", txt_AddCategory.Text);
+                    cmd.Parameters.AddWithValue("@Category_DB", hf_AddCategoryDb.Value);
+                    cmd.Parameters.AddWithValue("@PO_SkillCategory", poCategory);
+                    cmd.Parameters.AddWithValue("@PO_SkillCategoryCode", poCategoryCode);
+                    cmd.Parameters.AddWithValue("@EmpDesignation", txt_AddDesignation.Text);
+                    cmd.Parameters.AddWithValue("@Designation_DB", hf_AddDesignationDb.Value);
+                    cmd.Parameters.AddWithValue("@GatePassNo", string.IsNullOrEmpty(txt_AddGatePass.Text) ? (object)DBNull.Value : txt_AddGatePass.Text);
+                    cmd.Parameters.AddWithValue("@Employee_Worksite", string.IsNullOrEmpty(worksiteName) ? GetSafeString(job, "JOB_Site", "") : worksiteName);
+                    cmd.Parameters.AddWithValue("@Employee_WorksiteCode", string.IsNullOrEmpty(worksiteCode) ? GetSafeString(job, "JOB_SiteCode", "") : worksiteCode);
+                    cmd.Parameters.AddWithValue("@WourkHours", shiftHours);
+                    cmd.Parameters.AddWithValue("@Inpunch_Time", inTime);
+                    cmd.Parameters.AddWithValue("@AttendanceStatus", "Present");
+                    cmd.Parameters.AddWithValue("@AttendanceCode", ddl_AddCode.SelectedValue);
+                    cmd.Parameters.AddWithValue("@Outpunch_Time", outTime);
+                    cmd.Parameters.AddWithValue("@WorkedTime", workedMins);
+                    cmd.Parameters.AddWithValue("@WorkedHours", workedHours);
+                    cmd.Parameters.AddWithValue("@LunchFactor", lunch);
+                    cmd.Parameters.AddWithValue("@Calc_OT", calcOt);
+                    cmd.Parameters.AddWithValue("@ProvidedOT", providedOt);
+                    cmd.Parameters.AddWithValue("@LastModified", DateTime.Now);
+                    cmd.Parameters.AddWithValue("@Approval_Date", isApproved ? (object)DateTime.Now : DBNull.Value);
+                    cmd.ExecuteNonQuery();
+                }
+
+                // SP_Insert_EmployeeAttendance has no SafetyPassNo param — mirror V2 by post-updating the column.
+                if (!string.IsNullOrWhiteSpace(txt_AddSafetyPass.Text))
+                {
+                    using (SqlCommand sfty = new SqlCommand(@"UPDATE tbl_attendance
+                                                              SET SafetyPassNo = @SafetyPassNo,
+                                                                  ModifiedByName = @Admin,
+                                                                  ModifiedByWrk = @AdminWrk,
+                                                                  LastModified = GETDATE()
+                                                              WHERE JOBID = @JOBID AND EmployeeWrk = @Wrk
+                                                                AND ISNULL(DeleteStatus,0)=0", dbcl.Conn))
+                    {
+                        sfty.Parameters.AddWithValue("@SafetyPassNo", txt_AddSafetyPass.Text.Trim());
+                        sfty.Parameters.AddWithValue("@JOBID", jobid);
+                        sfty.Parameters.AddWithValue("@Wrk", wrk);
+                        sfty.Parameters.AddWithValue("@Admin", Session["USERNAME"].ToString());
+                        sfty.Parameters.AddWithValue("@AdminWrk", Session["WORKMAN"].ToString());
+                        sfty.ExecuteNonQuery();
+                    }
+                }
+
+                using (SqlCommand updCount = new SqlCommand(@"UPDATE tbl_jobs
+                                                              SET ManpowerCount = (SELECT COUNT(1) FROM tbl_attendance WHERE JOBID=@JOBID AND ISNULL(DeleteStatus,0)=0)
+                                                              WHERE JOBID=@JOBID", dbcl.Conn))
+                {
+                    updCount.Parameters.AddWithValue("@JOBID", jobid);
+                    updCount.ExecuteNonQuery();
+                }
+
+                string engagementNote = string.IsNullOrEmpty(activeElsewhere)
+                    ? "No open Entry elsewhere."
+                    : $"Open Entry elsewhere ignored (allowed): {activeElsewhere}.";
+
+                JobWorkflowLogger.LogAction(jobid, "ADMIN 360: ATTENDANCE ADDED", Session["WORKMAN"].ToString(),
+                    $"Worker={wrk} ({empName}), Code={ddl_AddCode.SelectedValue}, Lunch={lunch}, In={inFmt}, Out={outFmt}, ProvidedOT={providedOt}, CalcOT={calcOt}, PO={poCategory}, SafetyPass={txt_AddSafetyPass.Text}. {engagementNote}");
+
+                string successMsg = $"{empName} [{wrk}] added to the JOB roster.";
+                if (!string.IsNullOrEmpty(activeElsewhere))
+                    successMsg += $" Note: still Entry on {activeElsewhere}.";
+
+                ShowNotification("Manpower Added", successMsg, "success");
+                ClearAddManpowerForm();
+                Load360View(jobid);
+            }
+            catch (Exception ex)
+            {
+                ShowNotification("Add Error", ex.Message, "error");
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowAddManpower", "$('#modalAddManpower').modal('show');", true);
+            }
+            finally
+            {
+                dbcl.DisconnectDb();
+            }
+        }
+
+        private void ClearAddManpowerForm(bool keepWorkman = false)
+        {
+            if (!keepWorkman)
+                txt_AddWorkman.Text = "";
+            txt_AddEmpName.Text = "";
+            txt_AddDesignation.Text = "";
+            hf_AddDesignationDb.Value = "";
+            txt_AddCategory.Text = "";
+            hf_AddCategoryDb.Value = "";
+            txt_AddPoCategory.Text = "";
+            hf_AddPoCategoryDb.Value = "";
+            txt_AddWorksite.Text = "";
+            hf_AddWorksiteCode.Value = "";
+            txt_AddWorkHours.Text = "8";
+            txt_AddGatePass.Text = "";
+            txt_AddSafetyPass.Text = "";
+            lbl_AddGpStatus.Text = "";
+            lbl_AddGpStatus.CssClass = "badge bg-secondary";
+            lbl_AddPoSkillNote.Text = "";
+            lbl_AddActiveEngagement.Text = "";
+            lbl_AddActiveEngagement.CssClass = "text-info small";
+            txt_AddInTime.Text = "";
+            txt_AddOutTime.Text = "";
+            txt_AddOT.Text = "0";
+            if (ddl_AddLunch.Items.FindByValue("No") != null)
+                ddl_AddLunch.SelectedValue = "No";
+            if (ddl_AddCode.Items.FindByValue("P") != null)
+                ddl_AddCode.SelectedValue = "P";
+        }
+
+        private void EnsureWoSkillMatrixLoaded()
+        {
+            if (ViewState["dt1"] != null)
+                return;
+
+            string jobid = (txt_jobid.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(jobid))
+                return;
+
+            string region = "", company = "", workOrder = "";
+            try
+            {
+                dbcl.Sqlconnection();
+                dbcl.ConnectDb();
+                using (SqlCommand cmd = new SqlCommand("SELECT TOP 1 JOB_Region, JOB_Company, WorkOrderNo FROM tbl_jobs WHERE JOBID=@JOBID", dbcl.Conn))
+                {
+                    cmd.Parameters.AddWithValue("@JOBID", jobid);
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        if (rdr.Read())
+                        {
+                            region = rdr["JOB_Region"] == DBNull.Value ? "" : rdr["JOB_Region"].ToString();
+                            company = rdr["JOB_Company"] == DBNull.Value ? "" : rdr["JOB_Company"].ToString();
+                            workOrder = rdr["WorkOrderNo"] == DBNull.Value ? "" : rdr["WorkOrderNo"].ToString();
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                dbcl.DisconnectDb();
+            }
+
+            if (string.IsNullOrWhiteSpace(region) || string.IsNullOrWhiteSpace(company) || string.IsNullOrWhiteSpace(workOrder))
+            {
+                ViewState["dt1"] = new DataTable();
+                return;
+            }
+
+            string cmdString = "Select Designation_Type, Designation_DB, WO_Category_Type, WO_Category_Code from tlb_WO_SkillCategory where Work_Region_Code=@rgn and Company_Code=@comp and WO_Number=@wo order by Id";
+            SqlParameter[] p = {
+                new SqlParameter("@rgn", region),
+                new SqlParameter("@comp", company),
+                new SqlParameter("@wo", workOrder)
+            };
+            ViewState["dt1"] = dbcl.SPreturn_dt(cmdString, p);
+        }
+
+        private void PullPoSkill(string designation, ref string poSkill, ref string poSkillCode)
+        {
+            poSkill = "";
+            poSkillCode = "";
+            DataTable dtSkills = ViewState["dt1"] as DataTable;
+            if (dtSkills == null || string.IsNullOrWhiteSpace(designation))
+                return;
+
+            foreach (DataRow row in dtSkills.Rows)
+            {
+                if (string.Equals(designation, row["Designation_Type"].ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    poSkill = row["WO_Category_Type"].ToString();
+                    poSkillCode = row["WO_Category_Code"].ToString();
+                    break;
+                }
+            }
+        }
+
+        private void FindGatePassDaysLeft(string expiryDate, ref int days)
+        {
+            days = 0;
+            DateTime expDate;
+            if (DateTime.TryParse(expiryDate, out expDate))
+                days = expDate.Subtract(DateTime.Now).Days;
+        }
+
+        /// <summary>
+        /// Returns comma-separated JOBIDs where the worker still has AttendanceStatus='Entry' and no Outpunch.
+        /// Used only for advisory messaging — JOB 360 admin add does not block on this.
+        /// </summary>
+        private string FindActiveEngagementJobIds(string workman, string excludeJobId = null)
+        {
+            if (string.IsNullOrWhiteSpace(workman))
+                return "";
+
+            var jobs = new System.Collections.Generic.List<string>();
+            bool openedHere = false;
+            try
+            {
+                if (dbcl.Conn == null || dbcl.Conn.State != ConnectionState.Open)
+                {
+                    dbcl.Sqlconnection();
+                    dbcl.ConnectDb();
+                    openedHere = true;
+                }
+
+                string qry = @"SELECT DISTINCT JOBID
+                               FROM tbl_attendance
+                               WHERE EmployeeWrk = @Wrk
+                                 AND AttendanceStatus = 'Entry'
+                                 AND Outpunch_Time IS NULL
+                                 AND (DeleteStatus = 0 OR DeleteStatus IS NULL)";
+                if (!string.IsNullOrWhiteSpace(excludeJobId))
+                    qry += " AND JOBID <> @ExcludeJobId";
+
+                using (SqlCommand cmd = new SqlCommand(qry, dbcl.Conn))
+                {
+                    cmd.Parameters.AddWithValue("@Wrk", workman);
+                    if (!string.IsNullOrWhiteSpace(excludeJobId))
+                        cmd.Parameters.AddWithValue("@ExcludeJobId", excludeJobId);
+
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                            jobs.Add(rdr["JOBID"].ToString());
+                    }
+                }
+            }
+            catch
+            {
+                // Advisory only — never fail the add path because engagement lookup failed.
+            }
+            finally
+            {
+                if (openedHere)
+                    dbcl.DisconnectDb();
+            }
+
+            return jobs.Count == 0 ? "" : string.Join(", ", jobs);
         }
 
         protected void gvPermits_RowCommand(object sender, GridViewCommandEventArgs e)
@@ -837,6 +1429,8 @@ namespace WebApplication1.bussiness.production
                 divBottleneck.Attributes["class"] = "alert alert-danger text-white font-weight-bold";
                 lbl_bottleneck.Text = $"<i class='fa fa-ban'></i> ARCHIVED/VOID RECORD: This JOB was DELETED/CANCELLED. No further actions allowed.";
                 ActionBarRow.Visible = false;
+                if (btn_AddManpower != null)
+                    btn_AddManpower.Visible = false;
                 return;
             }
 
@@ -896,6 +1490,8 @@ namespace WebApplication1.bussiness.production
             btn_EditCoreDetails.Visible = false;
             if (btn_Act_EditCoreAdmin != null)
                 btn_Act_EditCoreAdmin.Visible = false;
+            if (btn_AddManpower != null)
+                btn_AddManpower.Visible = false;
         }
 
         /// <summary>
@@ -911,6 +1507,8 @@ namespace WebApplication1.bussiness.production
             btn_EditCoreDetails.Visible = true;
             if (btn_Act_EditCoreAdmin != null)
                 btn_Act_EditCoreAdmin.Visible = true;
+            if (btn_AddManpower != null)
+                btn_AddManpower.Visible = true;
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 ﻿/* When: 2026-11-10 | Why: Attendance edit must accept a NULL LunchFactor | What: Persist an unset LunchFactor as SQL NULL and keep the existing worked-time and overtime calculations */
+/* When: 2026-12-03 | Why: Approved jobs still allowed manpower edits via wrong Action-column index and no server lock | What: Hide Action after approval and reject attendance mutate when Incharge_Approval is Approved */
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -82,6 +83,66 @@ namespace WebApplication1.bussiness.production
             return oDate.ToString("dd-MM-yyyy");
         }
 
+        private static int FindGridColumnIndex(GridView grid, string headerText)
+        {
+            if (grid == null || string.IsNullOrWhiteSpace(headerText))
+                return -1;
+
+            for (int i = 0; i < grid.Columns.Count; i++)
+            {
+                if (string.Equals(grid.Columns[i].HeaderText, headerText, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private void SetManpowerActionColumnVisible(bool visible)
+        {
+            int actionIndex = FindGridColumnIndex(GridView2, "Action");
+            if (actionIndex >= 0)
+                GridView2.Columns[actionIndex].Visible = visible;
+        }
+
+        /// <summary>
+        /// Approved attendance is locked on this supervisor screen.
+        /// Admin correction paths (360 / exceptions) remain separate.
+        /// </summary>
+        private bool IsAttendanceMutationBlocked(string jobId)
+        {
+            if (string.IsNullOrWhiteSpace(jobId))
+                return true;
+
+            bool openedHere = false;
+            try
+            {
+                if (dbcl.Conn == null || dbcl.Conn.State != ConnectionState.Open)
+                {
+                    dbcl.Sqlconnection();
+                    dbcl.ConnectDb();
+                    openedHere = true;
+                }
+
+                using (SqlCommand cmd = new SqlCommand("SELECT TOP 1 Incharge_Approval FROM tbl_jobs WHERE JOBID=@JOBID", dbcl.Conn))
+                {
+                    cmd.Parameters.AddWithValue("@JOBID", jobId);
+                    object result = cmd.ExecuteScalar();
+                    string approval = result == null || result == DBNull.Value ? string.Empty : result.ToString();
+                    return string.Equals(approval, "Approved", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch
+            {
+                // Fail closed: do not allow mutation when approval state cannot be verified.
+                return true;
+            }
+            finally
+            {
+                if (openedHere)
+                    dbcl.DisconnectDb();
+            }
+        }
+
         private void Bind_JOBIDDetails(string jobid, string dbid, string supv)
         {
             try
@@ -145,18 +206,19 @@ namespace WebApplication1.bussiness.production
                         btn_update.Enabled = false;
                         btn_update.Text = "UPDATE NOT Allowed";
                         GridView1.Columns[5].Visible = true;
-                        GridView2.Columns[13].Visible = false; // Restored exact original index 
+                        // Hide Action (Edit/Update), not Code. Columns[13] previously targeted Code by mistake.
+                        SetManpowerActionColumnVisible(false);
                     }
                     else if (approvalstatus == "Pending")
                     {
                         if (entryexitstatus == "Entry")
                         {
                             GridView1.Columns[5].Visible = true;
-                            GridView2.Columns[13].Visible = true;
+                            SetManpowerActionColumnVisible(true);
                         }
                         else
                         {
-                            GridView2.Columns[13].Visible = true;
+                            SetManpowerActionColumnVisible(true);
                             GridView1.Columns[5].Visible = true;
                             btn_update.Enabled = true;
                         }
@@ -166,6 +228,7 @@ namespace WebApplication1.bussiness.production
                     {
                         ResendApp_Div.Visible = true;
                         btn_resendapp.Enabled = true;
+                        SetManpowerActionColumnVisible(false);
                         ShowNotification("Notifications", "JOBID Rejected by Approver", "warning");
                     }
 
@@ -328,6 +391,14 @@ namespace WebApplication1.bussiness.production
             string manpowerJobId = ((Label)GridView2.Rows[e.RowIndex].FindControl("lbl_JOBID")).Text;
             string deletedBy = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown";
 
+            if (IsAttendanceMutationBlocked(manpowerJobId))
+            {
+                e.Cancel = true;
+                SetManpowerActionColumnVisible(false);
+                ShowNotification("Blocked", "Attendance cannot be deleted after Site In-Charge approval.", "error");
+                return;
+            }
+
             try
             {
                 dbcl.Sqlconnection();
@@ -354,6 +425,17 @@ namespace WebApplication1.bussiness.production
 
         protected void GridView2_RowEditing(object sender, GridViewEditEventArgs e)
         {
+            string editJobId = txt_jobid.Text;
+            if (IsAttendanceMutationBlocked(editJobId))
+            {
+                e.Cancel = true;
+                GridView2.EditIndex = -1;
+                SetManpowerActionColumnVisible(false);
+                ShowNotification("Blocked", "Attendance cannot be edited after Site In-Charge approval.", "error");
+                BindGrid2("select * from tbl_attendance where JOBID='" + editJobId + "' and DeleteStatus=0 order by Id desc");
+                return;
+            }
+
             GridView2.EditIndex = e.NewEditIndex;
             BindGrid2("select * from tbl_attendance where JOBID='" + txt_jobid.Text + "' and DeleteStatus=0 order by Id desc");
         }
@@ -371,6 +453,16 @@ namespace WebApplication1.bussiness.production
 
             Label JOBID = (Label)GridView2.Rows[e.RowIndex].FindControl("lbl_JOBID");
             string jobid = JOBID.Text.ToString();
+
+            if (IsAttendanceMutationBlocked(jobid))
+            {
+                e.Cancel = true;
+                GridView2.EditIndex = -1;
+                SetManpowerActionColumnVisible(false);
+                ShowNotification("Blocked", "Attendance cannot be edited after Site In-Charge approval.", "error");
+                BindGrid2("select * from tbl_attendance where JOBID='" + jobid + "' and DeleteStatus=0 order by Id desc");
+                return;
+            }
 
             Label lbl_JOB_Region = (Label)GridView2.Rows[e.RowIndex].FindControl("lbl_JOB_Region");
             string region = lbl_JOB_Region.Text.ToString();
@@ -433,6 +525,13 @@ namespace WebApplication1.bussiness.production
         {
             try
             {
+                if (IsAttendanceMutationBlocked(jobid))
+                {
+                    SetManpowerActionColumnVisible(false);
+                    ShowNotification("Blocked", "Attendance cannot be edited after Site In-Charge approval.", "error");
+                    return;
+                }
+
                 DateTime timein = DateTime.ParseExact(intime, "yyyy-MM-dd hh:mm:ss tt", CultureInfo.InvariantCulture);
                 string convtimein = timein.ToString("yyyy-MM-dd hh:mm:ss tt");
 
@@ -443,7 +542,18 @@ namespace WebApplication1.bussiness.production
                 dbcl.ConnectDb();
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = dbcl.Conn;
-                string CmdString = "UPDATE tbl_attendance set Inpunch_Time=@Inpunch_Time, Outpunch_Time=@Outpunch_Time, WorkedTime=@WorkedTime , WorkedHours=@WorkedHours, LunchFactor=@LunchFactor, Calc_OT=@Calc_OT,  ProvidedOT=@ProvidedOT, LastModified=@LastModified, ModifiedByWrk=@ModifiedByWrk,ModifiedByName=@ModifiedByName,  AttendanceStatus=@AttendanceStatus, AttendanceCode=@AttendanceCode where Id=@Id and JOBID=@JOBID and EmployeeWrk=@EmployeeWrk";
+                // Guard again inside SQL so forged postbacks cannot mutate approved rows.
+                string CmdString = @"UPDATE tbl_attendance
+                                      SET Inpunch_Time=@Inpunch_Time, Outpunch_Time=@Outpunch_Time, WorkedTime=@WorkedTime,
+                                          WorkedHours=@WorkedHours, LunchFactor=@LunchFactor, Calc_OT=@Calc_OT, ProvidedOT=@ProvidedOT,
+                                          LastModified=@LastModified, ModifiedByWrk=@ModifiedByWrk, ModifiedByName=@ModifiedByName,
+                                          AttendanceStatus=@AttendanceStatus, AttendanceCode=@AttendanceCode
+                                      WHERE Id=@Id AND JOBID=@JOBID AND EmployeeWrk=@EmployeeWrk
+                                        AND EXISTS (
+                                            SELECT 1 FROM tbl_jobs j
+                                            WHERE j.JOBID = @JOBID
+                                              AND ISNULL(j.Incharge_Approval, '') <> 'Approved'
+                                        )";
                 cmd.CommandText = CmdString;
                 cmd.CommandType = CommandType.Text;
                 cmd.Parameters.AddWithValue("@Id", id);
@@ -462,9 +572,16 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@ModifiedByName", Session["USERNAME"].ToString());
                 cmd.Parameters.AddWithValue("@AttendanceStatus", ddl_newattensttaus);
                 cmd.Parameters.AddWithValue("@AttendanceCode", ddl_newattencode);
-                cmd.ExecuteNonQuery();
+                int rows = cmd.ExecuteNonQuery();
                 cmd.Dispose();
                 dbcl.DisconnectDb();
+
+                if (rows == 0)
+                {
+                    SetManpowerActionColumnVisible(false);
+                    ShowNotification("Blocked", "Attendance cannot be edited after Site In-Charge approval.", "error");
+                    return;
+                }
 
                 JobWorkflowLogger.LogAction(jobid, "ATTENDANCE EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
                     $"Employee {empwrk}: In={convtimein}, Out={convtimeout}, Lunch={(lunchyesno ?? "NULL")}, WorkedHrs={workedhours}, CalcOT={emp_calOThrs}, ProvidedOT={new_pot}, Status={ddl_newattensttaus}, Code={ddl_newattencode}.");
