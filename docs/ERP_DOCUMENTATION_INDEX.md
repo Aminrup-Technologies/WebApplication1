@@ -91,8 +91,8 @@
 | [Security inspectors](modules/security-admin.md) | Present |
 | [Public site](modules/public-site.md) | Present |
 | [Legacy Admin](modules/legacy-admin.md) | Present |
-| [e-LMS](modules/e-lms.md) | Source on `feature/e-lms-phase1`; SQL apply still required |
-| [e-LMS Phase-1 blueprint](modules/e-lms-phase1-blueprint.md) | Draft decision record |
+| [e-LMS](modules/e-lms.md) | As-built module reference; SQL apply still required for tables |
+| [e-LMS Phase-1 blueprint](modules/e-lms-phase1-blueprint.md) | Historical Phase-1 decision record |
 
 Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/README.md`](business/README.md).
 
@@ -111,7 +111,7 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | [Geo catalogs](database/geo-catalog.md) | Present |
 | [Expense logs](database/tbl_expenselogs.md) | Present (call contract) |
 | [SP call contracts](database/stored-procedure-call-contracts.md) | Present |
-| [e-LMS tables](database/tbl_lms.md) | Script only; not a live catalog |
+| [e-LMS tables](database/tbl_lms.md) | Script-defined structures; not a verified live catalog |
 
 ## Security
 
