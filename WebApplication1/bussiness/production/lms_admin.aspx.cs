@@ -1,14 +1,36 @@
+/* When: 2026-12-02 | Why: Bind LMS state-changing requests to the authenticated session to mitigate CSRF. | What: Added session-bound ViewState protection and a cryptographically random session token for progress requests without changing LMS business behavior. */
+/* When: 2026-12-02 | Why: Enforce topic ownership and atomic question deletion while preserving existing WebForms behavior. | What: Consolidate question/option deletion into one validated transaction, return truthful operation results, and prevent cross-topic side effects. */
 /* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using System.Web;
 using System.Web.UI.WebControls;
 
 namespace WebApplication1.bussiness.production
 {
     public partial class lms_admin : System.Web.UI.Page
     {
+        protected override void OnInit(EventArgs e)
+        {
+            string sessionId = null;
+            try
+            {
+                if (Session != null) sessionId = Session.SessionID;
+            }
+            catch (HttpException)
+            {
+                sessionId = null;
+            }
+            if (string.IsNullOrEmpty(sessionId))
+            {
+                throw new HttpException(403, "A valid session is required.");
+            }
+            ViewStateUserKey = sessionId;
+            base.OnInit(e);
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Page.Form != null) Page.Form.Enctype = "multipart/form-data";
@@ -270,9 +292,10 @@ namespace WebApplication1.bussiness.production
                 return;
             }
             if (e.CommandName != "DeleteQuestion") return;
-            LmsStore.DeleteQuestion(questionId);
+            LmsSaveResult result = LmsStore.DeleteQuestion(questionId, TopicId);
+            lblMsg.Text = result.Message;
+            if (!result.Ok) return;
             if (hidQuestionId.Value == questionId.ToString()) ClearQuestionForm();
-            lblMsg.Text = "Question deleted.";
             gvQuestions.DataSource = LmsStore.Questions(TopicId);
             gvQuestions.DataBind();
             DataRow topic = LmsStore.Topic(TopicId);

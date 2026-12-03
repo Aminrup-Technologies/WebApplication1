@@ -1,4 +1,5 @@
-﻿using System;
+﻿/* When: 2026-12-02 | Why: Reuse the application's central session-key registry and eliminate duplicated D10 token identifiers. | What: Added the shared LMS progress-token key used by both the lesson page and progress handler. */
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -65,5 +66,8 @@ namespace WebApplication1.bussiness.production
         public const string OriginalUserRoleDB = "ORIGINAL_UserRoleDB";
         public const string OriginalRolePermissionDB = "ORIGINAL_RolePermissionDB";
         public const string ImpersonationCorrelation = "IMPERSONATION_CORR";
+
+        // e-LMS progress request bound to the current session
+        public const string LmsProgressToken = "LMS_PROGRESS_TOKEN";
     }
 }

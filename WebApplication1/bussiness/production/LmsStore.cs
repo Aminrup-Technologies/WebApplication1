@@ -1,3 +1,5 @@
+/* When: 2026-12-02 | Why: Enforce topic ownership and atomic question deletion while preserving existing WebForms behavior. | What: Consolidate question/option deletion into one validated transaction, return truthful operation results, and prevent cross-topic side effects. */
+/* When: 2026-12-01 | Why: Correct adjudicated eLMS P1 security and progress-integrity defects | What: Encode learner-facing question text and derive progress mode from persisted topic/player configuration instead of trusting client input. */
 /* When: 2026-12-01 | Why: Correct two adjudicated eLMS P1 defects without expanding scope | What: Encode untrusted admin message output and prevent cross-course assignment-rule child mutations when the parent update affects zero rows. */
 using System;
 using System.Collections.Generic;
@@ -388,15 +390,88 @@ VALUES (@QuestionId, @OptionText, @IsCorrect, @SortOrder)",
             return result;
         }
 
-        public static void DeleteQuestion(int questionId)
+        public static LmsSaveResult DeleteQuestion(int questionId, int topicId)
         {
-            object topicValue = Scalar("SELECT TopicId FROM dbo.tbl_lms_question WHERE Id = @Id", IntParam("@Id", questionId));
-            Exec("DELETE FROM dbo.tbl_lms_option WHERE QuestionId = @Id", IntParam("@Id", questionId));
-            Exec("DELETE FROM dbo.tbl_lms_question WHERE Id = @Id", IntParam("@Id", questionId));
-            if (topicValue != null && topicValue != DBNull.Value)
+            LmsSaveResult result = new LmsSaveResult();
+            SqlConnection conn = null;
+            SqlTransaction tx = null;
+            try
             {
-                DeactivateIfInvalid(Convert.ToInt32(topicValue));
+                conn = Open();
+                tx = conn.BeginTransaction();
+                object marker = Scalar(conn, tx, @"SELECT Id FROM dbo.tbl_lms_question WITH (UPDLOCK, HOLDLOCK)
+WHERE Id = @Id AND TopicId = @TopicId AND IsActive = 1",
+                    IntParam("@Id", questionId),
+                    IntParam("@TopicId", topicId));
+                if (marker == null || marker == DBNull.Value)
+                {
+                    RollbackQuietly(tx);
+                    result.Message = "That question was not found on this topic.";
+                    return result;
+                }
+
+                object optionCountValue = Scalar(conn, tx, @"SELECT COUNT(*)
+FROM dbo.tbl_lms_option WITH (UPDLOCK, HOLDLOCK)
+WHERE QuestionId = @Id",
+                    IntParam("@Id", questionId));
+                int optionCount = Convert.ToInt32(optionCountValue);
+                int deletedOptions = Exec(conn, tx, "DELETE FROM dbo.tbl_lms_option WHERE QuestionId = @Id",
+                    IntParam("@Id", questionId));
+                if (deletedOptions != optionCount)
+                {
+                    RollbackQuietly(tx);
+                    result.Message = "The question could not be deleted. Nothing was changed.";
+                    return result;
+                }
+
+                int deletedQuestions = Exec(conn, tx, @"DELETE FROM dbo.tbl_lms_question
+WHERE Id = @Id AND TopicId = @TopicId AND IsActive = 1",
+                    IntParam("@Id", questionId),
+                    IntParam("@TopicId", topicId));
+                if (deletedQuestions != 1)
+                {
+                    RollbackQuietly(tx);
+                    result.Message = "The question could not be deleted. Nothing was changed.";
+                    return result;
+                }
+
+                if (!DeactivateIfInvalid(conn, tx, topicId))
+                {
+                    RollbackQuietly(tx);
+                    result.Message = "The question could not be deleted. Nothing was changed.";
+                    return result;
+                }
+
+                tx.Commit();
             }
+            catch (SqlException)
+            {
+                RollbackQuietly(tx);
+                result.Message = "The question could not be deleted. Nothing was changed.";
+                return result;
+            }
+            finally
+            {
+                DisposeQuietly(tx);
+                DisposeQuietly(conn);
+            }
+
+            result.Ok = true;
+            result.Id = questionId;
+            result.Message = "Question deleted.";
+            return result;
+        }
+
+        private static void RollbackQuietly(SqlTransaction tx)
+        {
+            if (tx == null) return;
+            try { tx.Rollback(); } catch (Exception) { }
+        }
+
+        private static void DisposeQuietly(IDisposable disposable)
+        {
+            if (disposable == null) return;
+            try { disposable.Dispose(); } catch (Exception) { }
         }
 
         public static string TryBindOptional(DropDownList list, string sql, string valueField, string textField)
@@ -733,6 +808,11 @@ WHERE en.WorkmanSL = @WorkmanSL AND t.Id = @TopicId",
             DateTime updated = DateTime.MinValue;
             if (topic["ProgressUpdatedOn"] != DBNull.Value) updated = Convert.ToDateTime(topic["ProgressUpdatedOn"]);
             int next = stored;
+            string persistedMode = PlayerKind(Convert.ToString(topic["ContentType"]), Convert.ToString(topic["ContentUrl"]));
+            if (!string.Equals(mode, persistedMode, StringComparison.OrdinalIgnoreCase))
+            {
+                mode = persistedMode;
+            }
             if (string.Equals(mode, "video", StringComparison.OrdinalIgnoreCase) || string.Equals(mode, "youtube", StringComparison.OrdinalIgnoreCase))
             {
                 if (reportedPercent < 0) reportedPercent = 0;
@@ -1242,7 +1322,17 @@ WHERE e.WorkStatus = N'Active'");
         {
             if (ValidateContent(contentUrl) != null) return "Add an https link or upload a PDF, video, or image.";
             if (topicId <= 0) return "Add at least one question before activating the topic.";
-            object valid = Scalar(@"SELECT COUNT(*) FROM dbo.tbl_lms_question q
+            using (SqlConnection conn = Open())
+            {
+                return TopicActivationError(conn, null, topicId, contentUrl);
+            }
+        }
+
+        private static string TopicActivationError(SqlConnection conn, SqlTransaction tx, int topicId, string contentUrl)
+        {
+            if (ValidateContent(contentUrl) != null) return "Add an https link or upload a PDF, video, or image.";
+            if (topicId <= 0) return "Add at least one question before activating the topic.";
+            object valid = Scalar(conn, tx, @"SELECT COUNT(*) FROM dbo.tbl_lms_question q
 WHERE q.TopicId = @TopicId AND q.IsActive = 1
 AND (
     (q.QuestionType = N'TrueFalse'
@@ -1256,7 +1346,7 @@ AND (
         AND (SELECT COUNT(*) FROM dbo.tbl_lms_option o WHERE o.QuestionId = q.Id AND o.IsCorrect = 1) = 1)
 )",
                 IntParam("@TopicId", topicId));
-            object total = Scalar("SELECT COUNT(*) FROM dbo.tbl_lms_question WHERE TopicId = @TopicId AND IsActive = 1", IntParam("@TopicId", topicId));
+            object total = Scalar(conn, tx, "SELECT COUNT(*) FROM dbo.tbl_lms_question WHERE TopicId = @TopicId AND IsActive = 1", IntParam("@TopicId", topicId));
             if (Convert.ToInt32(total) == 0 || Convert.ToInt32(valid) != Convert.ToInt32(total))
             {
                 return "Each question needs answers that match its type: one correct option, several correct options, or true or false.";
@@ -1264,14 +1354,12 @@ AND (
             return null;
         }
 
-        private static void DeactivateIfInvalid(int topicId)
+        private static bool DeactivateIfInvalid(SqlConnection conn, SqlTransaction tx, int topicId)
         {
-            DataRow topic = Topic(topicId);
-            if (topic == null) return;
-            if (TopicActivationError(topicId, Convert.ToString(topic["ContentUrl"])) != null)
-            {
-                Exec("UPDATE dbo.tbl_lms_topic SET IsActive = 0 WHERE Id = @Id", IntParam("@Id", topicId));
-            }
+            DataTable table = Query(conn, tx, "SELECT ContentUrl FROM dbo.tbl_lms_topic WITH (UPDLOCK, HOLDLOCK) WHERE Id = @Id", IntParam("@Id", topicId));
+            if (table.Rows.Count == 0) return false;
+            if (TopicActivationError(conn, tx, topicId, Convert.ToString(table.Rows[0]["ContentUrl"])) == null) return true;
+            return Exec(conn, tx, "UPDATE dbo.tbl_lms_topic SET IsActive = 0 WHERE Id = @Id", IntParam("@Id", topicId)) == 1;
         }
 
         public static bool IsAcceptedContent(string contentUrl)
