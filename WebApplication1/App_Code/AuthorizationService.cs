@@ -50,6 +50,7 @@ namespace WebApplication1.bussiness.production
         public const string LegacyAttachManpower = "LEGACY_ATTACH_MANPOWER";
         public const string LegacyExpenseHeads = "LEGACY_EXPENSE_HEADS";
         public const string LmsAdmin = "LMS_ADMIN";
+        public const string LmsHr = "LMS_HR";
     }
 
     public static class AuthorizationService
@@ -232,7 +233,8 @@ namespace WebApplication1.bussiness.production
                 AuthorizationFeatureCodes.LegacyPayrollDashboard,
                 AuthorizationFeatureCodes.LegacyAttachManpower,
                 AuthorizationFeatureCodes.LegacyExpenseHeads,
-                AuthorizationFeatureCodes.LmsAdmin
+                AuthorizationFeatureCodes.LmsAdmin,
+                AuthorizationFeatureCodes.LmsHr
             };
         }
 

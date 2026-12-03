@@ -9,7 +9,8 @@ namespace WebApplication1.bussiness.production
         {
             if (!LmsStore.EnsureLoggedIn(this)) return;
             bool admin = LmsStore.CanAdminister();
-            pnlHr.Visible = admin;
+            bool assign = LmsStore.CanAssign();
+            pnlHr.Visible = assign;
             pnlAdmin.Visible = admin;
             if (!LmsStore.TablesReady())
             {
