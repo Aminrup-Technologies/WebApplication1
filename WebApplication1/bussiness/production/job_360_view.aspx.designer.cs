@@ -616,6 +616,15 @@ namespace WebApplication1.bussiness.production {
         protected global::System.Web.UI.WebControls.GridView gvSOP;
         
         /// <summary>
+        /// btn_AddManpower control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btn_AddManpower;
+
+        /// <summary>
         /// chk_ShowDeleted control.
         /// </summary>
         /// <remarks>
@@ -677,6 +686,11 @@ namespace WebApplication1.bussiness.production {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txt_EditOT;
+
+        /// <summary>
+        /// ddl_EditLunch control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddl_EditLunch;
         
         /// <summary>
         /// ddl_EditStatus control.
@@ -686,6 +700,15 @@ namespace WebApplication1.bussiness.production {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddl_EditStatus;
+
+        /// <summary>
+        /// ddl_EditCode control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddl_EditCode;
         
         /// <summary>
         /// btn_SaveWorkerEdit control.
@@ -695,6 +718,121 @@ namespace WebApplication1.bussiness.production {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btn_SaveWorkerEdit;
+
+        /// <summary>
+        /// txt_AddWorkman control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddWorkman;
+
+        /// <summary>
+        /// btn_LookupWorkman control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btn_LookupWorkman;
+
+        /// <summary>
+        /// txt_AddEmpName control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddEmpName;
+
+        /// <summary>
+        /// txt_AddDesignation control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddDesignation;
+
+        /// <summary>
+        /// hf_AddDesignationDb control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HiddenField hf_AddDesignationDb;
+
+        /// <summary>
+        /// txt_AddCategory control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddCategory;
+
+        /// <summary>
+        /// hf_AddCategoryDb control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HiddenField hf_AddCategoryDb;
+
+        /// <summary>
+        /// txt_AddPoCategory control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddPoCategory;
+
+        /// <summary>
+        /// hf_AddPoCategoryDb control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HiddenField hf_AddPoCategoryDb;
+
+        /// <summary>
+        /// txt_AddWorksite control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddWorksite;
+
+        /// <summary>
+        /// hf_AddWorksiteCode control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HiddenField hf_AddWorksiteCode;
+
+        /// <summary>
+        /// txt_AddWorkHours control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddWorkHours;
+
+        /// <summary>
+        /// txt_AddGatePass control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddGatePass;
+
+        /// <summary>
+        /// txt_AddSafetyPass control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddSafetyPass;
+
+        /// <summary>
+        /// lbl_AddGpStatus control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lbl_AddGpStatus;
+
+        /// <summary>
+        /// lbl_AddPoSkillNote control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lbl_AddPoSkillNote;
+
+        /// <summary>
+        /// lbl_AddActiveEngagement control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lbl_AddActiveEngagement;
+
+        /// <summary>
+        /// txt_AddInTime control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddInTime;
+
+        /// <summary>
+        /// txt_AddOutTime control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddOutTime;
+
+        /// <summary>
+        /// ddl_AddLunch control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddl_AddLunch;
+
+        /// <summary>
+        /// txt_AddOT control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txt_AddOT;
+
+        /// <summary>
+        /// ddl_AddCode control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddl_AddCode;
+
+        /// <summary>
+        /// btn_SaveAddManpower control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btn_SaveAddManpower;
         
         /// <summary>
         /// txt_EditShift control.
