@@ -1,5 +1,6 @@
 ﻿/* When: 2026-11-25 | Why: Enforce destination authorization and correct the approved JOB access and SQL defects. | What: Add fail-closed region ownership checks, parameterize JOBID and WORKMAN queries, correct pending OUT, and enforce authorized JOB write-target consistency on final submit. */
 /* When: 2026-12-02 | Why: Named operators (e.g. J8/J1) must attach manpower cross-region under Switch User without weakening every hardcoded holder. | What: AttachManpowerRegionExemptUsers CSV grants LEGACY_ATTACH via config and skips ExactRegionMatch; Bind_JOBIDDetails uses authorized JOB_Region from ownership resolve. */
+/* When: 2026-12-03 | Why: J1/J8 must attach manpower even when the worker still has a previous OUT punch pending. | What: Skip Previous OUT Punch Pending block when IsAttachManpowerRegionExempt (AttachManpowerRegionExemptUsers). */
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -307,7 +308,9 @@ namespace WebApplication1.bussiness.production
                     if (dbcl.CheckEmployeeActiveStatus(entered_workman) == true)
                     {
                         Int32 pendingOutCount = CC.Check_EmployeePunchOUT(entered_workman);
-                        if (pendingOutCount == 0)
+                        // J1/J8 (AttachManpowerRegionExemptUsers) may attach despite pending OUT.
+                        bool bypassPendingOut = AuthorizationService.IsAttachManpowerRegionExempt();
+                        if (pendingOutCount == 0 || bypassPendingOut)
                         {
                             string name = string.Empty;
                             string workhours = string.Empty;

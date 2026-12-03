@@ -13,6 +13,10 @@
  * WHY: Attach manpower region exemption for named operators (J8/J1) without widening all hardcoded holders.
  * WHAT: LEGACY_ATTACH_MANPOWER ConfigKeyFor → AttachManpowerRegionExemptUsers. Same CSV grants
  *      CanAccess and IsAttachManpowerRegionExempt (attach_manpower skips ExactRegionMatch).
+ *
+ * WHEN: 2026-12-03
+ * WHY: Same J8/J1 operators must attach manpower despite Previous OUT Punch Pending.
+ * WHAT: IsAttachManpowerRegionExempt also gates that bypass on attach_manpower TextChanged.
  */
 
 using System;
@@ -182,7 +186,8 @@ namespace WebApplication1.bussiness.production
 
         /// <summary>
         /// Effective WORKMAN is on AttachManpowerRegionExemptUsers. Used by attach_manpower
-        /// to skip ExactRegionMatch after CanAccess(LEGACY_ATTACH_MANPOWER) succeeds.
+        /// to skip ExactRegionMatch after CanAccess(LEGACY_ATTACH_MANPOWER) succeeds,
+        /// and to bypass Previous OUT Punch Pending when attaching manpower.
         /// </summary>
         public static bool IsAttachManpowerRegionExempt()
         {
