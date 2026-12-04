@@ -43,9 +43,13 @@
             </div>
 
             <div class="title_right">
-                <div class="pull-right">
-                    <asp:Button ID="Button1" runat="server" Text="Export" Enabled="false" CssClass="btn btn-primary btn-sm" OnClick="ExportExcel"/>
-                    <asp:Button ID="btnExport" runat="server" Enabled="false" Text="Export To Excel" CssClass="btn btn-success btn-sm" OnClick="btn_excelexport_Click" />
+                <div class="pull-right" style="display:flex; align-items:center; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                    <asp:DropDownList ID="DDL_ExportFormat" runat="server" Enabled="false" CssClass="form-control form-control-sm rounded" style="width:auto; min-width:180px; display:inline-block;">
+                        <asp:ListItem Value="xls" Selected="True">Excel (.xls)</asp:ListItem>
+                        <asp:ListItem Value="csv">CSV (.csv)</asp:ListItem>
+                        <asp:ListItem Value="txt">TXT - comma separated (.txt)</asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:Button ID="btnExport" runat="server" Enabled="false" Text="Export" CssClass="btn btn-success btn-sm" OnClick="btn_excelexport_Click" />
                 </div>
             </div>
 
