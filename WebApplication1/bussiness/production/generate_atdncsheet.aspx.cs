@@ -120,6 +120,13 @@ namespace WebApplication1.bussiness.production
             string current_month1 = DDL_Month.SelectedItem.Text.ToString();
             string region = DDL_Region.SelectedValue.ToString();
 
+            // Day dropdown always offers 01-31; clamp to real month length so Nov cannot render a phantom day 31.
+            Int32 daysInMonth = DateTime.DaysInMonth(Convert.ToInt32(current_year), Convert.ToInt32(current_month1));
+            if (minday > daysInMonth) minday = 1;
+            if (maxday > daysInMonth) maxday = daysInMonth;
+            strtday = minday.ToString("00");
+            endday = maxday.ToString("00");
+
             //added on 25-feb-2023 for directly sending the start and end date to the SQL query
             date1 = current_year + "-" + current_month1 + "-" + strtday;
             date2 = current_year + "-" + current_month1 + "-" + endday;
@@ -237,72 +244,70 @@ namespace WebApplication1.bussiness.production
             string date = year + "-" + month + "-" + day;
             dbcl.Sqlconnection();
             dbcl.ConnectDb();
-            string cmdstring1 = "select max(AttendanceStatus) as AttendanceStatus, AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where CreatedDate = '" + date + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved' group by AttendanceCode";
+            // One mark per Work SL per day — no GROUP BY AttendanceCode (that emitted extra day cells).
+            string cmdstring1 = "select MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where CreatedDate = '" + date + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved'";
             SqlCommand cmd1 = new SqlCommand(cmdstring1, dbcl.Conn);
             SqlDataReader re1 = cmd1.ExecuteReader();
 
-            if (re1.HasRows)
+            if (re1.Read() && re1["AttendanceStatus"] != DBNull.Value && !string.IsNullOrEmpty(Convert.ToString(re1["AttendanceStatus"])))
             {
-                while (re1.Read())
+                string present = re1["AttendanceStatus"].ToString();
+                string status = re1["AttendanceCode"].ToString();
+                string dbot = re1["OT"].ToString();
+                Int32 OT = Convert.ToInt32(dbot);
+                if (OT > 0)
                 {
-                    string present = re1["AttendanceStatus"].ToString();
-                    string status = re1["AttendanceCode"].ToString();
-                    string dbot = re1["OT"].ToString();
-                    Int32 OT = Convert.ToInt32(dbot);
-                    if (OT > 0)
+                    ttlot = ttlot + OT;
+                }
+
+                if (present == "Present")
+                {
+                    switch (status)
                     {
-                        ttlot = ttlot + OT;
+                        case "P":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+
+                        case "NH":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+
+                        //Half-day
+                        case "HD":
+                            dayss = dayss + 0.5m;
+                            str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+                        // NH Present
+                        case "HP":
+                            dayss = dayss + 2;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+                        
+                        //------Festival Leave Present--------//
+                        case "FP":
+                            dayss = dayss + 2;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+
+                        case "FL":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+
+                        case "OD":
+                            str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
+                            break;
+
+                        default:
+                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A|0</td>";
+                            break;
                     }
-
-                    if (present == "Present")
-                    {
-                        switch (status)
-                        {
-                            case "P":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-
-                            case "NH":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-
-                            //Half-day
-                            case "HD":
-                                dayss = dayss + 0.5m;
-                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-                            // NH Present
-                            case "HP":
-                                dayss = dayss + 2;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-                            
-                            //------Festival Leave Present--------//
-                            case "FP":
-                                dayss = dayss + 2;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-
-                            case "FL":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-
-                            case "OD":
-                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "|" + dbot + "</td>";
-                                break;
-
-                            default:
-                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A|0</td>";
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A|0</td>";
-                    }
+                }
+                else
+                {
+                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A|0</td>";
                 }
             }
             else
@@ -443,7 +448,8 @@ namespace WebApplication1.bussiness.production
 
                     dbcl.Sqlconnection();
                     dbcl.ConnectDb();
-                    string findempquery1 = "select CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode order by CreatedDate";
+                    // Day mark is Work SL (EmployeeWrk) + date only — never EmployeeName (LIVE Nov-26 name variants → extra P).
+                    string findempquery1 = "select CreatedDate, EmployeeWrk, MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk order by CreatedDate";
                     SqlCommand cmd1 = new SqlCommand(findempquery1, dbcl.Conn);
                     SqlDataAdapter da1 = new SqlDataAdapter(cmd1);
 
@@ -543,75 +549,100 @@ namespace WebApplication1.bussiness.production
             decimal TOtalPresents = daycount + TOtalHalfPresents;
             TotaPresentCount = TOtalPresents + HPtoP;
         }
+        /// <summary>
+        /// One cell per Work SL per calendar day. Prefer Present codes if multiple rows still appear.
+        /// </summary>
+        private static DataRow PickSingleDayAttendanceRow(DataRow[] rows)
+        {
+            if (rows == null || rows.Length == 0) return null;
+            if (rows.Length == 1) return rows[0];
+
+            string[] codePriority = { "HP", "FP", "P", "NH", "FL", "HD", "OD" };
+            DataRow best = rows[0];
+            int bestRank = int.MaxValue;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                string present = Convert.ToString(rows[i]["AttendanceStatus"]);
+                string status = Convert.ToString(rows[i]["AttendanceCode"]);
+                int rank = 100;
+                if (string.Equals(present, "Present", StringComparison.OrdinalIgnoreCase))
+                {
+                    int idx = Array.IndexOf(codePriority, status);
+                    rank = idx >= 0 ? idx : 50;
+                }
+                if (rank < bestRank)
+                {
+                    bestRank = rank;
+                    best = rows[i];
+                }
+            }
+            return best;
+        }
+
         private void Find_Present(string day, string month, string year, string wrk, ref decimal dayss, ref decimal Halfdays)
         {
             string date = year + "-" + month + "-" + day;
             DataRow[] result = new DataRow[0];
-            DataTable dtTemp = new DataTable();
 
             if ((dt_present != null) && (dt_present.Rows.Count > 0))
             {
                 result = dt_present.Select("CreatedDate = #" + date + "#");
                 if (result.Length > 0)
                 {
-                    dtTemp = result.CopyToDataTable();
-                    for (int i = 0; i < dtTemp.Rows.Count; i++)
+                    DataRow chosen = PickSingleDayAttendanceRow(result);
+                    string present = chosen["AttendanceStatus"].ToString();
+                    string status = chosen["AttendanceCode"].ToString();
+
+                    if (present == "Present")
                     {
-                        string present = dtTemp.Rows[i][3].ToString();
-                        string status = dtTemp.Rows[i][4].ToString();
-
-                        if (present == "Present")
+                        switch (status)
                         {
-                            switch (status)
-                            {
-                                case "P":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "P":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "NH":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "NH":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "FL":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "FL":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                //Half-day
-                                case "HD":
-                                    dayss = dayss + 0.5m;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            //Half-day
+                            case "HD":
+                                dayss = dayss + 0.5m;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                // NH Present
-                                case "HP":
-                                    dayss = dayss + 2;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            // NH Present
+                            case "HP":
+                                dayss = dayss + 2;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                //------Festival Leave Present--------//
-                                case "FP":
-                                    dayss = dayss + 2;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            //------Festival Leave Present--------//
+                            case "FP":
+                                dayss = dayss + 2;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "OD":
-                                    str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "OD":
+                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                default:
-                                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                                    break;
-                            }
-                        }
-                        else
-                        {
-                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                            default:
+                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                                break;
                         }
                     }
-                    dtTemp.Clear();
+                    else
+                    {
+                        str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                    }
                 }
                 else
                 {
@@ -986,7 +1017,8 @@ namespace WebApplication1.bussiness.production
 
                     dbcl.Sqlconnection();
                     dbcl.ConnectDb();
-                    string findempquery1 = "select CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode order by CreatedDate";
+                    // Day mark is Work SL + date only — never EmployeeName.
+                    string findempquery1 = "select CreatedDate, EmployeeWrk, MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk order by CreatedDate";
                     SqlCommand cmd1 = new SqlCommand(findempquery1, dbcl.Conn);
                     SqlDataAdapter da1 = new SqlDataAdapter(cmd1);
                     dt_present.Rows.Clear();
@@ -1108,71 +1140,66 @@ namespace WebApplication1.bussiness.production
         {
             string date = year + "-" + month + "-" + day;
             DataRow[] result = new DataRow[0];
-            DataTable dtTemp = new DataTable();
 
             if ((dt_present != null) && (dt_present.Rows.Count > 0))
             {
                 result = dt_present.Select("CreatedDate = #" + date + "#");
                 if (result.Length > 0)
                 {
-                    dtTemp = result.CopyToDataTable();
-                    for (int i = 0; i < dtTemp.Rows.Count; i++)
+                    DataRow chosen = PickSingleDayAttendanceRow(result);
+                    string present = chosen["AttendanceStatus"].ToString();
+                    string status = chosen["AttendanceCode"].ToString();
+
+                    if (present == "Present")
                     {
-                        string present = dtTemp.Rows[i][3].ToString();
-                        string status = dtTemp.Rows[i][4].ToString();
-
-                        if (present == "Present")
+                        switch (status)
                         {
-                            switch (status)
-                            {
-                                case "P":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "P":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "NH":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "NH":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "FL":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "FL":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                //Half-day
-                                case "HD":
-                                    dayss = dayss + 0.5m;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            //Half-day
+                            case "HD":
+                                dayss = dayss + 0.5m;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                // NH Present
-                                case "HP":
-                                    dayss = dayss + 2;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            // NH Present
+                            case "HP":
+                                dayss = dayss + 2;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                //------Festival Leave Present--------//
-                                case "FP":
-                                    dayss = dayss + 2;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            //------Festival Leave Present--------//
+                            case "FP":
+                                dayss = dayss + 2;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "OD":
-                                    str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "OD":
+                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                default:
-                                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                                    break;
-                            }
-                        }
-                        else
-                        {
-                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                            default:
+                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                                break;
                         }
                     }
-                    dtTemp.Clear();
+                    else
+                    {
+                        str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                    }
                 }
                 else
                 {
@@ -1240,66 +1267,64 @@ namespace WebApplication1.bussiness.production
             dbcl.Sqlconnection();
             dbcl.ConnectDb();
 
-            string cmdstring1 = "select max(AttendanceStatus) as AttendanceStatus, AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where CreatedDate = '" + date + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved' group by AttendanceCode";
+            // One mark per Work SL per day.
+            string cmdstring1 = "select MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where CreatedDate = '" + date + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved'";
             SqlCommand cmd1 = new SqlCommand(cmdstring1, dbcl.Conn);
             SqlDataReader re1 = cmd1.ExecuteReader();
 
-            if (re1.HasRows)
+            if (re1.Read() && re1["AttendanceStatus"] != DBNull.Value && !string.IsNullOrEmpty(Convert.ToString(re1["AttendanceStatus"])))
             {
-                while (re1.Read())
+                string present = re1["AttendanceStatus"].ToString();
+                string status = re1["AttendanceCode"].ToString();
+                if (present == "Present")
                 {
-                    string present = re1["AttendanceStatus"].ToString();
-                    string status = re1["AttendanceCode"].ToString();
-                    if (present == "Present")
+                    switch (status)
                     {
-                        switch (status)
-                        {
-                            case "P":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        case "P":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            case "NH":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        case "NH":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            case "FL":
-                                dayss = dayss + 1;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        case "FL":
+                            dayss = dayss + 1;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            //Half-day
-                            case "HD":
-                                dayss = dayss + 0.5m;
-                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        //Half-day
+                        case "HD":
+                            dayss = dayss + 0.5m;
+                            str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            // NH Present
-                            case "HP":
-                                dayss = dayss + 2;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        // NH Present
+                        case "HP":
+                            dayss = dayss + 2;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            //------Festival Leave Present--------//
-                            case "FP":
-                                dayss = dayss + 2;
-                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        //------Festival Leave Present--------//
+                        case "FP":
+                            dayss = dayss + 2;
+                            str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            case "OD":
-                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                break;
+                        case "OD":
+                            str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                            break;
 
-                            default:
-                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                                break;
-                        }
+                        default:
+                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                            break;
                     }
-                    //else
-                    //{
-                    //    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                    //}
+                }
+                else
+                {
+                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
                 }
             }
             else

@@ -142,6 +142,12 @@ namespace WebApplication1.bussiness.production
 
             string wrksitecode = DDL_Worksite.SelectedValue.ToString();
 
+            // Day dropdown always offers 01-31; clamp to real month length so Nov cannot render a phantom day 31.
+            Int32 daysInMonth = DateTime.DaysInMonth(Convert.ToInt32(current_year), Convert.ToInt32(current_month1));
+            if (minday > daysInMonth) minday = 1;
+            if (maxday > daysInMonth) maxday = daysInMonth;
+            strtday = minday.ToString("00");
+            endday = maxday.ToString("00");
 
             //added on 25-feb-2023 for directly sending the start and end date to the SQL query
             date1 = current_year + "-" + current_month1 + "-"+strtday;
@@ -194,7 +200,7 @@ namespace WebApplication1.bussiness.production
             dbcl.ConnectDb();
 
             int Sl = 1;
-            string findempquery = "select distinct EmployeeWrk, EmployeeName,EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and  YEAR(CreatedDate)='" + year + "' and MONTH(CreatedDate)='" + month_no + "' and DAY(CreatedDate) between '" + minday + "' and '" + maxday + "'";
+            string findempquery = "select EmployeeWrk, MAX(EmployeeName) as EmployeeName, MAX(EmpDesignation) as EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and  YEAR(CreatedDate)='" + year + "' and MONTH(CreatedDate)='" + month_no + "' and DAY(CreatedDate) between '" + minday + "' and '" + maxday + "' GROUP BY EmployeeWrk";
 
             SqlCommand cmd = new SqlCommand(findempquery, dbcl.Conn);
             using (SqlDataReader re = cmd.ExecuteReader())
@@ -391,7 +397,8 @@ namespace WebApplication1.bussiness.production
             dbcl.ConnectDb();
 
             int Sl = 1;
-            string findempquery = "select distinct EmployeeWrk, EmployeeName, EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '"+date1+"' AND '"+date2+ "' GROUP BY EmployeeWrk, EmployeeName, EmpDesignation ORDER BY EmployeeName ASC";
+            // One roster row per Work SL — name/desg variants must not duplicate the employee.
+            string findempquery = "select EmployeeWrk, MAX(EmployeeName) as EmployeeName, MAX(EmpDesignation) as EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '"+date1+"' AND '"+date2+ "' GROUP BY EmployeeWrk ORDER BY MAX(EmployeeName) ASC";
             SqlCommand cmd = new SqlCommand(findempquery, dbcl.Conn);
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             dt_emps.Rows.Clear(); dt_emps.Columns.Clear();
@@ -414,7 +421,8 @@ namespace WebApplication1.bussiness.production
                     //---------------- The below block of code is to bind the employee to the datatbales---------START------//
                     dbcl.Sqlconnection();
                     dbcl.ConnectDb();
-                    string findempquery1 = "select CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode, SUM(ProvidedOT) as ProvidedOT,EmpDesignation from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode,EmpDesignation order by CreatedDate";
+                    // Day mark is Work SL + date only — never EmployeeName/EmpDesignation.
+                    string findempquery1 = "select CreatedDate, EmployeeWrk, MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk order by CreatedDate";
                     SqlCommand cmd1 = new SqlCommand(findempquery1, dbcl.Conn);
                     SqlDataAdapter da1 = new SqlDataAdapter(cmd1);
                     dt_present.Rows.Clear();
@@ -486,57 +494,79 @@ namespace WebApplication1.bussiness.production
             //}
         }
 
+        private static DataRow PickSingleDayAttendanceRow(DataRow[] rows)
+        {
+            if (rows == null || rows.Length == 0) return null;
+            if (rows.Length == 1) return rows[0];
+
+            string[] codePriority = { "HP", "FP", "P", "NH", "FL", "HD", "OD" };
+            DataRow best = rows[0];
+            int bestRank = int.MaxValue;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                string present = Convert.ToString(rows[i]["AttendanceStatus"]);
+                string status = Convert.ToString(rows[i]["AttendanceCode"]);
+                int rank = 100;
+                if (string.Equals(present, "Present", StringComparison.OrdinalIgnoreCase))
+                {
+                    int idx = Array.IndexOf(codePriority, status);
+                    rank = idx >= 0 ? idx : 50;
+                }
+                if (rank < bestRank)
+                {
+                    bestRank = rank;
+                    best = rows[i];
+                }
+            }
+            return best;
+        }
+
         private void Find_Present(string day, string month, string year, string wrk, ref Int32 dayss, ref Int32 Halfdays)
         {
             string date = year + "-" + month + "-" + day;
             DataRow[] result = new DataRow[0];
-            DataTable dtTemp = new DataTable();
 
             if ((dt_present != null) && (dt_present.Rows.Count > 0))
             {
                 result = dt_present.Select("CreatedDate = #" + date + "#");
                 if (result.Length > 0)
                 {
-                    dtTemp = result.CopyToDataTable();
-                    for (int i = 0; i < dtTemp.Rows.Count; i++)
+                    DataRow chosen = PickSingleDayAttendanceRow(result);
+                    string present = chosen["AttendanceStatus"].ToString();
+                    string status = chosen["AttendanceCode"].ToString();
+
+                    if (present == "Present")
                     {
-                        string present = dtTemp.Rows[i][3].ToString();
-                        string status = dtTemp.Rows[i][4].ToString();
-
-                        if (present == "Present")
+                        switch (status)
                         {
-                            switch (status)
-                            {
-                                case "P":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "P":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "NH":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "NH":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "FL":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "FL":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "OD":
-                                    str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "OD":
+                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                default:
-                                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                                    break;
-                            }
-                        }
-                        else
-                        {
-                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                            default:
+                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                                break;
                         }
                     }
-                    dtTemp.Clear();
+                    else
+                    {
+                        str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                    }
                 }
                 else
                 {
@@ -713,7 +743,7 @@ namespace WebApplication1.bussiness.production
             dbcl.ConnectDb();
 
             int Sl = 1;
-            string findempquery = "select distinct EmployeeWrk, EmployeeName, EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '" + date1 + "' AND '" + date2 + "' ORDER BY EmployeeName ASC";
+            string findempquery = "select EmployeeWrk, MAX(EmployeeName) as EmployeeName, MAX(EmpDesignation) as EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '" + date1 + "' AND '" + date2 + "' GROUP BY EmployeeWrk ORDER BY MAX(EmployeeName) ASC";
             SqlCommand cmd = new SqlCommand(findempquery, dbcl.Conn);
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             dt_emps.Rows.Clear();
@@ -921,7 +951,7 @@ namespace WebApplication1.bussiness.production
             dbcl.ConnectDb();
 
             int Sl = 1;
-            string findempquery = "select distinct EmployeeWrk, EmployeeName, EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '" + date1 + "' AND '" + date2 + "' ORDER BY EmployeeName ASC";
+            string findempquery = "select EmployeeWrk, MAX(EmployeeName) as EmployeeName, MAX(EmpDesignation) as EmpDesignation from tbl_attendance where JOB_Region='" + region + "' and JOB_SiteCode='" + wrksitecode + "' and CreatedDate BETWEEN '" + date1 + "' AND '" + date2 + "' GROUP BY EmployeeWrk ORDER BY MAX(EmployeeName) ASC";
             SqlCommand cmd = new SqlCommand(findempquery, dbcl.Conn);
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             dt_emps.Rows.Clear();
@@ -944,7 +974,8 @@ namespace WebApplication1.bussiness.production
 
                     dbcl.Sqlconnection();
                     dbcl.ConnectDb();
-                    string findempquery1 = "select CreatedDate, EmployeeWrk,EmployeeName,AttendanceStatus,AttendanceCode, SUM(ProvidedOT) as ProvidedOT,EmpDesignation from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode,EmpDesignation order by CreatedDate";
+                    // Day mark is Work SL + date only — never EmployeeName/EmpDesignation.
+                    string findempquery1 = "select CreatedDate, EmployeeWrk, MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where CreatedDate between '" + date1 + "' and '" + date2 + "' and EmployeeWrk='" + EmpWrk + "' and SiteIncharge_Approval='Approved' Group by CreatedDate, EmployeeWrk order by CreatedDate";
                     SqlCommand cmd1 = new SqlCommand(findempquery1, dbcl.Conn);
                     SqlDataAdapter da1 = new SqlDataAdapter(cmd1);
                     dt_present.Rows.Clear();
@@ -1147,53 +1178,48 @@ namespace WebApplication1.bussiness.production
         {
             string date = year + "-" + month + "-" + day;
             DataRow[] result = new DataRow[0];
-            DataTable dtTemp = new DataTable();
 
             if ((dt_present != null) && (dt_present.Rows.Count > 0))
             {
                 result = dt_present.Select("CreatedDate = #" + date + "#");
                 if (result.Length > 0)
                 {
-                    dtTemp = result.CopyToDataTable();
-                    for (int i = 0; i < dtTemp.Rows.Count; i++)
+                    DataRow chosen = PickSingleDayAttendanceRow(result);
+                    string present = chosen["AttendanceStatus"].ToString();
+                    string status = chosen["AttendanceCode"].ToString();
+
+                    if (present == "Present")
                     {
-                        string present = dtTemp.Rows[i][3].ToString();
-                        string status = dtTemp.Rows[i][4].ToString();
-
-                        if (present == "Present")
+                        switch (status)
                         {
-                            switch (status)
-                            {
-                                case "P":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "P":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #91ee3a; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "NH":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "NH":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "FL":
-                                    dayss = dayss + 1;
-                                    str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "FL":
+                                dayss = dayss + 1;
+                                str = str + "<td width='2%' style='background-color: #00cbf3; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                case "OD":
-                                    str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
-                                    break;
+                            case "OD":
+                                str = str + "<td width='2%' style='background-color: #c4ff0e; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>" + status + "</td>";
+                                break;
 
-                                default:
-                                    str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
-                                    break;
-                            }
-                        }
-                        else
-                        {
-                            str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                            default:
+                                str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                                break;
                         }
                     }
-                    dtTemp.Clear();
+                    else
+                    {
+                        str = str + "<td width='2%' style='background-color: #ff6c6c; border:1px solid #595959;  font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;' align='center'>A</td>";
+                    }
                 }
                 else
                 {
