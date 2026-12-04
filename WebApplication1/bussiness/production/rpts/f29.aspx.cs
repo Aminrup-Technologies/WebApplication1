@@ -55,7 +55,8 @@ namespace WebApplication1.bussiness.production.rpts
         {
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
-            string cmdString2 = "select CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where YEAR(CreatedDate)='" + Year + "' and  MONTH(CreatedDate)='" + Month + "' and SiteIncharge_Approval='Approved' and JOB_Region='" + Region + "' Group by CreatedDate, EmployeeWrk,EmployeeName, AttendanceStatus,AttendanceCode order by CreatedDate";
+            // Day mark keyed on Work SL + date only (EmployeeName variants caused extra F29 day cells).
+            string cmdString2 = "select CreatedDate, EmployeeWrk, MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, SUM(ProvidedOT) as ProvidedOT from tbl_attendance where YEAR(CreatedDate)='" + Year + "' and  MONTH(CreatedDate)='" + Month + "' and SiteIncharge_Approval='Approved' and JOB_Region='" + Region + "' and ISNULL(DeleteStatus,0)=0 Group by CreatedDate, EmployeeWrk order by CreatedDate";
             SqlCommand cmd2 = new SqlCommand(cmdString2, DbCL.Conn);
             SqlDataAdapter da2 = new SqlDataAdapter(cmd2);
             da2.Fill(dt_present);
@@ -335,49 +336,47 @@ namespace WebApplication1.bussiness.production.rpts
 
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
-            string cmdstring1 = "select max(AttendanceStatus) as AttendanceStatus, AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where MONTH(CreatedDate)='" + month + "' and DAY(CreatedDate)='" + day + "' and YEAR(CreatedDate)='" + year + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved' group by AttendanceCode";
+            // One mark per Work SL per day — no GROUP BY AttendanceCode (extra day cells).
+            string cmdstring1 = "select MAX(AttendanceStatus) as AttendanceStatus, MAX(AttendanceCode) as AttendanceCode, COALESCE(SUM(ProvidedOT),0) as OT from tbl_attendance where MONTH(CreatedDate)='" + month + "' and DAY(CreatedDate)='" + day + "' and YEAR(CreatedDate)='" + year + "' and EmployeeWrk='" + wrk + "' and SiteIncharge_Approval='Approved' and ISNULL(DeleteStatus,0)=0";
             SqlCommand cmd1 = new SqlCommand(cmdstring1, DbCL.Conn);
             SqlDataReader re1 = cmd1.ExecuteReader();
 
-            if (re1.HasRows)
+            if (re1.Read() && re1["AttendanceStatus"] != DBNull.Value && !string.IsNullOrEmpty(Convert.ToString(re1["AttendanceStatus"])))
             {
-                while (re1.Read())
+                string present = re1["AttendanceStatus"].ToString();
+                string status = re1["AttendanceCode"].ToString();
+
+                if (present == "Present")
                 {
-                    string present = re1["AttendanceStatus"].ToString();
-                    string status = re1["AttendanceCode"].ToString();
-
-                    if (present == "Present")
+                    switch (status)
                     {
-                        switch (status)
-                        {
-                            case "P":
-                                dayss = dayss + 1;
-                                str = str + "<td width='1%' style='background-color:#d3ffcf; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
-                                break;
+                        case "P":
+                            dayss = dayss + 1;
+                            str = str + "<td width='1%' style='background-color:#d3ffcf; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
+                            break;
 
-                            case "NH":
-                                dayss = dayss + 1;
-                                str = str + "<td width='1%' style='background-color:#cff5ff; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
-                                break;
+                        case "NH":
+                            dayss = dayss + 1;
+                            str = str + "<td width='1%' style='background-color:#cff5ff; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
+                            break;
 
-                            case "FL":
-                                dayss = dayss + 1;
-                                str = str + "<td width='1%' style='background-color:#cff5ff; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
-                                break;
+                        case "FL":
+                            dayss = dayss + 1;
+                            str = str + "<td width='1%' style='background-color:#cff5ff; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
+                            break;
 
-                            case "OD":
-                                str = str + "<td width='1%' style='background-color:#ff5f5f; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
-                                break;
+                        case "OD":
+                            str = str + "<td width='1%' style='background-color:#ff5f5f; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
+                            break;
 
-                            default:
-                                str = str + "<td width='1%' style='background-color:#92d050; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
-                                break;
-                        }
+                        default:
+                            str = str + "<td width='1%' style='background-color:#92d050; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>" + status + "</td>";
+                            break;
                     }
-                    else
-                    {
-                        str = str + "<td width='1%' style='background-color:white; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>A</td>";
-                    }
+                }
+                else
+                {
+                    str = str + "<td width='1%' style='background-color:white; border:1px solid #595959; font:normal 12px/12px Century Gothic; font-weight: bold; padding:10px 0px 10px 0px;'align='center'>A</td>";
                 }
             }
             else

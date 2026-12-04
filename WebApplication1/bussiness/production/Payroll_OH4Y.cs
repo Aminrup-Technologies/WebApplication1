@@ -125,7 +125,9 @@ namespace WebApplication1.bussiness.production
         {
             //string cmdString = "select COALESCE(SUM(ProvidedOT),0) as totalot from tbl_attendance where MONTH(CreatedDate) = '" + month + "' AND YEAR(CreatedDate) = '" + year + "' and DAY(CreatedDate) between '" + day1 + "' and '" + day2 + "' AND EmployeeWrk='" + empwrk + "' AND (AttendanceCode='P' or AttendanceCode='NH' or AttendanceCode='OD' or AttendanceCode='FL') and SiteIncharge_Approval='Approved' and AttendanceStatus='Present'";
 
-            string cmdString = "SELECT COALESCE(SUM(ProvidedOT), 0) AS totalot " +
+            // One OT bucket per Work SL + date + JOBID (keeps multi-job OT, drops duplicate/correction rows).
+            string cmdString = "SELECT COALESCE(SUM(JobOT), 0) AS totalot FROM (" +
+                   "SELECT CreatedDate, JOBID, MAX(ISNULL(ProvidedOT, 0)) AS JobOT " +
                    "FROM tbl_attendance " +
                    "WHERE MONTH(CreatedDate) = '" + month + "' " +
                    "AND YEAR(CreatedDate) = '" + year + "' " +
@@ -133,7 +135,10 @@ namespace WebApplication1.bussiness.production
                    "AND EmployeeWrk = '" + empwrk + "' " +
                    "AND AttendanceCode IN ('P', 'NH', 'OD', 'FL', 'HP', 'FP', 'HD') " +
                    "AND SiteIncharge_Approval = 'Approved' " +
-                   "AND AttendanceStatus = 'Present'";
+                   "AND AttendanceStatus = 'Present' " +
+                   "AND ISNULL(DeleteStatus, 0) = 0 " +
+                   "GROUP BY CreatedDate, JOBID" +
+                   ") ot_by_job";
 
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
@@ -151,13 +156,18 @@ namespace WebApplication1.bussiness.production
         {
             //string cmdString = "select COALESCE(SUM(ProvidedOT),0) as totalot from tbl_attendance where CreatedDate between '" + day1 + "' and '" + day2 + "' AND EmployeeWrk='" + empwrk + "' AND (AttendanceCode='P' or AttendanceCode='NH' or AttendanceCode='OD' or AttendanceCode='FL') and SiteIncharge_Approval='Approved' and AttendanceStatus='Present'";
 
-            string cmdString = "SELECT COALESCE(SUM(ProvidedOT), 0) AS totalot " +
+            // One OT bucket per Work SL + date + JOBID (keeps multi-job OT, drops duplicate/correction rows).
+            string cmdString = "SELECT COALESCE(SUM(JobOT), 0) AS totalot FROM (" +
+                   "SELECT CreatedDate, JOBID, MAX(ISNULL(ProvidedOT, 0)) AS JobOT " +
                    "FROM tbl_attendance " +
                    "WHERE CreatedDate BETWEEN '" + day1 + "' AND '" + day2 + "' " +
                    "AND EmployeeWrk = '" + empwrk + "' " +
                    "AND AttendanceCode IN ('P', 'NH', 'OD', 'FL', 'HP', 'FP', 'HD') " +
                    "AND SiteIncharge_Approval = 'Approved' " +
-                   "AND AttendanceStatus = 'Present'";
+                   "AND AttendanceStatus = 'Present' " +
+                   "AND ISNULL(DeleteStatus, 0) = 0 " +
+                   "GROUP BY CreatedDate, JOBID" +
+                   ") ot_by_job";
 
 
             DbCL.Sqlconnection();
@@ -478,7 +488,18 @@ namespace WebApplication1.bussiness.production
         {
             //string qry = "select COALESCE(SUM(ProvidedOT),0) as totalot from tbl_attendance where CreatedDate between '" + day1 + "' and '" + day2 + "' AND EmployeeWrk='" + empwrk + "' AND (AttendanceCode='P' or AttendanceCode='NH' or AttendanceCode='OD' or AttendanceCode='FL') and SiteIncharge_Approval='Approved' and AttendanceStatus='Present'";
 
-            string cmdString = "select COALESCE(SUM(ProvidedOT),0) as totalot from tbl_attendance where MONTH(CreatedDate) = '" + month + "' AND YEAR(CreatedDate) = '" + year + "' and EmployeeWrk='" + empwrk + "' AND (AttendanceCode='P' or AttendanceCode='NH' or AttendanceCode='OD' or AttendanceCode='FL') and SiteIncharge_Approval='Approved' and AttendanceStatus='Present'";
+            // One OT bucket per Work SL + date + JOBID (keeps multi-job OT, drops duplicate/correction rows).
+            string cmdString = "SELECT COALESCE(SUM(JobOT), 0) AS totalot FROM (" +
+                   "SELECT CreatedDate, JOBID, MAX(ISNULL(ProvidedOT, 0)) AS JobOT " +
+                   "FROM tbl_attendance " +
+                   "WHERE MONTH(CreatedDate) = '" + month + "' AND YEAR(CreatedDate) = '" + year + "' " +
+                   "AND EmployeeWrk = '" + empwrk + "' " +
+                   "AND AttendanceCode IN ('P', 'NH', 'OD', 'FL') " +
+                   "AND SiteIncharge_Approval = 'Approved' " +
+                   "AND AttendanceStatus = 'Present' " +
+                   "AND ISNULL(DeleteStatus, 0) = 0 " +
+                   "GROUP BY CreatedDate, JOBID" +
+                   ") ot_by_job";
             DbCL.Sqlconnection();
             DbCL.ConnectDb();
             SqlCommand cmd = new SqlCommand(cmdString, DbCL.Conn);
