@@ -17,7 +17,7 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-002 | SR | Require agent IR/SR/CR type suggestion | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Type table + task-start script in pre-task rule |
 | SR-2026Q4-003 | SR | One-task pipeline + Q4 ticket register | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Register file + pipeline rules; ops README link |
 | IR-2026Q4-001 | IR | K119 Ajay Yadav missing JOBIDs for approval | Done | `ir/001-k119-approval-inbox` | 2026-12-11 | 2026-12-11 | LIVE close applied: JOB261202130 → Out-Punch Done/Exit/MSC4/Blocked/Pending. 113 already Approved. |
-| IR-2026Q4-002 | IR | Root cause: Close & Send not completed after OUT (JOB261202130) | In Progress | `ir/002-close-send-after-out` | 2026-12-11 | | Fix: auto-close after last OUT on job_outpunch_v2 (TryCloseShiftForApproval). Deploy + UAT verify. |
+| IR-2026Q4-002 | IR | Root cause: Close & Send not completed after OUT (JOB261202130) | Done | `ir/002-close-send-after-out` · [#128](https://github.com/Aminrup-Technologies/WebApplication1/pull/128) | 2026-12-11 | 2026-12-11 | Auto-close after last OUT published; UAT/deploy verify on PR. |
 
 ## Status values
 
