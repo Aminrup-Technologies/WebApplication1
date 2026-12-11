@@ -516,7 +516,10 @@
                                             <div class="text-center p-4 shadow" style="background-color: #f0f9f6; border: 2px solid #1ABB9C; border-radius: 8px; margin-top: 20px; position: sticky; bottom: 10px; z-index: 100;">
                                                 <div class="d-flex align-items-center justify-content-center flex-wrap">
                                                     <i class="fa fa-check-circle text-success mr-3" style="font-size: 30px;"></i>
-                                                    <h4 class="text-success m-0 mr-3" style="font-weight: 700;">All Punches Completed</h4>
+                                                    <div class="text-left m-0 mr-3">
+                                                        <h4 class="text-success m-0" style="font-weight: 700;">All Punches Completed</h4>
+                                                        <p class="text-muted small m-0">Closing sends this JOB to the Site In-Charge. If it did not close automatically, use Close &amp; Send.</p>
+                                                    </div>
                                                     <button type="button" class="btn btn-success m-0 mt-2 mt-sm-0"
                                                         style="border-radius: 30px; padding: 10px 30px; font-weight: bold; font-size: 15px; box-shadow: 0 4px 10px rgba(26, 187, 156, 0.3);"
                                                         onclick="showCloseConfirmModal(); return false;">
@@ -554,16 +557,17 @@
                     <h4 class="modal-title" id="confirmCloseTitle"><i class="fa fa-send"></i> Close shift and send for approval?</h4>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-2">All workers are OUT-punched. Closing this shift writes the same legacy status as automatic close:</p>
+                    <p class="mb-2"><strong>Review Again does not send for approval.</strong> Until Close &amp; Send succeeds, the Site In-Charge will not see this JOBID.</p>
+                    <p class="mb-2">Closing this shift writes:</p>
                     <ul>
                         <li><code>JOB_Status = Out-Punch Done</code></li>
                         <li><code>MasterStatusCode = 4</code></li>
                         <li><code>EntryExit = Exit</code></li>
                     </ul>
-                    <p class="text-muted small mb-0">The job will appear in the Site In-Charge approval queue and drop off the pending-OUT dashboard.</p>
+                    <p class="text-muted small mb-0">The job then appears in the Site In-Charge approval inbox and drops off the pending-OUT dashboard.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" id="btn_ReviewAgain" data-dismiss="modal">Review Again</button>
+                    <button type="button" class="btn btn-default" id="btn_ReviewAgain" data-dismiss="modal" onclick="if(window.showPNotify){showPNotify('Not sent yet','Close &amp; Send is still required for Site In-Charge approval.','warning');}">Review Again</button>
                     <asp:Button ID="btn_FinalizeShift" runat="server"
                         Text="Close &amp; Send"
                         CssClass="btn btn-success"

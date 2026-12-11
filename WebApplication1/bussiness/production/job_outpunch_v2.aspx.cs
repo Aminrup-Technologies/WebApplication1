@@ -288,18 +288,23 @@ namespace WebApplication1.bussiness.production
         private void CheckPendingOUT()
         {
             string ddljobid = DDL_JOBID.SelectedValue;
+            if (string.IsNullOrEmpty(ddljobid)) ddljobid = lbl_jobid.Text;
             string supv = Session["WORKMAN"].ToString();
 
             ViewState_TableRow.Visible = true;
             Bind_GridView(ddljobid);
 
-            // Legacy job_outpunch.aspx.cs CheckPendingOUT(): when CheckforPendingOUT==0,
-            // immediately UpdateJOBTable1(Blocked|Active, Out-Punch Done, 4, Exit).
-            // V2 keeps that same update, behind a confirmation modal (UAT-029 / UAT-040).
+            // IR-2026Q4-002: When no Entry punches remain, close immediately with the same
+            // UpdateJOBTable1 writes as Close & Send / legacy auto-close. The V2 confirm-only
+            // path (UAT-029) left many jobs at MSC 3 / Entry after all OUTs (e.g. JOB261202130),
+            // so Site In-Charge never saw them for approval. Manual Close & Send remains as retry.
             if (CC.CheckforPendingOUT(ddljobid, supv) == 0)
             {
                 NoPenidngPunch.Visible = true;
-                PromptCloseConfirmation();
+                if (!TryCloseShiftForApproval(ddljobid))
+                {
+                    PromptCloseConfirmation();
+                }
             }
             else
             {
@@ -309,7 +314,64 @@ namespace WebApplication1.bussiness.production
 
         private void PromptCloseConfirmation()
         {
-            ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowCloseConfirm", "showCloseConfirmModal();", true);
+            // Defer so PNotify / UpdatePanel paint cannot swallow the modal on the same postback.
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowCloseConfirm",
+                "setTimeout(function(){ showCloseConfirmModal(); }, 400);", true);
+        }
+
+        /// <summary>
+        /// IR-2026Q4-002: Shared close used by auto-close-after-last-OUT and btn_FinalizeShift.
+        /// Same predicates and writes as legacy UpdateJOBTable1 (Out-Punch Done / 4 / Exit).
+        /// </summary>
+        private bool TryCloseShiftForApproval(string jobid)
+        {
+            if (string.IsNullOrEmpty(jobid)) return false;
+
+            string supv = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
+
+            string masterCode, entryExit, jobStatus;
+            if (!TryReadJobCloseState(jobid, out masterCode, out entryExit, out jobStatus))
+            {
+                ShowNotification("Error", "JOB ID was not found.", "error");
+                return false;
+            }
+
+            if (IsAlreadyClosed(masterCode, entryExit, jobStatus))
+            {
+                ShowCloseSuccessUi(jobid);
+                return true;
+            }
+
+            if (CC.CheckforPendingOUT(jobid, supv) != 0)
+            {
+                return false;
+            }
+
+            if (masterCode != JobStatusConstants.CodeInPunch || entryExit != JobStatusConstants.EntryExitEntry)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(lbl_jobid.Text)) lbl_jobid.Text = jobid;
+
+            string closeJobIdStatus = CC.CheckforPendingPermit(jobid, supv) == 0 ? "Blocked" : JobStatusConstants.StatusActive;
+            int rowsUpdated = UpdateJOBTable1(closeJobIdStatus, JobStatusConstants.StatusOutPunchDone, JobStatusConstants.CodeClosed, JobStatusConstants.EntryExitExit);
+            if (rowsUpdated < 0) return false;
+
+            if (!TryReadJobCloseState(jobid, out masterCode, out entryExit, out jobStatus) || !IsAlreadyClosed(masterCode, entryExit, jobStatus))
+            {
+                return false;
+            }
+
+            if (rowsUpdated > 0)
+            {
+                JobWorkflowLogger.LogAction(jobid, "5. SHIFT CLOSED & FINALIZED", supv,
+                    "All workers successfully out-punched. Master Status Code updated to 4 (Exit). Job routed to Site Approver. (IR-2026Q4-002 auto-close after last OUT or Close & Send)");
+                Task.Run(() => TriggerShiftClosureNotifications(jobid));
+            }
+
+            ShowCloseSuccessUi(jobid);
+            return true;
         }
 
         private int UpdateJOBTable1(string jobidstatus, string jobstatus, string mastercode, string entryexitstatus)
@@ -616,64 +678,27 @@ namespace WebApplication1.bussiness.production
             CheckPendingOUT();
         }
 
-        // Close & Send (UAT-029 / UAT-040 / UAT-035). Control ID remains btn_FinalizeShift
-        // for markup/designer compatibility; this handler is the Close & Send action, not a
-        // separate Finalize Shift workflow step.
-        // UAT-040A / UAT-040B: idempotent — second click or refresh during/after close
-        // skips UpdateJOBTable1 when the job is already Out-Punch Done / code 4 / Exit.
+        // Close & Send (UAT-029 / UAT-040 / UAT-035). Control ID remains btn_FinalizeShift.
+        // IR-2026Q4-002: same path as auto-close after last OUT (TryCloseShiftForApproval).
+        // UAT-040A / UAT-040B: idempotent when already Out-Punch Done / code 4 / Exit.
         protected void btn_FinalizeShift_Click(object sender, EventArgs e)
         {
             string ddljobid = DDL_JOBID.SelectedValue;
             if (string.IsNullOrEmpty(ddljobid)) ddljobid = lbl_jobid.Text;
             if (string.IsNullOrEmpty(ddljobid)) return;
 
-            string supv = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
-
-            string masterCode, entryExit, jobStatus;
-            if (!TryReadJobCloseState(ddljobid, out masterCode, out entryExit, out jobStatus))
+            if (!TryCloseShiftForApproval(ddljobid))
             {
-                ShowNotification("Error", "JOB ID was not found.", "error");
-                return;
+                string supv = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
+                if (CC.CheckforPendingOUT(ddljobid, supv) != 0)
+                {
+                    ShowNotification("Warning", "You still have missing OUT-Punches. Please complete them first.", "warning");
+                }
+                else
+                {
+                    ShowNotification("Warning", "This shift is not ready to close.", "warning");
+                }
             }
-
-            if (IsAlreadyClosed(masterCode, entryExit, jobStatus))
-            {
-                ShowCloseSuccessUi(ddljobid);
-                return;
-            }
-
-            if (CC.CheckforPendingOUT(ddljobid, supv) != 0)
-            {
-                ShowNotification("Warning", "You still have missing OUT-Punches. Please complete them first.", "warning");
-                return;
-            }
-
-            if (masterCode != JobStatusConstants.CodeInPunch || entryExit != JobStatusConstants.EntryExitEntry)
-            {
-                ShowNotification("Warning", "This shift is not ready to close.", "warning");
-                return;
-            }
-
-            if (string.IsNullOrEmpty(lbl_jobid.Text)) lbl_jobid.Text = ddljobid;
-
-            // Same parameterized UpdateJOBTable1 writes as legacy (Blocked|Active, Out-Punch Done, 4, Exit).
-            string closeJobIdStatus = CC.CheckforPendingPermit(ddljobid, supv) == 0 ? "Blocked" : JobStatusConstants.StatusActive;
-            int rowsUpdated = UpdateJOBTable1(closeJobIdStatus, JobStatusConstants.StatusOutPunchDone, JobStatusConstants.CodeClosed, JobStatusConstants.EntryExitExit);
-            if (rowsUpdated < 0) return;
-
-            if (!TryReadJobCloseState(ddljobid, out masterCode, out entryExit, out jobStatus) || !IsAlreadyClosed(masterCode, entryExit, jobStatus))
-            {
-                ShowNotification("Warning", "This shift is not ready to close.", "warning");
-                return;
-            }
-
-            if (rowsUpdated > 0)
-            {
-                JobWorkflowLogger.LogAction(ddljobid, "5. SHIFT CLOSED & FINALIZED", supv, "All workers successfully out-punched. Master Status Code updated to 4 (Exit). Job routed to Site Approver.");
-                Task.Run(() => TriggerShiftClosureNotifications(ddljobid));
-            }
-
-            ShowCloseSuccessUi(ddljobid);
         }
 
         // =================================================================================
