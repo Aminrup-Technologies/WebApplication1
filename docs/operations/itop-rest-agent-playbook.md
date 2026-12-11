@@ -89,9 +89,9 @@ Optional alternatives (only if clearly better): IR acute → service **3** / Iss
 
 **CR rule:** Do not file product CRs as AS-Application Support. Keep markdown register + CR id as SoR until Change dual-write is approved (SR-2026Q4-004).
 
-#### Email notifications — every lifecycle step (SR-2026Q4-013)
+#### Email notifications — every lifecycle step (SR-2026Q4-013 / **017**)
 
-All UserRequest triggers below include Context **`REST/JSON`** (plus Console/Portal/CRON as listed). Proven end-to-end on **R-000328** (15 Sent events).
+All UserRequest triggers below include Context **`REST/JSON`**. Bodies enriched 2026-12-11 (org, caller/team/agent, priority/urgency, service family/service/subcategory, dates + step fields) — see [`sr-2026q4-017-itop-email-template-enrichment.md`](sr-2026q4-017-itop-email-template-enrichment.md). Prove: **R-000329**.
 
 | Step | Trigger | Emails |
 | --- | --- | --- |

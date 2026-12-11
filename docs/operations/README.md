@@ -4,7 +4,8 @@ Release and runtime operations. Existing:
 
 - [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — IR / SR / CR register (one ticket = one pipeline)
 - [`sr-2026q4-004-itop-auto-ticket-feasibility.md`](sr-2026q4-004-itop-auto-ticket-feasibility.md) — iTOP auto-ticket feasibility
-- [`itop-rest-agent-playbook.md`](itop-rest-agent-playbook.md) — Cursor Agent REST create / assign / resolve / close (live IDs)
+- [`itop-rest-agent-playbook.md`](itop-rest-agent-playbook.md) — Cursor Agent REST create / assign / resolve (live IDs)
+- [`sr-2026q4-017-itop-email-template-enrichment.md`](sr-2026q4-017-itop-email-template-enrichment.md) — lifecycle email body enrichment notes
 - [`RELEASE_GOVERNANCE.md`](../RELEASE_GOVERNANCE.md)
 - [`release/TEMPLATE/`](../release/TEMPLATE/README.md)
 - [`R0_RELEASE_OPERATIONS.md`](../R0_RELEASE_OPERATIONS.md)
