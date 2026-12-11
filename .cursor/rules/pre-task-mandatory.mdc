@@ -31,12 +31,13 @@ Before planning or coding, propose **one** type, assign the next ID, and record 
 
 ### Task-start script (always)
 
-1. State: `Ticket: {ID} · Type: IR|SR|CR · Title: … — <one-line reason>`.
+1. State: `Ticket: {ID} · Type: IR|SR|CR · Title: … — <one-line reason>` (type from task nature).
 2. Add/update the register row (`Proposed` → `Confirmed` after user agrees when needed).
-3. If **CR**: stop for confirmation (and CR id/spec) before implementation; follow `docs/MAINTENANCE_GUIDELINES.md` and `.github/ISSUE_TEMPLATE/` as applicable.
-4. If **IR**: diagnose first; code only after root cause is clear; restore intended behavior only.
-5. If **SR**: keep support-sized; if scope becomes design/workflow/schema → reclassify to **CR**, new or updated register row, confirm with user.
-6. If the user dumps several small items: list proposed tickets (`IR/SR/CR` + titles), record each, then pipeline them **one at a time**.
+3. **iTop:** after prompter **confirms** the ticket, create the UserRequest with mapped Service/Sub (see `.cursor/rules/itop-rest-lifecycle.mdc`). **Assign** only when the prompter asks. **Resolve** when the ticket’s PR/commit resolution is done — never auto-close.
+4. If **CR**: stop for confirmation (and CR id/spec) before implementation; follow `docs/MAINTENANCE_GUIDELINES.md` and `.github/ISSUE_TEMPLATE/` as applicable.
+5. If **IR**: diagnose first; code only after root cause is clear; restore intended behavior only.
+6. If **SR**: keep support-sized; if scope becomes design/workflow/schema → reclassify to **CR**, new or updated register row, confirm with user.
+7. If the user dumps several small items: list proposed tickets (`IR/SR/CR` + titles), record each, then pipeline them **one at a time**.
 
 If JOBID workflow, states, inbox, close, approval, or KPI meaning would change → **CR** only (never IR/SR).
 
@@ -61,6 +62,7 @@ Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`.
 - **Small diffs** — one ticket, one concern; no drive-by refactors or unrelated reformats.
 - **Unique** `WebApplication1.csproj` Compile items for any new `.cs`.
 - **Evidence-first docs** — update per `docs/governance/documentation_impact_matrix.md`; unknown schema → `docs/EVIDENCE_GAP_REGISTER.md`.
+- **iTop REST tickets** — follow `.cursor/rules/itop-rest-lifecycle.mdc`: map IR/SR/CR → tags **52/53/54**; **create only after prompter confirmation**; **assign only when asked**; **resolve on PR/commit completion**; **never auto `ev_close`**.
 
 ## 5. Branch and scope
 

@@ -1,0 +1,57 @@
+---
+description: iTop REST — map IR/SR/CR; create after confirm; assign on ask; resolve on PR/commit; never auto-close
+alwaysApply: true
+---
+
+# iTop REST lifecycle (Cursor agents)
+
+Normative detail: `docs/operations/itop-rest-agent-playbook.md`.  
+Q4 register: `docs/operations/ticket-register-2026-Q4.md`.
+
+## 1. Map every task from its nature (always)
+
+At task start, classify **IR / SR / CR** from the ask (see `pre-task-mandatory.mdc`). That type drives iTop **Service / subcategory** auto-select:
+
+| Q4 type | `service_id` | `servicesubcategory_id` |
+| --- | --- | --- |
+| **IR** | 2 AS-Application Support | **52** Incident Request (IR) |
+| **SR** | 2 AS-Application Support | **53** Service Request (SR) |
+| **CR** (engineering mirror) | 4 DD-Custom Development | **54** Change Request (CR) |
+
+Always set both fields on create so email triggers fire. Defaults: org **6** ATS, caller **7**, team **8**, agent **13** (CR may use Tech Lead **6**).
+
+## 2. Gated iTop actions (prompter-driven)
+
+Do **not** spam iTop. Follow the prompter’s explicit gates:
+
+| Step | When the agent may do it | REST |
+| --- | --- | --- |
+| **Create** | Only **after the prompter confirms** the Q4 ticket (type + title). Confirmation phrases include “confirm”, “yes create iTop”, “proceed with ticket creation”, or clear assent after the agent proposed the ticket. | `core/create` `UserRequest` with mapped service/sub |
+| **Assign** | Only when the **prompter asks** to assign (e.g. “assign to Sr. Developer”). Do not assign on create by default. | `ev_assign` (team 8 + named agent) |
+| **Resolve** | When the **task is finished in git**: PR opened/merged as agreed **and** the resolution commit is done (or the prompter says the work is complete and to resolve). Put root cause + fix + PR link in `solution`. | `ev_resolve` only |
+| **Close** | **Never** auto. No `ev_close` unless the prompter explicitly asks to close that ticket in the current turn. | — |
+
+### Create flow (checklist)
+
+1. Propose `Ticket: {ID} · Type · Title` and register row (`Proposed` / `Confirmed`).  
+2. Wait for **prompter confirmation**.  
+3. Then create iTop with auto tags; write `ref` / id back to the register Notes.  
+4. Do **not** assign unless asked in the same or a later message.
+
+### Resolve flow (checklist)
+
+1. Implementation + docs for that ticket are done.  
+2. Commit exists (when the user asked to commit) and/or PR for that ticket exists / is closed as agreed.  
+3. `ev_resolve` with `resolution_code` + HTML `solution` (register id, root cause, outcome, PR URL).  
+4. Mark Q4 register **Done**. Leave iTop at **`resolved`**.
+
+## 3. Hard stops
+
+- No iTop create before prompter confirmation.  
+- No assign unless prompter asks.  
+- No `ev_close` in the default pipeline.  
+- One Q4 ticket ↔ one iTop UserRequest when mirroring; do not reuse IDs.
+
+## 4. Notifications
+
+Triggers include Context `REST/JSON`. Emails fire on create / assign / reassign / pending / resolve when those steps run under REST.
