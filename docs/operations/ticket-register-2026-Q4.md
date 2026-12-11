@@ -33,6 +33,7 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-017 | SR | Enrich iTop email templates per lifecycle step | Done | n/a (iTop) · prove **R-000329** | 2026-12-11 | 2026-12-11 | All step ActionEmails enriched; expansion verified. |
 | SR-2026Q4-018 | SR | Move iTop REST password to gitignored local file | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `.itop.local.env` + example; User env cleared; REST smoke OK. |
 | SR-2026Q4-019 | SR | Save shareable iTop bootstrap prompt + context pack | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `itop-workspace-bootstrap-prompt.md` + `itop-lifecycle-context-pack-2026-12-11.md`. |
+| SR-2026Q4-020 | SR | Save shareable iTop setup verify prompt | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `itop-workspace-setup-verify-prompt.md`. |
 | SR-2026Q4-008 | SR | Document iTop REST create/assign/close for agents | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Playbook `docs/operations/itop-rest-agent-playbook.md` (live IDs; no secrets). |
 | SR-2026Q4-009 | SR | Smoke-test iTop REST create/assign/resolve | Done | n/a (iTop only) · **R-000325** | 2026-12-11 | 2026-12-11 | REST E2E OK: create→assign(Sr. Dev)→resolve on id 320. |
 

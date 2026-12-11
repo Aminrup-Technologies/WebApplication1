@@ -7,6 +7,7 @@ Release and runtime operations. Existing:
 - [`itop-rest-agent-playbook.md`](itop-rest-agent-playbook.md) — Cursor Agent REST create / assign / resolve (live IDs)
 - [`itop-workspace-bootstrap-prompt.md`](itop-workspace-bootstrap-prompt.md) — shareable prompt to bootstrap iTop lifecycle in another Cursor workspace
 - [`itop-lifecycle-context-pack-2026-12-11.md`](itop-lifecycle-context-pack-2026-12-11.md) — shareable IR/SR/CR + gates context pack (2026-12-11)
+- [`itop-workspace-setup-verify-prompt.md`](itop-workspace-setup-verify-prompt.md) — shareable prompt to audit iTop lifecycle setup in another workspace
 - [`sr-2026q4-017-itop-email-template-enrichment.md`](sr-2026q4-017-itop-email-template-enrichment.md) — lifecycle email body enrichment notes
 - [`RELEASE_GOVERNANCE.md`](../RELEASE_GOVERNANCE.md)
 - [`release/TEMPLATE/`](../release/TEMPLATE/README.md)
