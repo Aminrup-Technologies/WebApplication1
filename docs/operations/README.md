@@ -2,6 +2,7 @@
 
 Release and runtime operations. Existing:
 
+- [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — IR / SR / CR register (one ticket = one pipeline)
 - [`RELEASE_GOVERNANCE.md`](../RELEASE_GOVERNANCE.md)
 - [`release/TEMPLATE/`](../release/TEMPLATE/README.md)
 - [`R0_RELEASE_OPERATIONS.md`](../R0_RELEASE_OPERATIONS.md)

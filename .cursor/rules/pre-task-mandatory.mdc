@@ -1,0 +1,87 @@
+---
+description: Mandatory pre-task checklist for every feature, maintenance, fix, or debug session
+alwaysApply: true
+---
+
+# Pre-task mandatory protocol
+
+Before writing or changing any code, SQL, config, or docs, complete this checklist. Do not skip it for “small” fixes or debugging.
+
+## 1. One task → one ticket → one pipeline (mandatory)
+
+**Every** request — including tiny ones — is its own ticket and its own pipeline. Do not batch multiple user asks into one IR/SR/CR.
+
+| Rule | Do |
+| --- | --- |
+| Granularity | Split multi-item asks into separate tickets; finish or park one before starting the next unless the user explicitly prioritizes parallel work |
+| Record | Append/update a row in `docs/operations/ticket-register-2026-Q4.md` (or the current quarter register) |
+| ID | `{IR\|SR\|CR}-2026Q4-{nnn}` — never reuse |
+| Branch | Prefer `ir/{nnn}-short-slug`, `sr/{nnn}-short-slug`, or `cr/{nnn}-short-slug` cut from the quarter line |
+| PR | One ticket per PR when a PR is created; do not mix tickets |
+
+## 2. Suggest and record ticket type — IR / SR / CR
+
+Before planning or coding, propose **one** type, assign the next ID, and record it. Confirm with the user when ambiguous or when proposing **CR**.
+
+| Code | Name | When to suggest |
+| --- | --- | --- |
+| **IR** | Incident Request | Something is broken or wrong vs intended behavior: production/UAT defect, regression, crash, wrong data, login/auth failure, debug-to-fix. Restore existing behavior; no new product design. |
+| **SR** | Service Request | Support / maintenance that is not an incident: config help, clarification, docs, non-behavior refactor, small UI/copy, operational assistance, hardening that does not change frozen workflow or schema. |
+| **CR** | Change Request | Intentional change to product design or controlled baseline: new feature/screen, schema/SP change, JOBID workflow/states/inbox/close/approval/KPI meaning, authz model, new permission codes with overlay design, or anything needing formal approval before code. |
+
+### Task-start script (always)
+
+1. State: `Ticket: {ID} · Type: IR|SR|CR · Title: … — <one-line reason>`.
+2. Add/update the register row (`Proposed` → `Confirmed` after user agrees when needed).
+3. If **CR**: stop for confirmation (and CR id/spec) before implementation; follow `docs/MAINTENANCE_GUIDELINES.md` and `.github/ISSUE_TEMPLATE/` as applicable.
+4. If **IR**: diagnose first; code only after root cause is clear; restore intended behavior only.
+5. If **SR**: keep support-sized; if scope becomes design/workflow/schema → reclassify to **CR**, new or updated register row, confirm with user.
+6. If the user dumps several small items: list proposed tickets (`IR/SR/CR` + titles), record each, then pipeline them **one at a time**.
+
+If JOBID workflow, states, inbox, close, approval, or KPI meaning would change → **CR** only (never IR/SR).
+
+## 3. Read before you touch
+
+| If the task touches… | Read first |
+| --- | --- |
+| Login, Session, MFA, Switch User | `CONTRIBUTING.md`, `docs/architecture/authentication-flow.md`, `docs/architecture/impersonation-lifecycle.md` |
+| Permissions / allow-deny | `docs/architecture/authorization-flow.md`, `docs/architecture/permission-overlay.md` |
+| JOBID / attendance workflow | `docs/MAINTENANCE_GUIDELINES.md`, relevant `docs/modules/` page |
+| SQL / SPs / schema | `docs/database/` call contracts; never invent tables or SP bodies |
+| Release / deploy evidence | `docs/RELEASE_GOVERNANCE.md`, `docs/release/TEMPLATE/` |
+| Any Cursor/agent session | `docs/governance/cursor_governance.md` |
+
+Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`. Do not invent a second policy.
+
+## 4. Hard constraints (never violate)
+
+- **C# 6 only** — no newer language syntax.
+- **AuthorizationService only** for new allow/deny. No new `WORKMAN == "J…"` page gates. No `UserRoleDB` value checks. No `tlb_EmployeePermissions` as page auth.
+- **Session identity** via `login.ApplySessionFromEmployeeRow`. No Forms Auth pipeline. No second Session builder. Switch User must not call `GrantAuthenticatedSession`.
+- **Small diffs** — one ticket, one concern; no drive-by refactors or unrelated reformats.
+- **Unique** `WebApplication1.csproj` Compile items for any new `.cs`.
+- **Evidence-first docs** — update per `docs/governance/documentation_impact_matrix.md`; unknown schema → `docs/EVIDENCE_GAP_REGISTER.md`.
+
+## 5. Branch and scope
+
+- Default development line: `Oct_to_Dec_2026_Support_N_Dev_Works` (current quarter). Cut ticket branches from it unless the user names another base.
+- Pipeline: register ticket → confirm type → (optional) ticket branch → implement → update register → PR for that ticket only.
+- Do not force-push, delete release branches, move security tags, or squash-merge temporary UAT integration PRs.
+- Do not mix governance-only edits with runtime/SQL logic in one PR unless the user explicitly requests a combined change (still one ticket, or split tickets first).
+
+## 6. Stop and report BLOCKED if asked to
+
+- Add Forms Authentication or a second login pipeline
+- Grant Switch User to Office Staff
+- Use `UserRoleDB` or sidebar `tlb_EmployeePermissions` as page authorization
+- Invent UAT/IIS/SQL evidence or delete/fake `docs/release/` results
+- Weaken session, creator, or company checks to “make it work”
+- Change frozen JOBID workflow predicates without an approved Change Request
+
+## 7. Before finishing
+
+- Confirm the work still matches the agreed ticket **IR / SR / CR** (reclassify + new ticket if scope shifted)
+- Update `docs/operations/ticket-register-2026-Q4.md` to `Done` / `Cancelled` with branch/PR and a one-line outcome
+- Note Documentation Impact (module / architecture / database / N/A)
+- For **IR** / debug: leave a short root-cause note; only ship a fix once cause is verified
+- For **CR**: cite the CR id/spec used; do not land unapproved baseline changes
