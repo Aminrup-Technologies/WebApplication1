@@ -29,7 +29,7 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-013 | SR | Revisit iTop catalog + notify-every-step for REST | Done | n/a (iTop) · prove **R-000328** | 2026-12-11 | 2026-12-11 | Subs IR52/SR53/CR54; pending+closed+resolve-agent emails; 15 Sent on prove. |
 | SR-2026Q4-014 | SR | No auto-close; Resolved is final; Cursor rule | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Rule `.cursor/rules/itop-rest-lifecycle.mdc` + playbook; stop at resolved. |
 | SR-2026Q4-015 | SR | Gate iTop create/assign/resolve on prompter + PR | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Encoded in `itop-rest-lifecycle.mdc` + pre-task + playbook. |
-| SR-2026Q4-016 | SR | Commit iTop REST agent governance on Q branch | In Progress | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | | Publish playbook, lifecycle rule, register rows. |
+| SR-2026Q4-016 | SR | Commit iTop REST agent governance on Q branch | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` @ `80547fe` | 2026-12-11 | 2026-12-11 | Playbook + lifecycle rule + register committed on Q branch. |
 | SR-2026Q4-008 | SR | Document iTop REST create/assign/close for agents | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Playbook `docs/operations/itop-rest-agent-playbook.md` (live IDs; no secrets). |
 | SR-2026Q4-009 | SR | Smoke-test iTop REST create/assign/resolve | Done | n/a (iTop only) · **R-000325** | 2026-12-11 | 2026-12-11 | REST E2E OK: create→assign(Sr. Dev)→resolve on id 320. |
 
