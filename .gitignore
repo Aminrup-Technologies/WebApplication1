@@ -385,6 +385,10 @@ FodyWeavers.xsd
 /WebApplication1/connections.config
 /WebApplication1/Web.config
 
+# iTop REST credentials for Cursor agents — this repo only (SR-2026Q4-018).
+# Copy `.itop.local.env.example` → `.itop.local.env` and fill values.
+.itop.local.env
+
 # Track ERP release evidence packs (VisualStudio.gitignore [Rr]elease/ would hide them).
 !docs/release/
 !docs/release/**

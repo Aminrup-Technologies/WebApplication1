@@ -7,7 +7,7 @@
 **Verified:** 2026-12-11 against live instance — full **create → assign → resolve** REST smoke on **`R-000325`** (id 320); prior create/assign on `R-000324`  
 **Official docs:** [iTop REST/JSON](https://www.itophub.io/wiki/page?id=latest:advancedtopics:rest_json)
 
-**Secrets:** Never commit passwords or tokens. Prefer env / Cursor secrets: `ITOP_AUTH_USER`, `ITOP_AUTH_PWD` (or `ITOP_AUTH_TOKEN`). Current service login used in spikes: **`AT011`** (must keep **REST Services User**; avoid **Portal user**). Tighten profiles after spike (Admin was temporary).
+**Secrets (SR-2026Q4-018):** Never commit passwords or tokens. Load from **repo-root gitignored** `.itop.local.env` (copy from `.itop.local.env.example`). Keys: `ITOP_BASE_URL`, `ITOP_AUTH_USER`, `ITOP_AUTH_PWD` (or `ITOP_AUTH_TOKEN`). Do **not** use Windows User env for the password (other Cursor repos would inherit it). Service login: **`AT011`** (REST Services User; no Portal user). Tighten Admin profile after spike.
 
 ## Transport
 
@@ -199,7 +199,13 @@ Agents **must not** call `ev_close`. Final automated state is **`resolved`**. Hu
 ## PowerShell helper (local agent)
 
 ```powershell
-$uri = 'https://support.aminruptechnologies.co.in/webservices/rest.php'
+# Load repo-local secrets (gitignored)
+Get-Content (Join-Path (git rev-parse --show-toplevel) '.itop.local.env') | ForEach-Object {
+  if ($_ -match '^\s*#' -or $_ -match '^\s*$') { return }
+  $k, $v = $_ -split '=', 2
+  Set-Item -Path "Env:$k" -Value $v
+}
+$uri = ($env:ITOP_BASE_URL.TrimEnd('/') + '/webservices/rest.php')
 function Invoke-Itop([string]$JsonData) {
   $body = @{
     version   = '1.3'

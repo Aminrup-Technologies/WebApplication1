@@ -62,7 +62,7 @@ Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`.
 - **Small diffs** — one ticket, one concern; no drive-by refactors or unrelated reformats.
 - **Unique** `WebApplication1.csproj` Compile items for any new `.cs`.
 - **Evidence-first docs** — update per `docs/governance/documentation_impact_matrix.md`; unknown schema → `docs/EVIDENCE_GAP_REGISTER.md`.
-- **iTop REST tickets** — follow `.cursor/rules/itop-rest-lifecycle.mdc`: map IR/SR/CR → tags **52/53/54**; **create only after prompter confirmation**; **assign only when asked**; **resolve on PR/commit completion**; **never auto `ev_close`**.
+- **iTop REST tickets** — follow `.cursor/rules/itop-rest-lifecycle.mdc`: map IR/SR/CR → tags **52/53/54**; **create only after prompter confirmation**; **assign only when asked**; **resolve on PR/commit completion**; **never auto `ev_close`**. Auth from gitignored `.itop.local.env` only (not User env).
 
 ## 5. Branch and scope
 

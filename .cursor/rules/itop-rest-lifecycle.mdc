@@ -8,6 +8,13 @@ alwaysApply: true
 Normative detail: `docs/operations/itop-rest-agent-playbook.md`.  
 Q4 register: `docs/operations/ticket-register-2026-Q4.md`.
 
+## Auth (this repo only)
+
+- Read credentials from **gitignored** repo-root `.itop.local.env` (template: `.itop.local.env.example`).
+- Keys: `ITOP_BASE_URL`, `ITOP_AUTH_USER`, `ITOP_AUTH_PWD` (optional `ITOP_AUTH_TOKEN`).
+- **Do not** store the password in Windows User/Machine env (would leak to other Cursor repos).
+- Never commit `.itop.local.env`.
+
 ## 1. Map every task from its nature (always)
 
 At task start, classify **IR / SR / CR** from the ask (see `pre-task-mandatory.mdc`). That type drives iTop **Service / subcategory** auto-select:
