@@ -3,6 +3,7 @@
 Release and runtime operations. Existing:
 
 - [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — IR / SR / CR register (one ticket = one pipeline)
+- [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md) — Hire-to-retire / multi-principal HRMS planning (CR-001…028 under R-000146; flows + geo analysis)
 - [`sr-2026q4-004-itop-auto-ticket-feasibility.md`](sr-2026q4-004-itop-auto-ticket-feasibility.md) — iTOP auto-ticket feasibility
 - [`itop-rest-agent-playbook.md`](itop-rest-agent-playbook.md) — Cursor Agent REST create / assign / resolve (live IDs)
 - [`itop-workspace-bootstrap-prompt.md`](itop-workspace-bootstrap-prompt.md) — shareable prompt to bootstrap iTop lifecycle in another Cursor workspace

@@ -29,7 +29,7 @@
 | Audience | Start here |
 | --- | --- |
 | Business users | [modules](modules/README.md), [JOBID](modules/jobid.md), [reports](modules/reports.md) |
-| HR | [hr](modules/hr.md), [employee-registration](modules/employee-registration.md), [users-and-roles](administration/users-and-roles.md) |
+| HR | [hr](modules/hr.md), [employee-registration](modules/employee-registration.md), [users-and-roles](administration/users-and-roles.md), [R2R HRMS planning pack](operations/cr-2026q4-r2r-hrms-planning-pack.md) (proposed) |
 | Payroll | [payroll](modules/payroll.md), [administration/config-keys](administration/config-keys.md) (`PayrollAuthorizedUsers`, F17 breakers) |
 | Supervisors | [jobid](modules/jobid.md), [supervisor](modules/supervisor.md), [attendance](modules/attendance.md) |
 | Administrators | [administration](administration/README.md), [switch-user-ops](administration/switch-user-ops.md), [security-admin](modules/security-admin.md) |
