@@ -28,3 +28,4 @@ UAT Admin **J8** can have `UserRoleDB=ATS-OS` / `RolePermissionDB=OS-HR` while `
 
 - [role-catalog-and-menus.md](../database/role-catalog-and-menus.md)
 - [authorization-flow](../architecture/authorization-flow.md)
+- [R2R / HRMS planning pack (CR-2026Q4-001…028)](../operations/cr-2026q4-r2r-hrms-planning-pack.md) — proposed hire-to-retire under iTop R-000146 (planning only)

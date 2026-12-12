@@ -22,7 +22,7 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-005 | SR | Tag Service & Service Category on iTop R-000324 | Done | n/a (iTop only) | 2026-12-11 | 2026-12-11 | Set Service=`AS-Application Support`, Sub=`Application Support` on R-000324. |
 | SR-2026Q4-006 | SR | Assign iTop R-000324 to Senior Developer | Done | n/a (iTop only) | 2026-12-11 | 2026-12-11 | Assigned to agent `Sr. Developer`, team `IT Support`; status Assigned. |
 | SR-2026Q4-007 | SR | Close iTop R-000324 after 10 min with notes | Cancelled | n/a (iTop only) | 2026-12-11 | 2026-12-11 | 10m closer killed; ops moved live test + deferred close to IR-002 / SR-010 (8h). |
-| SR-2026Q4-010 | SR | Live REST IR-002 create/assign; resolve after 8h | In Progress | n/a · iTop **R-000326** (id 321) | 2026-12-11 | | REST create+assign OK; deferred **resolve only** (no auto-close per SR-014). |
+| SR-2026Q4-010 | SR | Live REST IR-002 create/assign; resolve after 8h | Done | n/a · iTop **R-000326** (id 321) | 2026-12-11 | 2026-12-12 | REST create+assign OK; deferred resolve completed via SR-022. |
 | IR-2026Q4-003 | IR | iTop notification emails not triggering | Done | n/a (iTop config) · prove **R-000327** | 2026-12-11 | 2026-12-11 | Root cause: triggers omitted Context `REST/JSON`. Added to New/Assigned/Resolved/Reassign; R-000326 assign emails retriggered. |
 | SR-2026Q4-011 | SR | Verify iTop email triggers; ensure reassignment | Done | n/a (iTop config) · ActionEmail **11** | 2026-12-11 | 2026-12-11 | Core triggers OK + REST/JSON. Added agent reassignment email; proved on R-000326. |
 | SR-2026Q4-012 | SR | Align iTop Service/Category with IR/SR/CR | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Mapping in playbook: IR/SR→2/2; CR mirror→4/19; peers match. |
@@ -34,6 +34,39 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-018 | SR | Move iTop REST password to gitignored local file | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `.itop.local.env` + example; User env cleared; REST smoke OK. |
 | SR-2026Q4-019 | SR | Save shareable iTop bootstrap prompt + context pack | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `itop-workspace-bootstrap-prompt.md` + `itop-lifecycle-context-pack-2026-12-11.md`. |
 | SR-2026Q4-020 | SR | Save shareable iTop setup verify prompt | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | `itop-workspace-setup-verify-prompt.md`. |
+| SR-2026Q4-021 | SR | Resolve iTop R-000324 after LIVE verify | Done | n/a (iTop only) · **R-000324** | 2026-12-12 | 2026-12-12 | LIVE JOB261202130 closed state confirmed; `ev_resolve` → resolved / bug fixed. |
+| SR-2026Q4-022 | SR | Resolve iTop R-000326 after repo verify | Done | n/a (iTop only) · **R-000326** · PR #128 | 2026-12-12 | 2026-12-12 | Fix `9052c0f` on ir/002; `ev_resolve` → resolved / bug fixed. |
+| SR-2026Q4-023 | SR | Assess R-000319 Job & Manpower resolution readiness | Done | n/a (iTop) · **R-000319** · PR #121 | 2026-12-12 | 2026-12-12 | LIVE 8×`P` + PR #121; `ev_resolve` → resolved / bug fixed. |
+| SR-2026Q4-024 | SR | Plan child tickets under iTop R-000146 Employee MDM | Done | n/a · parent **R-000146** | 2026-12-12 | 2026-12-12 | Planning complete; pack in `cr-2026q4-r2r-hrms-planning-pack.md` (SR-025). |
+| SR-2026Q4-025 | SR | Persist R2R/HRMS analysis+plan into repo for agents | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-12 | 2026-12-12 | `docs/operations/cr-2026q4-r2r-hrms-planning-pack.md`. |
+| CR-2026Q4-001 | CR | Employee R2R lifecycle (new company only) | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Program SoR; see planning pack. |
+| CR-2026Q4-002 | CR | Org-wide unique employee code (single sequence) | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Finalize/migrate only — not temp/shutdown. |
+| CR-2026Q4-003 | CR | Manual HR/Admin employee company migration | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Click-to-migrate; gradual. |
+| CR-2026Q4-004 | CR | Aadhaar mandatory at employee joining | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Parent R-000146 item 1. |
+| CR-2026Q4-005 | CR | Capture complete employee address on registration | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Parent R-000146 item 2. |
+| CR-2026Q4-006 | CR | Record Date of Resignation and Date of Exit | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Exit stage (new company). |
+| CR-2026Q4-007 | CR | New-company pending requisites after migration | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Pending until employee or HR completes. |
+| CR-2026Q4-008 | CR | Temporary candidate registration + temp login code | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Temp code ≠ org sequence. |
+| CR-2026Q4-009 | CR | Offer letter generate + accept (new company) | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Order vs finalize configurable (CR-012). |
+| CR-2026Q4-010 | CR | Asset allocation on hire (new company, optional) | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Optional onboarding. |
+| CR-2026Q4-011 | CR | CTC templates by org / region / skill metrics | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Multiple CTC formats. |
+| CR-2026Q4-012 | CR | Finalize temp→permanent via Dept + Work Order | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Before/after CTC accept = Admin/HR config. |
+| CR-2026Q4-013 | CR | F&F settlement bound to tagged Work Order validity | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Rule; payroll enforce = CR-017. |
+| CR-2026Q4-014 | CR | Temp-code login via existing Session builder | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | No second auth pipeline. |
+| CR-2026Q4-015 | CR | Old↔new employee identity link and history | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Audit/payroll continuity. |
+| CR-2026Q4-016 | CR | Retirement stage (new company) | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | End-of-career. |
+| CR-2026Q4-017 | CR | Payroll/FNF enforce Work Order validity | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Implements CR-013 in payroll. |
+| CR-2026Q4-018 | CR | Requisition / interview / BGV into temp profile | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Pre-hire depth. |
+| CR-2026Q4-019 | CR | Principal employer / client master | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Tata/Adani/… ≠ geo WorkCompany. |
+| CR-2026Q4-020 | CR | Principal-specific compliance packs | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Pending gates per client. |
+| CR-2026Q4-021 | CR | Mobilize / demobilize to principal + WO | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Deployment layer. |
+| CR-2026Q4-022 | CR | Multi-deployment history under one org code | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Career across principals. |
+| CR-2026Q4-023 | CR | Client rate card / billing vs CTC | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Bill ≠ pay. |
+| CR-2026Q4-024 | CR | Gate/safety lifecycle per deployment | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Extend muster pass fields. |
+| CR-2026Q4-025 | CR | Blacklist / do-not-deploy | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Per principal or global. |
+| CR-2026Q4-026 | CR | Replacement manpower on active WO | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Mid-WO substitute. |
+| CR-2026Q4-027 | CR | Shutdown / on-demand temporary employment | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | Track C; temp code; windowed demob. |
+| CR-2026Q4-028 | CR | Multi-level tagging L1/L2/L3 + expense rollup | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | L3=Principal→Company→Dept→WO. |
 | SR-2026Q4-008 | SR | Document iTop REST create/assign/close for agents | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Playbook `docs/operations/itop-rest-agent-playbook.md` (live IDs; no secrets). |
 | SR-2026Q4-009 | SR | Smoke-test iTop REST create/assign/resolve | Done | n/a (iTop only) · **R-000325** | 2026-12-11 | 2026-12-11 | REST E2E OK: create→assign(Sr. Dev)→resolve on id 320. |
 
