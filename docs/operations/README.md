@@ -3,7 +3,10 @@
 Release and runtime operations. Existing:
 
 - [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — IR / SR / CR register (one ticket = one pipeline)
-- [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md) — Hire-to-retire / multi-principal HRMS planning (CR-001…028 under R-000146; flows + geo analysis)
+- [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md) — Hire-to-retire / multi-principal HRMS planning (formal CR-001…028 and CR-030…035; CR-029 is not a formal CR; Gate 0 recorded; Gate 1 / CR-001 freeze NO GO; flows + geo analysis)
+- [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md) — authoritative Gate 0 adjudication and status (CR-030…035 definitions, holds, and investigation only; ticket creation deferred)
+- [`cr-2026q4-definition-freeze-2026-12-13.md`](cr-2026q4-definition-freeze-2026-12-13.md) — ATS-CR-FREEZE-2026Q4-001 controlled CR definition baseline freeze (implementation not authorized; draft for Freebuff review)
+- [`cr-030-business-policy-adjudication-2026-q4.md`](cr-030-business-policy-adjudication-2026-q4.md) — ATS-CR030-BUSINESS-POLICY-2026Q4-001 CR-030 business policy FINAL (GLOBAL_ALL; implementation not authorized)
 - [`sr-2026q4-004-itop-auto-ticket-feasibility.md`](sr-2026q4-004-itop-auto-ticket-feasibility.md) — iTOP auto-ticket feasibility
 - [`itop-rest-agent-playbook.md`](itop-rest-agent-playbook.md) — Cursor Agent REST create / assign / resolve (live IDs)
 - [`itop-workspace-bootstrap-prompt.md`](itop-workspace-bootstrap-prompt.md) — shareable prompt to bootstrap iTop lifecycle in another Cursor workspace
