@@ -74,6 +74,9 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | CR-2026Q4-028 | CR | Multi-level tagging L1/L2/L3 + expense rollup | Proposed | TBD · iTop child of **R-000146** | 2026-12-12 | | L3=Principal→Company→Dept→WO. |
 | SR-2026Q4-008 | SR | Document iTop REST create/assign/close for agents | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-11 | 2026-12-11 | Playbook `docs/operations/itop-rest-agent-playbook.md` (live IDs; no secrets). |
 | SR-2026Q4-009 | SR | Smoke-test iTop REST create/assign/resolve | Done | n/a (iTop only) · **R-000325** | 2026-12-11 | 2026-12-11 | REST E2E OK: create→assign(Sr. Dev)→resolve on id 320. |
+| SR-2026Q4-033 | SR | Gate 0 evidence CR-035/B-06 and CR-031/B-02 | Done | read-only (no app branch) | 2026-12-13 | 2026-12-13 | Report docs/operations/gate0-evidence-cr035-cr031-2026-12-13.md; no impl; no iTop. |
+| SR-2026Q4-034 | SR | Cursor rule + Kanban work-tracker view (module/feature) | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-13 | 2026-12-13 | `.cursor/rules/ats-work-tracker-kanban.mdc` + `docs/operations/ats-work-tracker-kanban-2026-Q4.md`. View of register/Gate 0; not a second ledger. |
+| SR-2026Q4-035 | SR | Populate Kanban: HRMS CR-001…028 + 9 architecture topics | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-13 | 2026-12-13 | Refresh `ats-work-tracker-kanban-2026-Q4.md` streams A/B. Docs only. |
 
 ## Status values
 
