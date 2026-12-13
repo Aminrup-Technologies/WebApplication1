@@ -26,7 +26,7 @@ K119 should open **Jobs for Approval → December 2026** the same day and approv
 
 Script committed on LIVE. Eight jobs are `Out-Punch Done` / `Exit` / code `4` / `Blocked` / `Pending` / `IsBlocked` off, with `UnblockedUntil` **2026-12-14 08:22:03**. `JOB261211045` was left unchanged (`UnblockedUntil` null, still inside the 72-hour window).
 
-iTop **R-000333** (id 328) is assigned to Tech Lead (agent 6, team 8). Not resolved.
+iTop **R-000333** (id 328) resolved (`bug fixed`) after PR #130 merged. Left at resolved.
 
 ## Documentation impact
 
