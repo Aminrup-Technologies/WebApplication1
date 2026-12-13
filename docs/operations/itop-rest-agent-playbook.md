@@ -97,7 +97,7 @@ All UserRequest triggers below include Context **`REST/JSON`**. Bodies enriched 
 | --- | --- | --- |
 | Create | Ticket - New | Caller + Team (service contacts) |
 | Assign | Ticket - Assigned | Agent + Caller |
-| Reassign | Ticket Reassigned (`agent_id`) | Caller + new Agent |
+| Reassign | Ticket Reassigned (`agent_id`, only after a previous agent) | Caller + new Agent |
 | Pending | Ticket - Pending (id 14) | Caller + Agent |
 | Resolve | Ticket - Resolved | Caller + Team + Agent |
 | Close | Ticket - Closed (id 15) | Caller + Agent — **not used by agents** (SR-2026Q4-014) |
@@ -227,7 +227,7 @@ function Invoke-Itop([string]$JsonData) {
 6. C# ERP dual-write remains a **CR** (see SR-2026Q4-004); this playbook is for **Cursor Agent / ops** use now.  
 7. If REST returns profile/permission errors, fix the service account in iTop Admin — do not widen auth by disabling checks.  
 8. **Trigger Context must include `REST/JSON`** (IR-2026Q4-003). New / Assigned / Resolved / Reassigned triggers were updated 2026-12-11. If emails stop again after a config change, check Configuration → Notifications → trigger **Context** (empty = all contexts; listing Console/Portal only excludes REST).  
-9. **Reassignment emails** (SR-2026Q4-011): Trigger **Ticket Reassigned** → Action **10** caller + Action **11** agent.  
+9. **Reassignment emails** (SR-2026Q4-011, filter fixed by IR-2026Q4-005): Trigger **Ticket Reassigned** (id 12, `agent_id` / `assignment_date`) → Action **10** caller + Action **11** agent. Its OQL filter matches only when history already has an `agent_id` change whose previous value was a real agent (`oldvalue` not `0` or empty). The first `ev_assign` therefore sends only **Ticket - Assigned**. A later agent change sends only the reassignment pair.  
 10. **Auto tags** (SR-2026Q4-013): IR→`2/52`, SR→`2/53`, CR→`4/54`. Pending/Closed/Resolve-agent notifies added; full path proven on **R-000328**.  
 11. **No auto-close** (SR-2026Q4-014): stop at **`resolved`**; rule `.cursor/rules/itop-rest-lifecycle.mdc` (`alwaysApply`).  
 12. **Prompter gates** (SR-2026Q4-015): create after confirm; assign on ask; resolve on PR/commit done.
