@@ -29,7 +29,7 @@
 | Audience | Start here |
 | --- | --- |
 | Business users | [modules](modules/README.md), [JOBID](modules/jobid.md), [reports](modules/reports.md) |
-| HR | [hr](modules/hr.md), [employee-registration](modules/employee-registration.md), [users-and-roles](administration/users-and-roles.md), [R2R HRMS planning pack](operations/cr-2026q4-r2r-hrms-planning-pack.md) (proposed) |
+| HR | [hr](modules/hr.md), [employee-registration](modules/employee-registration.md), [users-and-roles](administration/users-and-roles.md), [R2R HRMS planning pack](operations/cr-2026q4-r2r-hrms-planning-pack.md) (proposed), [Q4 work tracker](operations/ats-work-tracker-kanban-2026-Q4.md) |
 | Payroll | [payroll](modules/payroll.md), [administration/config-keys](administration/config-keys.md) (`PayrollAuthorizedUsers`, F17 breakers) |
 | Supervisors | [jobid](modules/jobid.md), [supervisor](modules/supervisor.md), [attendance](modules/attendance.md) |
 | Administrators | [administration](administration/README.md), [switch-user-ops](administration/switch-user-ops.md), [security-admin](modules/security-admin.md) |
@@ -37,6 +37,8 @@
 | IT support | [troubleshooting](troubleshooting/README.md), [verification](security/verification.md), [overlay-cache](troubleshooting/overlay-cache.md) |
 
 ## Progress tracker
+
+**Q4 programme board (GitHub markdown viewer):** [ATS work tracker Kanban 2026 Q4](operations/ats-work-tracker-kanban-2026-Q4.md) — HRMS CR-001…028 and ERP architecture (nine hub topics + Gate 0). Ledger remains the [ticket register](operations/ticket-register-2026-Q4.md).
 
 | Phase | Status |
 | --- | --- |
@@ -141,6 +143,8 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | Document | Status |
 | --- | --- |
 | [Operations hub](operations/README.md) | Present |
+| [Q4 work tracker (Kanban)](operations/ats-work-tracker-kanban-2026-Q4.md) | Present |
+| [Q4 ticket register](operations/ticket-register-2026-Q4.md) | Present |
 | [Release template](release/TEMPLATE/README.md) | Present |
 | [R0 operations](R0_RELEASE_OPERATIONS.md) | Present |
 

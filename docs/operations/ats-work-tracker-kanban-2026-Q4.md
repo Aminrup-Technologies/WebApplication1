@@ -1,8 +1,10 @@
 # ATS work tracker (Kanban) — 2026 Q4
 
+Rendered on GitHub from branch **`Oct_to_Dec_2026_Support_N_Dev_Works`**. Open this file in the GitHub blob viewer (not the raw view) so tables render.
+
 **View of:** [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md), [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md), [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md), [`../architecture/README.md`](../architecture/README.md)  
 **Not:** a second ledger, Gate 0 closure, or implementation authorization  
-**Updated:** 2026-12-13 · **Refresh:** SR-2026Q4-035  
+**Updated:** 2026-12-13 · **Refresh:** SR-2026Q4-036  
 **Rule:** `.cursor/rules/ats-work-tracker-kanban.mdc`
 
 Two **parallel** programmes:

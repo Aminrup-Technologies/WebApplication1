@@ -14,6 +14,7 @@ ASP.NET WebForms ERP. Identity is **ASP.NET InProc Session**, not Forms tickets.
 
 | Resource | Path |
 | --- | --- |
+| **Q4 work tracker (Kanban)** | [`docs/operations/ats-work-tracker-kanban-2026-Q4.md`](docs/operations/ats-work-tracker-kanban-2026-Q4.md) |
 | Project Manifest | [`docs/PROJECT_MANIFEST.md`](docs/PROJECT_MANIFEST.md) |
 | Charter | [`docs/ERP_DOCUMENTATION_CHARTER.md`](docs/ERP_DOCUMENTATION_CHARTER.md) |
 | Coverage | [`docs/DOCUMENTATION_COVERAGE.md`](docs/DOCUMENTATION_COVERAGE.md) |
