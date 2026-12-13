@@ -1,0 +1,52 @@
+---
+description: Draft or update the ATS Kanban / work tracker (planning, pipeline, completed) by module and feature. Apply when the user asks for a board, tracker, pipeline view, or project status.
+globs: docs/operations/**/*.md
+alwaysApply: false
+---
+
+# ATS work tracker (Kanban)
+
+When the user asks for a Kanban, project tracker, pipeline, “what is planned / in progress / done”, or a module/feature status board, **draft or refresh** the tracker. Do not invent a second product backlog.
+
+## Canonical file
+
+`docs/operations/ats-work-tracker-kanban-2026-Q4.md` (or the current-quarter file of the same pattern).
+
+## Source of truth (read these first)
+
+| Source | Use for |
+| --- | --- |
+| `docs/operations/ticket-register-2026-Q4.md` | IR/SR/CR status, branch, PR |
+| `docs/operations/gate-0-cr-adjudication-2026-q4.md` | Gate 0 / CR-030–035 |
+| `docs/operations/cr-2026q4-definition-freeze-2026-12-13.md` | Frozen CR catalogue |
+| iTop refs in the register | Live ticket state (do not invent) |
+
+The **ticket register remains the operational ledger**. The Kanban is a **grouped view**. If they disagree, **fix the Kanban** (or ask), do not silently change register status.
+
+## Columns (map from register)
+
+| Board column | Register / Gate 0 |
+| --- | --- |
+| **Planning** | `Proposed`, `Confirmed`; Gate 0 HOLD / investigation / approved definition not authorized |
+| **Pipeline** | `In Progress`, `Blocked`; open PR; evidence in flight |
+| **Completed** | `Done`; `Cancelled` listed separately under Completed as cancelled |
+
+Never mark Gate 0 **CLOSED** or implementation **AUTHORIZED** unless the adjudication file already says so.
+
+## Grouping
+
+Group rows by **module**, then **feature** (examples: Authentication, Authorization / Switch User, Employee master / HRMS, JOBID / attendance, Payroll, e-LMS, Security/MFA, Operations/iTop, Documentation).
+
+Each card must include: ticket ID, title, column, module, feature, evidence pointer (file, PR, or iTop). No secrets, passwords, or PII.
+
+## Drafting rules
+
+- Evidence-only: omit items you cannot source.
+- One card per ticket/CR. Do not batch unrelated work.
+- Refresh counts in the header when you edit.
+- Do not implement application, SQL, schema, or uniqueness constraints because a card is on the board.
+- Ponytail: reuse this file; do not add GitHub Projects, a second register, or a new app screen unless the user opens a **CR**.
+
+## When the user only asked for the rule
+
+Edit `.cursor/rules/ats-work-tracker-kanban.mdc` and the tracker file. Do not expand into filling every historical CR unless asked.
