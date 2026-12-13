@@ -4,15 +4,29 @@ Rendered on GitHub from branch **`Oct_to_Dec_2026_Support_N_Dev_Works`**. Open t
 
 **View of:** [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md), [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md), [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md), [`../architecture/README.md`](../architecture/README.md)  
 **Not:** a second ledger, Gate 0 closure, or implementation authorization  
-**Updated:** 2026-12-13 · **Refresh:** SR-2026Q4-036  
+**Updated:** 2026-12-13 · **Refresh:** SR-2026Q4-037  
 **Rule:** `.cursor/rules/ats-work-tracker-kanban.mdc`
 
-Two **parallel** programmes:
+Two **parallel** programmes (planning / documentation only):
 
 | Stream | What |
 | --- | --- |
 | **A — HRMS / hire-to-retire** | CR-001…028 under iTop R-000146 (new company). Register status **Proposed**. Gate 1 / CR-001 freeze **NO GO**. |
 | **B — ERP architecture / Gate 0** | Nine architecture hub topics (documentation baseline) **plus** CR-030…035 Gate 0 items. Gate 0 **OPEN**. Implementation **NOT AUTHORIZED**. |
+
+### ERP implementation routing
+
+**Authorized runtime implementation in Q4 routing: none.** There is no third programme (JOBID, payroll, attendance, LMS, or other module) planned or in progress as product code on this line.
+
+| Check | Result |
+| --- | --- |
+| Register `In Progress` / `Blocked` product tickets | **None** |
+| JOBID / Close & Send incidents (IR-001…004) | **Done** — support closed; not an open implementation stream |
+| HRMS CR-001…028 | **Proposed** only — not granted to implement |
+| Gate 0 CR-030…035 | **OPEN / HOLD** — implementation **NOT AUTHORIZED** |
+| Architecture ARCH-01…09 | Documentation **Present** — not a code delivery queue |
+
+Open GitHub PRs that are **not** routed onto this board as ERP implementation: #128 (IR already Done in register), #125 / #119 (eLMS), #117 (lunch factor), #131 / #132 (docs drafts). Do not treat them as a Q4 implementation pipeline.
 
 | Column | Meaning |
 | --- | --- |
@@ -24,11 +38,11 @@ Two **parallel** programmes:
 
 ## Summary
 
-| Stream | Planning | Pipeline | Completed |
-| --- | ---: | ---: | ---: |
-| A — HRMS | 28 | 1 | 3 |
-| B — ERP architecture | 6 | 2 | 9 |
-| **Total cards** | **34** | **3** | **12** |
+| Stream | Planning | Pipeline (docs/evidence only) | Completed | Runtime impl in routing |
+| --- | ---: | ---: | ---: | ---: |
+| A — HRMS | 28 | 1 (PR #131 docs) | 3 | **0** |
+| B — ERP architecture | 6 | 2 (evidence / docs branch) | 9 | **0** |
+| **Total cards** | **34** | **3** | **12** | **0** |
 
 ---
 
