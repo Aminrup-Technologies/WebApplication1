@@ -16,7 +16,9 @@ flowchart TD
     S -->|No| D[Deny]
     S -->|Yes| SU{Code is SWITCH_USER?}
     SU -->|Yes| SW[SWITCH_USER dual-path]
-    SU -->|No| R{Module exception Admin or Office Staff?}
+    SU -->|No| LA{Code is LMS_ADMIN and USERTYPE Admin?}
+    LA -->|Yes| AL[Allow USERTYPE]
+    LA -->|No| R{Module exception Admin or Office Staff?}
     R -->|JOB360 or ATTENDANCE| A[Allow MODULE_EXCEPTION]
     R -->|No match| O{Overlay Direct or Group?}
     O -->|Yes| AO[Allow DIRECT or GROUP]
@@ -30,9 +32,9 @@ flowchart TD
 | Step | Layer | What it proves | Authoritative for |
 | ---: | --- | --- | --- |
 | 1 | Session | Someone logged in (`USERID` + `RolePermissionDB` + `UserRoleDB` + `USERNAME` + `WORKMAN` **present**) | Authentication only |
-| 2 | Platform role (`USERTYPE`) | `User_RoleType` string. `IsAdmin()` is **Admin** only | SWITCH_USER (required); also feeds module exceptions |
+| 2 | Platform role (`USERTYPE`) | `User_RoleType` string. `IsAdmin()` is **Admin** only | SWITCH_USER (required); `LMS_ADMIN` Admin short-circuit; also feeds module exceptions |
 | 3 | Module exception | Admin **or** Office Staff for `JOB360_OVERRIDE` and `ATTENDANCE_OVERRIDE` | Those two codes only |
-| 4 | Overlay | `tlb_employee_permissions` / groups via `PermissionRepository` | Platform codes once granted |
+| 4 | Overlay | `tlb_employee_permissions` / groups via `PermissionRepository` | Platform codes once granted (including `LMS_ADMIN`, `LMS_HR`) |
 | 5 | Config | `SwitchUserAuthorizedUsers`, `PayrollAuthorizedUsers` | SWITCH_USER fallback; payroll override |
 | 6 | Hardcoded (legacy) | Named WorkmanSL lists inside `AuthorizationService` | Export/payroll chrome, attach manpower, expense heads |
 | 7 | Deny | No matching layer | Default |
@@ -100,6 +102,10 @@ flowchart LR
 | `LEGACY_PAYROLL_DASHBOARD` | Overlay or hardcoded `J8` |
 | `LEGACY_ATTACH_MANPOWER` | Overlay, `AttachManpowerRegionExemptUsers` CSV, or hardcoded J8/A84/K208/N21. CSV also skips ExactRegionMatch on `attach_manpower`. |
 | `LEGACY_EXPENSE_HEADS` | Overlay or J8/A84/K208 |
+| `LMS_ADMIN` | Admin USERTYPE short-circuit; otherwise permission overlay. Course authoring and any-certificate access via `LmsStore.CanAdminister()`. |
+| `LMS_HR` | Overlay only (no Admin short-circuit). Assign-only via `LmsStore.CanAssign()` = `CanAdminister() \|\| CanAccess(LMS_HR)`. |
+
+e-LMS page ACL, My Learning visibility, and Admin vs HR menu behavior: [e-LMS module](../modules/e-lms.md).
 
 New platform permissions are added to `tlb_permissions` and checked with `CanAccess`. Do not add a new WorkmanSL string compare on a page.
 
@@ -117,5 +123,6 @@ New platform permissions are added to `tlb_permissions` and checked with `CanAcc
 - [Switch User](switch-user.md)
 - [Permission overlay](permission-overlay.md)
 - [Session](session-architecture.md)
+- [e-LMS](../modules/e-lms.md)
 - [Administration](../administration/README.md)
 - [Troubleshooting](../troubleshooting/README.md)

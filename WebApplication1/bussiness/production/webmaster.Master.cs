@@ -57,15 +57,19 @@ namespace WebApplication1.gentelella_master.production
                     // 3. Load and Apply Permissions
                     DataTable permissions = LoadPermissions(Session["RolePermissionDB"].ToString());
                     ApplyPermissions(permissions);
-                    if (AuthorizationService.CanAccess(AuthorizationFeatureCodes.LmsAdmin))
+                    // My Learning is available to every authenticated employee.
+                    eLMS.Visible = true;
+                    LMS_Home.Visible = true;
+                    LMS_MyLearning.Visible = true;
+                    if (LmsStore.CanAdminister())
                     {
-                        eLMS.Visible = true;
-                        LMS_Home.Visible = true;
-                        LMS_MyLearning.Visible = true;
                         LMS_Admin.Visible = true;
                         LMS_Assign.Visible = true;
                     }
-                    if (eLMS.Visible) LMS_Home.Visible = true;
+                    else if (LmsStore.CanAssign())
+                    {
+                        LMS_Assign.Visible = true;
+                    }
                     if (pnl_regionLocker.Visible)
                     {
                         BindRegionLocker();

@@ -31,9 +31,9 @@ namespace WebApplication1.bussiness.production
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!LmsStore.EnsureLoggedIn(this)) return;
-            if (!LmsStore.CanAdminister())
+            if (!LmsStore.CanAssign())
             {
-                lblMsg.Text = "You do not have access to e-LMS administration.";
+                lblMsg.Text = "You do not have access to e-LMS course assignment.";
                 pnlMain.Visible = false;
                 return;
             }
@@ -156,7 +156,7 @@ namespace WebApplication1.bussiness.production
 
         protected void btnPreview_Click(object sender, EventArgs e)
         {
-            if (!LmsStore.CanAdminister()) return;
+            if (!LmsStore.CanAssign()) return;
             string message;
             DataTable matches = LmsStore.PreviewMatches(ddlDesignation.SelectedValue, ddlCategory.SelectedValue, ddlCountry.SelectedValue, ddlState.SelectedValue, ddlRegion.SelectedValue, ddlCompany.SelectedValue, ddlWorksite.SelectedValue, LmsStore.SplitCodes(txtEmployeeCodes.Text), out message);
             lblMsg.Text = message;
@@ -167,7 +167,7 @@ namespace WebApplication1.bussiness.production
 
         protected void btnSaveRule_Click(object sender, EventArgs e)
         {
-            if (!LmsStore.CanAdminister() || CourseId <= 0) return;
+            if (!LmsStore.CanAssign() || CourseId <= 0) return;
             LmsSaveResult result = LmsStore.SaveRule(RuleId, CourseId, txtRuleName.Text, chkRuleActive.Checked, ddlDesignation.SelectedValue, ddlCategory.SelectedValue, ddlCountry.SelectedValue, ddlState.SelectedValue, ddlRegion.SelectedValue, ddlCompany.SelectedValue, ddlWorksite.SelectedValue, LmsStore.SplitCodes(txtEmployeeCodes.Text), LmsStore.CurrentWorkman(this));
             if (!result.Ok)
             {
@@ -180,7 +180,7 @@ namespace WebApplication1.bussiness.production
 
         protected void btnRefresh_Click(object sender, EventArgs e)
         {
-            if (!LmsStore.CanAdminister() || CourseId <= 0) return;
+            if (!LmsStore.CanAssign() || CourseId <= 0) return;
             int added = LmsStore.RefreshEnrollments(CourseId, null);
             lblMsg.Text = added.ToString() + " new enrollment(s). People who already had the course were left as they are.";
             BindCourseData();
@@ -188,7 +188,7 @@ namespace WebApplication1.bussiness.production
 
         protected void btnExclude_Click(object sender, EventArgs e)
         {
-            if (!LmsStore.CanAdminister() || CourseId <= 0) return;
+            if (!LmsStore.CanAssign() || CourseId <= 0) return;
             LmsSaveResult result = LmsStore.Exclude(CourseId, txtExclude.Text, txtExcludeReason.Text, LmsStore.CurrentWorkman(this));
             lblMsg.Text = result.Message;
             txtExclude.Text = "";
@@ -198,7 +198,7 @@ namespace WebApplication1.bussiness.production
 
         protected void gvRules_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (!LmsStore.CanAdminister() || e.CommandName != "Deactivate") return;
+            if (!LmsStore.CanAssign() || e.CommandName != "Deactivate") return;
             int ruleId;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out ruleId)) return;
             LmsStore.DeactivateRule(ruleId, CourseId);
@@ -208,7 +208,7 @@ namespace WebApplication1.bussiness.production
 
         protected void gvExclude_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (!LmsStore.CanAdminister() || e.CommandName != "RemoveExclude") return;
+            if (!LmsStore.CanAssign() || e.CommandName != "RemoveExclude") return;
             int excludeId;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out excludeId)) return;
             LmsStore.RemoveExclude(excludeId, CourseId);

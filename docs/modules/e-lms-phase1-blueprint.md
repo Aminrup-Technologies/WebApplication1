@@ -1,5 +1,7 @@
 # e-LMS Phase-1 blueprint
 
+> **Historical record — superseded for current behavior.** This document is the Phase-1 blueprint / decision record. For implemented Admin/HR visibility, pages, content/question types, assignment, progress, quiz, certificates, and security controls, read **[e-lms.md](e-lms.md)**. Where statements below differ from the as-built implementation, the module reference describes the approved documentation baseline.
+
 **Status:** Draft decision record. The pages and `LMS_ADMIN` check are implemented on `feature/e-lms-phase1`. Tables exist only after `scripts/create_lms_module.sql` is applied. See [e-lms.md](e-lms.md).  
 **Branch:** `feature/e-lms-phase1`  
 **Base:** `Jul_to_Sep_2026_Suport_N_Dev_Works`  

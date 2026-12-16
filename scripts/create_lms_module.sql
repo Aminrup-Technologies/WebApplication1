@@ -7,7 +7,10 @@
 
     Apply this script before opening the e-LMS pages. Admin (USERTYPE = Admin) can
     open the admin pages without an overlay row. Other staff need an overlay grant
-    of LMS_ADMIN. Learner menu rows are commented at the bottom and are not inserted.
+    of LMS_ADMIN (authoring) or LMS_HR (assign only). My Learning is always shown
+    for authenticated users in webmaster.Master. Optional Admin/HR sidebar packs
+    are commented at the bottom. For UAT/LIVE enablement after deploy, also see
+    scripts/enable_lms_role_visibility.sql.
 */
 
 IF OBJECT_ID(N'dbo.tbl_lms_course', N'U') IS NULL
@@ -242,6 +245,14 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID(N'dbo.tlb_permissions', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.tlb_permissions WHERE PermissionCode = N'LMS_HR')
+BEGIN
+    INSERT INTO dbo.tlb_permissions (PermissionCode, Name, Module, Description, IsActive)
+    VALUES (N'LMS_HR', N'e-LMS HR', N'eLMS', N'Assign courses and manage enrollments. No course authoring.', 1);
+END
+GO
+
 IF COL_LENGTH(N'dbo.tbl_lms_topic', N'MilestonePercent') IS NULL
     ALTER TABLE dbo.tbl_lms_topic ADD MilestonePercent INT NOT NULL CONSTRAINT DF_tbl_lms_topic_MilestonePercent DEFAULT (90);
 IF COL_LENGTH(N'dbo.tbl_lms_topic', N'MinViewSeconds') IS NULL
@@ -271,15 +282,27 @@ IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_tbl_lms_top
 GO
 
 /*
-    Learner and admin sidebar rows are not inserted. Uncomment and set
-    @PermissionValue to the RolePermissionDB / Emp_PermissionValue that should see each item.
+    e-LMS Admin/HR sidebar packs (optional chrome).
+    My Learning is always shown for authenticated users in webmaster.Master — no learner pack needed.
+    Page ACL still uses overlay LMS_ADMIN / LMS_HR via CanAccess.
+    Uncomment to seed packs, or change the pack names if your catalog already uses other values.
 
+    -- eLMS-Admin: Courses + Assign (My Learning is universal)
     INSERT INTO dbo.tlb_EmployeePermissions (ParentKey, ChildKey, IsVisible, Emp_PermissionValue)
-    VALUES (N'eLMS', N'LMS_MyLearning', 1, @PermissionValue);
+    SELECT N'eLMS', N'LMS_Admin', 1, N'eLMS-Admin'
+    WHERE NOT EXISTS (
+        SELECT 1 FROM dbo.tlb_EmployeePermissions
+        WHERE ParentKey = N'eLMS' AND ChildKey = N'LMS_Admin' AND Emp_PermissionValue = N'eLMS-Admin');
+    INSERT INTO dbo.tlb_EmployeePermissions (ParentKey, ChildKey, IsVisible, Emp_PermissionValue)
+    SELECT N'eLMS', N'LMS_Assign', 1, N'eLMS-Admin'
+    WHERE NOT EXISTS (
+        SELECT 1 FROM dbo.tlb_EmployeePermissions
+        WHERE ParentKey = N'eLMS' AND ChildKey = N'LMS_Assign' AND Emp_PermissionValue = N'eLMS-Admin');
 
+    -- eLMS-HR: Assign only (My Learning is universal)
     INSERT INTO dbo.tlb_EmployeePermissions (ParentKey, ChildKey, IsVisible, Emp_PermissionValue)
-    VALUES (N'eLMS', N'LMS_Admin', 1, @PermissionValue);
-
-    INSERT INTO dbo.tlb_EmployeePermissions (ParentKey, ChildKey, IsVisible, Emp_PermissionValue)
-    VALUES (N'eLMS', N'LMS_Assign', 1, @PermissionValue);
+    SELECT N'eLMS', N'LMS_Assign', 1, N'eLMS-HR'
+    WHERE NOT EXISTS (
+        SELECT 1 FROM dbo.tlb_EmployeePermissions
+        WHERE ParentKey = N'eLMS' AND ChildKey = N'LMS_Assign' AND Emp_PermissionValue = N'eLMS-HR');
 */

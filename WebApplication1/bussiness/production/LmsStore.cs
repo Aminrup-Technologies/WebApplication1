@@ -73,6 +73,12 @@ namespace WebApplication1.bussiness.production
             return AuthorizationService.CanAccess(AuthorizationFeatureCodes.LmsAdmin);
         }
 
+        public static bool CanAssign()
+        {
+            return CanAdminister()
+                || AuthorizationService.CanAccess(AuthorizationFeatureCodes.LmsHr);
+        }
+
         public static string CurrentWorkman(Page page)
         {
             if (page.Session["WORKMAN"] == null) return "";
