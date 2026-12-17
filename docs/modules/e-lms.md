@@ -20,7 +20,7 @@ Courses are made of topics. Each topic stores an https link to a PDF or video on
 
 ## Access
 
-`AuthorizationFeatureCodes.LmsAdmin` is `LMS_ADMIN`. `CanAccess` returns true when `USERTYPE` is Admin, and also when the overlay grants that code. Other feature codes are unchanged. The e-LMS menu is shown for anyone who passes that check even before `tlb_EmployeePermissions` rows exist. Other roles see My Learning only after a sidebar row (`ParentKey = eLMS`, `ChildKey = LMS_MyLearning`) is inserted. The script leaves those inserts commented. The URL is still checked: learner queries filter on `WorkmanSL`, and admin pages call `CanAccess`.
+`AuthorizationFeatureCodes.LmsAdmin` is `LMS_ADMIN`. `CanAccess` returns true when `USERTYPE` is Admin, and also when the overlay grants that code. Other feature codes are unchanged. **My Learning is default chrome:** `webmaster.Master` shows parent `eLMS`, `LMS_Home`, and `LMS_MyLearning` for every authenticated session (IR-2026Q4-006). Admin and Assign menu items still require `LMS_ADMIN` (or an existing `tlb_EmployeePermissions` sidebar row). Sidebar rows are optional for learners and are not required for My Learning visibility. The URL is still checked: learner queries filter on `WorkmanSL`, and admin pages call `CanAccess`.
 
 ## Assignment
 

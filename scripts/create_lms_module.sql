@@ -271,8 +271,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_tbl_lms_top
 GO
 
 /*
-    Learner and admin sidebar rows are not inserted. Uncomment and set
-    @PermissionValue to the RolePermissionDB / Emp_PermissionValue that should see each item.
+    Learner My Learning is default chrome in webmaster.Master (IR-2026Q4-006);
+    sidebar LMS_MyLearning rows are optional. Admin/Assign rows below remain
+    optional examples — uncomment and set @PermissionValue to the RolePermissionDB
+    / Emp_PermissionValue that should see each admin item.
 
     INSERT INTO dbo.tlb_EmployeePermissions (ParentKey, ChildKey, IsVisible, Emp_PermissionValue)
     VALUES (N'eLMS', N'LMS_MyLearning', 1, @PermissionValue);
