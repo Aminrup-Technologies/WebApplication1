@@ -79,7 +79,7 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-035 | SR | Populate Kanban: HRMS CR-001…028 + 9 architecture topics | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-13 | 2026-12-13 | Refresh `ats-work-tracker-kanban-2026-Q4.md` streams A/B. Docs only. |
 | SR-2026Q4-036 | SR | Land Kanban on Q4 branch for GitHub document viewer | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-13 | 2026-12-13 | Cherry-pick tracker onto quarter line; README + index links. Docs only. |
 | SR-2026Q4-037 | SR | Record no other ERP implementation left in Q4 routing | Done | `Oct_to_Dec_2026_Support_N_Dev_Works` | 2026-12-13 | 2026-12-13 | Kanban: runtime impl routing empty; leftover GitHub PRs not a third stream. |
-| IR-2026Q4-006 | IR | A283 unable to view/access eLMS module | Done | `ir/006-elms-mylearning-default` · iTop **R-000386** (id 381) | 2026-12-17 | 2026-12-17 | My Learning default for all auth users; Admin/Assign stay LMS_ADMIN. Localhost verified; iTop assigned+resolved (bug fixed). |
+| IR-2026Q4-006 | IR | A283 unable to view/access eLMS module | Done | `ir/006-elms-mylearning-default` · PR #133 · iTop **R-000386** (id 381) | 2026-12-17 | 2026-12-17 | My Learning default for all auth users; Admin/Assign stay LMS_ADMIN. Localhost verified; iTop assigned+resolved (bug fixed). |
 
 ## Status values
 
