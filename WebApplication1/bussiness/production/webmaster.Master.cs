@@ -57,15 +57,16 @@ namespace WebApplication1.gentelella_master.production
                     // 3. Load and Apply Permissions
                     DataTable permissions = LoadPermissions(Session["RolePermissionDB"].ToString());
                     ApplyPermissions(permissions);
+                    // IR-2026Q4-006: e-LMS → My Learning is default chrome for every authenticated session.
+                    // Admin / Assign remain gated by LMS_ADMIN (and optional sidebar rows).
+                    eLMS.Visible = true;
+                    LMS_Home.Visible = true;
+                    LMS_MyLearning.Visible = true;
                     if (AuthorizationService.CanAccess(AuthorizationFeatureCodes.LmsAdmin))
                     {
-                        eLMS.Visible = true;
-                        LMS_Home.Visible = true;
-                        LMS_MyLearning.Visible = true;
                         LMS_Admin.Visible = true;
                         LMS_Assign.Visible = true;
                     }
-                    if (eLMS.Visible) LMS_Home.Visible = true;
                     if (pnl_regionLocker.Visible)
                     {
                         BindRegionLocker();
