@@ -1,0 +1,32 @@
+---
+description: This repo uses only ATS organization context (iTop org 6)
+alwaysApply: true
+---
+
+# ATS organization scope
+
+This workspace is the **ATS ERP** repo. Use context only for organization **ATS**.
+
+| Field | Value |
+| --- | --- |
+| iTop org name | `ATS` |
+| iTop `org_id` | **6** |
+| Default caller | **7** Aman Chourasia |
+
+## Do
+
+- Filter iTop REST reads, ticket lists, searches, and reports with `org_id = 6` (or `org_id_friendlyname = 'ATS'`).
+- Treat ATS tickets, callers, services, and register rows as the working context for this repo.
+- Create iTop tickets for this repo with `org_id: 6`.
+
+## Do not
+
+- Use Flame-ex, Bulls Eye, Anmol Industries Limited, Aminrup Technologies, or My Company/Department tickets as context for this repo.
+- Mix other-org iTop refs into ATS ERP plans, Kanban, or the Q4 register.
+- Broaden a query to “all orgs” unless the prompter explicitly asks for another organization in that turn.
+
+## Example OQL
+
+```text
+SELECT UserRequest WHERE org_id = 6 AND status NOT IN ('resolved','closed')
+```
