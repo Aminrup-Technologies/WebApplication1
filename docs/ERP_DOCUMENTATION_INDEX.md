@@ -108,6 +108,7 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | [Role catalog and menus](database/role-catalog-and-menus.md) | Present |
 | Overlay tables | [permission-overlay](architecture/permission-overlay.md) |
 | [`tbl_jobs`](database/tbl_jobs.md) | Present (call contract) |
+| [`tbl_job_approval_lock_audit`](database/tbl_job_approval_lock_audit.md) | Script contract; LIVE apply verified 2027-01-01 |
 | [`tbl_attendance`](database/tbl_attendance.md) | Present (call contract) |
 | [`tbl_jobspermit`](database/tbl_jobspermit.md) | Present (call contract) |
 | [Geo catalogs](database/geo-catalog.md) | Present |

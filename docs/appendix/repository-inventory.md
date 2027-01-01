@@ -41,7 +41,7 @@ Full production list is the glob under `WebApplication1/bussiness/production/**/
 | Kind | Evidence |
 | --- | --- |
 | Code-behind | Matching `.aspx.cs` next to each page (not all pages inventoried line-by-line in this pass) |
-| App_Code | `AuthorizationService.cs`, `PermissionRepository.cs`, `ImpersonationAudit.cs`, `AuthorizationSnapshot.cs`, `JobStatusConstants.cs`, `JobIdCodec.cs`, `NotificationHelper.cs` |
+| App_Code | `AuthorizationService.cs`, `PermissionRepository.cs`, `ImpersonationAudit.cs`, `AuthorizationSnapshot.cs`, `JobStatusConstants.cs`, `JobIdCodec.cs`, `JobApprovalLock.cs`, `NotificationHelper.cs` |
 | Shared production helpers | `SessionKeys.cs`, `MfaAuthHelper.cs`, `MfaTotpHelper.cs` |
 
 ## Master pages
@@ -63,6 +63,7 @@ Full production list is the glob under `WebApplication1/bussiness/production/**/
 | `uat_switch_user_canary.sql` | SWITCH_USER canary |
 | `add_employee_mfa_columns.sql` / `add_employee_mfa_totp_columns.sql` | MFA columns |
 | `add_notification_triggers.sql` | Notification triggers |
+| `cr-2026q4-036-approval-lock-audit.sql` | `tbl_jobs.ExitClosedOn` + `tbl_job_approval_lock_audit` |
 | `security-check.py` / `mfa_helper_check.py` | CI / helper checks |
 
 ## Configuration keys (`Web.config.example`)

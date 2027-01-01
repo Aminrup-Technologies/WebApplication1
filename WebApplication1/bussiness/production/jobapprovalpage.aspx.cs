@@ -246,9 +246,11 @@ namespace WebApplication1.bussiness.production
                     object unblockedUntilObj = row["UnblockedUntil"];
                     string entryExitStatus = row["EntryExit"].ToString();
                     string jobIdStatus = row["JOBID_Status"].ToString();
+                    object exitClosedOn = row.Table.Columns.Contains("ExitClosedOn") ? row["ExitClosedOn"] : null;
+                    DateTime windowStart = JobApprovalLock.ResolveWindowStart(exitClosedOn, row["CreatedDate"]);
 
-                    // 2. Evaluate Pipeline State
-                    bool isElapsed = Is72HoursElapsed(createdDate, unblockedUntilObj);
+                    // 2. Evaluate Pipeline State — 72h clock starts at Exit stamp (CR-2026Q4-036)
+                    bool isElapsed = JobApprovalLock.IsWindowElapsed(windowStart, unblockedUntilObj);
                     bool finalBlock = isDbBlocked || isElapsed;
 
                     // 3. Populate Basic UI Elements
@@ -1116,6 +1118,10 @@ namespace WebApplication1.bussiness.production
             }
 
             JobWorkflowLogger.LogAction(jobid, auditStep, operatorWrk, auditDetail);
+            if (JobApprovalLock.HasMiss(jobid))
+            {
+                JobApprovalLock.WriteAuditForJob(jobid, JobApprovalLock.EventLateApproval, operatorWrk, Session["USERNAME"] != null ? Session["USERNAME"].ToString() : "", "Approval decision recorded after a missed 72-hour window.");
+            }
 
             if (isApprove)
             {
@@ -1140,7 +1146,7 @@ namespace WebApplication1.bussiness.production
         {
             string constr = ConfigurationManager.ConnectionStrings["DbConn"].ConnectionString;
             using (SqlConnection con = new SqlConnection(constr))
-            using (SqlCommand cmd = new SqlCommand("SELECT JOB_InchargeWrk, Incharge_Approval, JOB_Status, EntryExit, MasterStatusCode, JOBID_Status, IsBlocked, UnblockedUntil, CreatedDate FROM tbl_jobs WHERE JOBID=@JOBID", con))
+            using (SqlCommand cmd = new SqlCommand("SELECT JOB_InchargeWrk, Incharge_Approval, JOB_Status, EntryExit, MasterStatusCode, JOBID_Status, IsBlocked, UnblockedUntil, CreatedDate, ExitClosedOn FROM tbl_jobs WHERE JOBID=@JOBID", con))
             {
                 cmd.Parameters.AddWithValue("@JOBID", jobid);
                 con.Open();
@@ -1187,10 +1193,10 @@ namespace WebApplication1.bussiness.production
                 return "This job is not in a state that can be approved or rejected.";
             }
 
-            DateTime createdDate = row["CreatedDate"] != DBNull.Value ? Convert.ToDateTime(row["CreatedDate"]) : DateTime.Now;
+            DateTime windowStart = JobApprovalLock.ResolveWindowStart(row.Table.Columns.Contains("ExitClosedOn") ? row["ExitClosedOn"] : null, row["CreatedDate"]);
             bool isDbBlocked = row["IsBlocked"] != DBNull.Value && Convert.ToBoolean(row["IsBlocked"]);
             string jobIdStatus = row["JOBID_Status"] == DBNull.Value ? "" : row["JOBID_Status"].ToString();
-            bool isElapsed = Is72HoursElapsed(createdDate, row["UnblockedUntil"]);
+            bool isElapsed = JobApprovalLock.IsWindowElapsed(windowStart, row["UnblockedUntil"]);
             bool finalBlock = isDbBlocked || isElapsed;
             if (finalBlock && entryExit == JobStatusConstants.EntryExitExit && jobIdStatus == "Blocked")
             {
@@ -1228,7 +1234,7 @@ namespace WebApplication1.bussiness.production
                             OR (
                                 CreatedDate IS NOT NULL
                                 AND NOT (UnblockedUntil IS NOT NULL AND @AsOf <= UnblockedUntil)
-                                AND DATEADD(HOUR, @ThresholdHours, CAST(CreatedDate AS datetime)) <= @AsOf
+                                AND DATEADD(HOUR, @ThresholdHours, CAST(ISNULL(ExitClosedOn, CreatedDate) AS datetime)) <= @AsOf
                             )
                         )
                   )";

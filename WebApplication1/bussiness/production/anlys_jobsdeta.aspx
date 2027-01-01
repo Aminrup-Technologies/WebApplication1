@@ -42,6 +42,12 @@
                             </div>
                             <i class="fa fa-users"></i>Blocked JOBID
                         </a>
+                        <a class="btn btn-app" href="job_approval_scorecard.aspx" id="box_approvalscorecard" runat="server" visible="false">
+                            <div id="Div17" class="badge bg-green" runat="server">
+                                <asp:Label ID="Label14" runat="server" Text="Ok" Visible="true"></asp:Label>
+                            </div>
+                            <i class="fa fa-users"></i>Approval Scorecard
+                        </a>
                         <a class="btn btn-app" href="manage_job_exceptions.aspx" id="A11" runat="server" visible="true">
                             <div id="Div15" class="badge bg-green" runat="server">
                                 <asp:Label ID="Label12" runat="server" Text="Ok" Visible="true"></asp:Label>

@@ -204,7 +204,7 @@ namespace WebApplication1.bussiness.production
                 dbcl.ConnectDb();
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = dbcl.Conn;
-                string CmdString = "UPDATE tbl_jobs set JOBID_Status=@JOBID_Status, JOB_Status=@JOB_Status, MasterStatusCode=@MasterStatusCode , EntryExit=@EntryExit where JOBID=@JOBID";
+                string CmdString = "UPDATE tbl_jobs set JOBID_Status=@JOBID_Status, JOB_Status=@JOB_Status, MasterStatusCode=@MasterStatusCode , EntryExit=@EntryExit, ExitClosedOn=GETDATE() where JOBID=@JOBID";
                 cmd.CommandText = CmdString;
                 cmd.CommandType = CommandType.Text;
                 cmd.Parameters.AddWithValue("@JOBID", lbl_jobid.Text.ToString());

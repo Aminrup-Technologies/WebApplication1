@@ -13,7 +13,7 @@ Read-oriented outputs: printable HTML under `rpts/`, generated statutory/attenda
 | --- | --- |
 | Print HTML | `rpts/supplymemo.aspx`, `rpts/salaryslip.aspx`, `rpts/f29.aspx`, `rpts/tbttalk_rpt.aspx`, `rpts/rpt_CombinedF16.aspx` |
 | Generated sheets | `generate_atdncsheet.aspx`, `generate_siteatdncsheet.aspx`, `generate_pfsheets.aspx`, `generate_esicsheets.aspx`, `generate_banksheets.aspx`, `generate_f29sheet.aspx`, `gen_*_f17.aspx` |
-| Analysis | `anlys_jobsdeta.aspx`, `anlys_musterdeta.aspx`, `anlys_employees.aspx` |
+| Analysis | `anlys_jobsdeta.aspx`, `anlys_musterdeta.aspx`, `anlys_employees.aspx`, `job_approval_scorecard.aspx` (Admin only) |
 | Superset embed | `Live_overall_pnl.aspx`, `LiveJOB_pnl.aspx`, `JobOverview.aspx`, `PayrollSummary.aspx`, `PassMonitoring.aspx`, `ViolationsOverview.aspx`, `RolesOverview.aspx`, `CSMDocShiftOverview.aspx` |
 
 ## Access control

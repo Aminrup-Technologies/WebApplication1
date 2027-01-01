@@ -309,6 +309,7 @@
     <Content Include="bussiness\production\images\user.png" />
     <Content Include="bussiness\production\images\visa.png" />
     <Content Include="bussiness\production\jobapp_controller.aspx" />
+    <Content Include="bussiness\production\job_approval_scorecard.aspx" />
     <Content Include="bussiness\production\JobOverview.aspx" />
     <Content Include="bussiness\production\jobstatus_flow.ascx" />
     <Content Include="bussiness\production\jobs_and_manpower_v2.aspx" />
@@ -5567,6 +5568,13 @@
     <Compile Include="bussiness\production\jobapp_controller.aspx.designer.cs">
       <DependentUpon>jobapp_controller.aspx</DependentUpon>
     </Compile>
+    <Compile Include="bussiness\production\job_approval_scorecard.aspx.cs">
+      <DependentUpon>job_approval_scorecard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\job_approval_scorecard.aspx.designer.cs">
+      <DependentUpon>job_approval_scorecard.aspx</DependentUpon>
+    </Compile>
     <Compile Include="bussiness\production\JobOverview.aspx.cs">
       <DependentUpon>JobOverview.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6141,6 +6149,7 @@
       <DependentUpon>ats_work_sites.aspx</DependentUpon>
     </Compile>
     <Compile Include="App_Code\JobIdCodec.cs" />
+    <Compile Include="App_Code\JobApprovalLock.cs" />
     <Compile Include="App_Code\JobStatusConstants.cs" />
     <Compile Include="App_Code\NotificationHelper.cs" />
     <Compile Include="App_Code\ImpersonationAudit.cs" />

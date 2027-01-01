@@ -20,7 +20,7 @@ Page-level coverage of all 158 `bussiness/production/*.aspx` files is **not** cl
 | --- | ---: | ---: | ---: | --- |
 | Architecture | 10 | 10 | 100% | Complete (Security Foundation flows + extensions; cross-links audited in documentation governance) |
 | Business Modules | 19 | 19 | 100% | First Pass (inventory groups; exit/gate/safety recorded as non-pages where applicable) |
-| Database | 10 | 10 | 100% | First Pass + Evidence Gap (call contracts; SP **bodies** not in repo) |
+| Database | 11 | 11 | 100% | First Pass + Evidence Gap (call contracts; SP **bodies** not in repo) |
 | Security | 6 | 6 | 100% | First Pass (hub + threat/verification/change-control + baseline/governance links) |
 | Administration | 5 | 5 | 100% | First Pass |
 | Operations | 3 | 3 | 100% | First Pass (hubs + existing R0 / TEMPLATE packs) |

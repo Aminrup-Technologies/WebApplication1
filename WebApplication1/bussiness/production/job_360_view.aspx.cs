@@ -1441,7 +1441,7 @@ namespace WebApplication1.bussiness.production
             bool isGraceActive = graceExpiry.HasValue && DateTime.Now < graceExpiry.Value;
             bool windowOpen = isWithin3Days || isGraceActive;
 
-            ApplyUnblockVisibility(isBlocked, jobStatus, entryExitStatus);
+            ApplyUnblockVisibility(isBlocked, jobStatus, entryExitStatus, approvalStatus, row);
 
             if (windowOpen)
             {
@@ -1595,9 +1595,23 @@ namespace WebApplication1.bussiness.production
             }
         }
 
-        private void ApplyUnblockVisibility(bool isBlocked, string jobStatus, string entryExitStatus)
+        private void ApplyUnblockVisibility(bool isBlocked, string jobStatus, string entryExitStatus, string approvalStatus, DataRow row)
         {
-            if ((isBlocked || jobStatus == "Blocked") && entryExitStatus != JobStatusConstants.EntryExitExit && IsAdmin())
+            if (entryExitStatus == JobStatusConstants.EntryExitExit)
+            {
+                bool approvalOpen = approvalStatus == "Pending" || approvalStatus == "Returned";
+                DateTime windowStart = JobApprovalLock.ResolveWindowStart(
+                    row.Table.Columns.Contains("ExitClosedOn") ? row["ExitClosedOn"] : null,
+                    row["CreatedDate"]);
+                bool windowElapsed = JobApprovalLock.IsWindowElapsed(windowStart, row["UnblockedUntil"]);
+                if (AuthorizationService.IsAdmin() && approvalOpen && (isBlocked || windowElapsed))
+                {
+                    btn_Act_Unblock.Visible = true;
+                }
+                return;
+            }
+
+            if ((isBlocked || jobStatus == "Blocked") && IsAdmin())
             {
                 btn_Act_Unblock.Visible = true;
             }
@@ -1714,23 +1728,60 @@ namespace WebApplication1.bussiness.production
 
         protected void btn_Act_Unblock_Click(object sender, EventArgs e)
         {
-            if (!IsAdmin())
+            string jobid = (txt_jobid.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(jobid))
             {
-                ShowNotification("Access Denied", "You do not have permission to perform this override.", "error");
                 return;
             }
 
             try
             {
                 dbcl.Sqlconnection(); dbcl.ConnectDb();
-                string qry = "UPDATE tbl_jobs SET IsBlocked = 0, JOBID_Status = 'Active', BlockedTimestamp = NULL, UnblockedUntil = DATEADD(HOUR, 24, GETDATE()) WHERE JOBID = @JOBID";
-                using (SqlCommand cmd = new SqlCommand(qry, dbcl.Conn))
+                string entryExit = "";
+                using (SqlCommand readCmd = new SqlCommand("SELECT EntryExit FROM tbl_jobs WHERE JOBID = @JOBID", dbcl.Conn))
                 {
-                    cmd.Parameters.AddWithValue("@JOBID", txt_jobid.Text);
-                    cmd.ExecuteNonQuery();
+                    readCmd.Parameters.AddWithValue("@JOBID", jobid);
+                    object value = readCmd.ExecuteScalar();
+                    entryExit = value == null || value == DBNull.Value ? "" : value.ToString();
                 }
-                ShowNotification("Unblocked", "JOB has been unblocked. A 24-hour grace period has been applied.", "success");
-                Load360View(txt_jobid.Text);
+
+                if (entryExit == JobStatusConstants.EntryExitExit)
+                {
+                    if (!AuthorizationService.IsAdmin())
+                    {
+                        ShowNotification("Access Denied", "You do not have permission to perform this override.", "error");
+                        return;
+                    }
+                    int rows = JobApprovalLock.UnlockApprovalWindow(jobid);
+                    if (rows > 0)
+                    {
+                        string actorWrk = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
+                        string actorName = Session["USERNAME"] != null ? Session["USERNAME"].ToString() : "";
+                        JobApprovalLock.WriteAuditForJob(jobid, JobApprovalLock.EventAdminUnlock, actorWrk, actorName, "JOB360 admin unlock; JOBID_Status left Blocked.");
+                        JobWorkflowLogger.LogAction(jobid, "ADMIN OVERRIDE: 72H UNLOCK", actorWrk, "24-hour approval shield granted. JOBID_Status left Blocked.");
+                        ShowNotification("Unblocked", "JOB has been unblocked. A 24-hour approval window has been applied.", "success");
+                    }
+                    else
+                    {
+                        ShowNotification("Unblock", "This JOBID is not eligible for an approval unlock.", "warning");
+                    }
+                }
+                else
+                {
+                    if (!IsAdmin())
+                    {
+                        ShowNotification("Access Denied", "You do not have permission to perform this override.", "error");
+                        return;
+                    }
+                    string qry = "UPDATE tbl_jobs SET IsBlocked = 0, JOBID_Status = 'Active', BlockedTimestamp = NULL, UnblockedUntil = DATEADD(HOUR, 24, GETDATE()) WHERE JOBID = @JOBID";
+                    using (SqlCommand cmd = new SqlCommand(qry, dbcl.Conn))
+                    {
+                        cmd.Parameters.AddWithValue("@JOBID", jobid);
+                        cmd.ExecuteNonQuery();
+                    }
+                    ShowNotification("Unblocked", "JOB has been unblocked. A 24-hour grace period has been applied.", "success");
+                }
+                Load360View(jobid);
             }
             catch (Exception ex) { ShowNotification("Error", ex.Message, "error"); }
             finally { dbcl.DisconnectDb(); }
@@ -1998,7 +2049,7 @@ namespace WebApplication1.bussiness.production
                     }
 
                     // 4. Update the Master Job Status
-                    string qryJob = "UPDATE tbl_jobs SET JOBID_Status = 'Active', JOB_Status = 'Out-Punch Done', MasterStatusCode = '4', EntryExit = 'Exit' WHERE JOBID = @JOBID";
+                    string qryJob = "UPDATE tbl_jobs SET JOBID_Status = 'Active', JOB_Status = 'Out-Punch Done', MasterStatusCode = '4', EntryExit = 'Exit', ExitClosedOn = GETDATE() WHERE JOBID = @JOBID";
                     using (SqlCommand cmdJob = new SqlCommand(qryJob, dbcl.Conn, transaction))
                     {
                         cmdJob.Parameters.AddWithValue("@JOBID", txt_jobid.Text);

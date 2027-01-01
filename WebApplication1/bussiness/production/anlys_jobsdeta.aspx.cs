@@ -11,17 +11,12 @@ namespace WebApplication1.bussiness.production
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
             {
-                if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
-                {
-                    Response.Redirect("~/login.aspx");
-                }
-                else
-                {
-
-                }
+                Response.Redirect("~/login.aspx");
+                return;
             }
+            box_approvalscorecard.Visible = AuthorizationService.IsAdmin();
         }
     }
 }

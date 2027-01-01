@@ -22,6 +22,7 @@ Supervisors (creator `WORKMAN`), Site In-Charge (approval), JOB360 Admin/Office 
 | OUT / Close & Send | `job_outpunch_v2.aspx` (`btn_FinalizeShift`) |
 | Approval | `view_jobsforapproval.aspx` / related |
 | Admin | `job_360_view.aspx` |
+| 72h unlock / scorecard | `jobapp_controller.aspx` / `job_approval_scorecard.aspx` (Admin `IsAdmin()`) |
 | Wizard shell | `supervisor_wizard.aspx` |
 
 ## Workflow
@@ -45,7 +46,9 @@ Encoded `jobid` query string on V2 hops (`JobIdCodec` / `create_jobid_v2.EncodeJ
 
 ## Database
 
-Call contracts only (SP **bodies not in repo** — audit limitation): `SP_InsertInto_JOBSTable`, attendance punch SPs. Table `tbl_jobs` is referenced throughout JOBID docs. Do not invent columns here.
+Call contracts only (SP **bodies not in repo** — audit limitation): `SP_InsertInto_JOBSTable`, attendance punch SPs. Table `tbl_jobs` is referenced throughout JOBID docs. `ExitClosedOn` and `tbl_job_approval_lock_audit` come from `scripts/cr-2026q4-036-approval-lock-audit.sql`; they are not live-catalog claims until that script is applied.
+
+CR-2026Q4-036: the 72-hour approval clock starts at Exit (`ExitClosedOn`). Windows service `ATS_Aminrup` locks Exit jobs whose approval is still Pending/Returned after the window, honouring `UnblockedUntil`. Admin unlock from JOB360 or `jobapp_controller.aspx` clears `IsBlocked`, sets `UnblockedUntil` +24h, and leaves `JOBID_Status='Blocked'`. Miss counts live on the Admin scorecard.
 
 ## Security
 
@@ -69,4 +72,5 @@ See audit UAT IDs (006, 021, 029, 040, 035, …). Cancel codes `'6'` / `'0'` dec
 | CR-009 | JOB360 cockpit |
 | CR-010 | Shared helpers |
 | CR-001 Phase A | Wizard shell `238bd2f` |
+| CR-2026Q4-036 | Exit stamp, 72h service lock, Admin unlock, approval-window audit |
 | Roadmap | `JOBID_V2.2_ROADMAP.md` (label `jobid-v2.2`, not Security Foundation v2.2) |

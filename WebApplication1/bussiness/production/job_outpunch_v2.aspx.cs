@@ -315,11 +315,11 @@ namespace WebApplication1.bussiness.production
         private int UpdateJOBTable1(string jobidstatus, string jobstatus, string mastercode, string entryexitstatus)
         {
             // Same parameterized close as legacy job_outpunch.aspx.cs UpdateJOBTable1().
-            // Writes JOBID_Status, JOB_Status, MasterStatusCode, EntryExit only — no new columns/states.
+            // Writes JOBID_Status, JOB_Status, MasterStatusCode, EntryExit, and ExitClosedOn (CR-2026Q4-036).
             // WHERE also requires still-open (code 3 / Entry) so a second click or refresh cannot rewrite a closed job (UAT-040A / UAT-040B).
             try
             {
-                string CmdString = "UPDATE tbl_jobs set JOBID_Status=@JOBID_Status, JOB_Status=@JOB_Status, MasterStatusCode=@MasterStatusCode, EntryExit=@EntryExit where JOBID=@JOBID AND MasterStatusCode='3' AND EntryExit='Entry'";
+                string CmdString = "UPDATE tbl_jobs set JOBID_Status=@JOBID_Status, JOB_Status=@JOB_Status, MasterStatusCode=@MasterStatusCode, EntryExit=@EntryExit, ExitClosedOn=GETDATE() where JOBID=@JOBID AND MasterStatusCode='3' AND EntryExit='Entry'";
                 dbcl.Sqlconnection();
                 dbcl.ConnectDb();
                 int rows;
@@ -660,6 +660,10 @@ namespace WebApplication1.bussiness.production
             string closeJobIdStatus = CC.CheckforPendingPermit(ddljobid, supv) == 0 ? "Blocked" : JobStatusConstants.StatusActive;
             int rowsUpdated = UpdateJOBTable1(closeJobIdStatus, JobStatusConstants.StatusOutPunchDone, JobStatusConstants.CodeClosed, JobStatusConstants.EntryExitExit);
             if (rowsUpdated < 0) return;
+            if (rowsUpdated > 0)
+            {
+                JobApprovalLock.StampExitClosedOn(ddljobid);
+            }
 
             if (!TryReadJobCloseState(ddljobid, out masterCode, out entryExit, out jobStatus) || !IsAlreadyClosed(masterCode, entryExit, jobStatus))
             {
