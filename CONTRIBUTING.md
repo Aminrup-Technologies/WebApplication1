@@ -68,6 +68,18 @@ Also complete `README.md`, `CHANGELOG.md`, `MERGE_CHECKLIST.md`, and `RELEASE_NO
 
 See `docs/RELEASE_GOVERNANCE.md`.
 
+## Feature branch, localhost test, then merge
+
+After adding or modifying a feature on a ticket / feature branch, do **not** commit or merge yet.
+
+1. Ask the prompter to test on **localhost**, with `connections.config` pointed at either:
+   - UAT DB `atserp_uat`, or
+   - LIVE DB `ats_erp`.
+2. Wait for the prompter to name the catalog and confirm the localhost result. Do not invent UAT or LIVE test evidence.
+3. Only after that confirmation: commit the ticket branch and merge it back into the default working branch `Jan_to_Mar_2027_Support_N_Dev_Works`.
+
+Docs-only or governance-only tickets skip the localhost DB test. Runtime, SQL, and config behavior changes do not.
+
 ## Language and compile
 
 Production C# on this app is **C# 6** (`langversion` 6). Do not introduce newer syntax. Keep `WebApplication1.csproj` Compile items unique.
