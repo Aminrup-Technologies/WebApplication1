@@ -25,6 +25,7 @@
     <link href="../vendors/pnotify/dist/pnotify.buttons.css" rel="stylesheet">
     <link href="../vendors/pnotify/dist/pnotify.nonblock.css" rel="stylesheet">
     <link href="css/loader.css" rel="stylesheet" />
+    <link href="css/announce.css" rel="stylesheet" />
     <link href="../build/css/custom.css" rel="stylesheet" />
 
     <script src="../../Scripts/jquery-3.6.4.min.js"></script>
@@ -396,17 +397,21 @@
                 <asp:Label ID="lbl_originalAdmin" runat="server" Font-Bold="true"></asp:Label>.
                 <a href="SwitchUser.aspx">Return to my account</a>
             </div>
-            <asp:Panel ID="pnlAnnounce" runat="server" Visible="false" style="position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:4000; overflow:auto;">
-                <div style="max-width:720px; margin:40px auto; background:#fff; border-radius:8px; padding:20px;">
-                    <h3 style="margin-top:0;"><asp:Label ID="lblAnnounceTitle" runat="server"></asp:Label></h3>
-                    <p class="text-muted"><asp:Label ID="lblAnnounceMeta" runat="server"></asp:Label></p>
-                    <div id="announceBodyView"><asp:Literal ID="litAnnounceBody" runat="server"></asp:Literal></div>
-                    <asp:PlaceHolder ID="phAnnounceSurvey" runat="server"></asp:PlaceHolder>
-                    <asp:Label ID="lblAnnounceMsg" runat="server" CssClass="text-danger"></asp:Label>
-                    <asp:HiddenField ID="hidAnnounceId" runat="server" />
-                    <div style="margin-top:16px;">
+            <asp:Panel ID="pnlAnnounce" runat="server" Visible="false" style="position:fixed; inset:0; background:rgba(15,28,40,.55); z-index:4000; overflow:auto;">
+                <div class="announce-modal-card">
+                    <div class="announce-modal-head">
+                        <h3><asp:Label ID="lblAnnounceTitle" runat="server"></asp:Label></h3>
+                        <p class="announce-modal-meta"><asp:Label ID="lblAnnounceMeta" runat="server"></asp:Label></p>
+                    </div>
+                    <div class="announce-modal-body">
+                        <div id="announceBodyView"><asp:Literal ID="litAnnounceBody" runat="server"></asp:Literal></div>
+                        <asp:PlaceHolder ID="phAnnounceSurvey" runat="server"></asp:PlaceHolder>
+                        <asp:Label ID="lblAnnounceMsg" runat="server" CssClass="text-danger"></asp:Label>
+                        <asp:HiddenField ID="hidAnnounceId" runat="server" />
+                    </div>
+                    <div class="announce-modal-foot">
                         <asp:Button ID="btnAnnounceOnDuty" runat="server" Text="On duty / Immediate" CssClass="btn btn-warning" OnClick="btnAnnounceOnDuty_Click" />
-                        <asp:DropDownList ID="ddlAnnounceSnooze" runat="server" CssClass="form-control" style="display:inline-block; width:auto;">
+                        <asp:DropDownList ID="ddlAnnounceSnooze" runat="server" CssClass="form-control">
                             <asp:ListItem Text="Remind in 15 min" Value="15"></asp:ListItem>
                             <asp:ListItem Text="Remind in 1 hour" Value="60"></asp:ListItem>
                             <asp:ListItem Text="Remind in 4 hours" Value="240"></asp:ListItem>

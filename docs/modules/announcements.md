@@ -16,6 +16,8 @@ Admin or a CSV-listed operator publishes announcements and surveys. Recipients s
 | `announce_results.aspx` | Reach, responses, survey answers, CSV |
 | `announce_inbox.aspx` | History for Session `WORKMAN` |
 
+Compose splits Campaign, Message, Response and schedule, Audience, Survey questions, and Publish into separate panels. Admin, inbox, and results use the same panel chrome. Recipient prompt on `webmaster.Master` uses a header, body, and action footer. Styles: `bussiness/production/css/announce.css`.
+
 ## Access
 
 `AuthorizationFeatureCodes.AnnouncementAdmin` is `ANNOUNCEMENT_ADMIN`. `CanAccess` allows `USERTYPE` Admin, overlay grant, or `AnnouncementAuthorizedUsers` CSV. Initial CSV value is `J1`. Pages do not compare `WORKMAN` locally.

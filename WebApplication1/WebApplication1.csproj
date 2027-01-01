@@ -270,6 +270,7 @@
     <Content Include="bussiness\production\CSMDocShiftOverview.aspx" />
     <Content Include="bussiness\production\csm_tbtform.aspx" />
     <Content Include="bussiness\production\css\lms.css" />
+    <Content Include="bussiness\production\css\announce.css" />
     <Content Include="bussiness\production\css\loader.css" />
     <Content Include="bussiness\production\css\Site.css" />
     <Content Include="Content\job360-cockpit.css" />
