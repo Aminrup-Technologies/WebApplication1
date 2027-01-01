@@ -82,7 +82,7 @@ Do not reuse Oct–Dec 2026 IDs (`*-2026Q4-*`) on this line.
 | SR-FY2627Q4-049 | SR | Simpler survey panel with Text, multiline, and MCQ | Done | `2385783` on `cr/007-announcement-survey` · Child of **CR-FY2627Q4-007** | 2027-01-01 | 2027-01-01 | Child of CR-007. Prompter UAT: Survey Text, Multiline, and MCQ questions worked. No schema change. Commit `2385783`; not merged. No new iTop. |
 | SR-FY2627Q4-050 | SR | Beautify remaining announcement page buttons | Done | `2385783` on `cr/007-announcement-survey` · Child of **CR-FY2627Q4-007** | 2027-01-01 | 2027-01-01 | Child of CR-007. Prompter UAT: remaining compose, Manage campaigns, and Results buttons done. Commit `2385783`; not merged. No new iTop. |
 | SR-FY2627Q4-051 | SR | Stop local IIS Express | Done | n/a | 2027-01-01 | 2027-01-01 | Stopped `iisexpress` and `iisexpresstray`. `http://localhost:9630/login.aspx` no longer accepts connections. No iTop. |
-| SR-FY2627Q4-052 | SR | Show current-branch gap versus default after each commit | Done | `cr/007-announcement-survey` | 2027-01-01 | 2027-01-01 | After each commit, agents report ahead/behind versus default branch `Jan_to_Mar_2027_Support_N_Dev_Works`. Rule in `.cursor/rules/post-commit-default-gap.mdc`, plus CONTRIBUTING, cursor_governance, and pre-task. Committed on this branch; not merged. No iTop. |
+| SR-FY2627Q4-052 | SR | Show current-branch gap versus default after each commit | Done | `2c2cf04` on `cr/007-announcement-survey` | 2027-01-01 | 2027-01-01 | After each commit, agents report ahead/behind versus default branch `Jan_to_Mar_2027_Support_N_Dev_Works`. Rule in `.cursor/rules/post-commit-default-gap.mdc`, plus CONTRIBUTING, cursor_governance, and pre-task. Commit `2c2cf04`; not merged. No iTop. |
 
 ## Status values
 
