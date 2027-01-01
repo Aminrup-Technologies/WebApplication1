@@ -271,6 +271,8 @@
     <Content Include="bussiness\production\csm_tbtform.aspx" />
     <Content Include="bussiness\production\css\lms.css" />
     <Content Include="bussiness\production\css\announce.css" />
+    <Content Include="bussiness\production\css\employee-picker.css" />
+    <Content Include="bussiness\production\js\employee-picker.js" />
     <Content Include="bussiness\production\css\loader.css" />
     <Content Include="bussiness\production\css\Site.css" />
     <Content Include="Content\job360-cockpit.css" />
@@ -332,6 +334,7 @@
     <Content Include="bussiness\production\announce_results.aspx" />
     <Content Include="bussiness\production\announce_inbox.aspx" />
     <Content Include="bussiness\production\announce_upload.ashx" />
+    <Content Include="bussiness\production\employee_picker.ashx" />
     <Content Include="bussiness\production\lms_home.aspx" />
     <Content Include="bussiness\production\lms_assign.aspx" />
     <Content Include="bussiness\production\lms_certificate.aspx" />
@@ -6160,6 +6163,7 @@
     <Compile Include="App_Code\ImpersonationAudit.cs" />
     <Compile Include="App_Code\AuthorizationService.cs" />
     <Compile Include="App_Code\AnnounceStore.cs" />
+    <Compile Include="App_Code\EmployeePickerStore.cs" />
     <Compile Include="App_Code\PermissionRepository.cs" />
     <Compile Include="App_Code\AuthorizationSnapshot.cs" />
     <Compile Include="bussiness\production\CountChecker.cs" />
@@ -6202,6 +6206,9 @@
     </Compile>
     <Compile Include="bussiness\production\announce_upload.ashx.cs">
       <DependentUpon>announce_upload.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\employee_picker.ashx.cs">
+      <DependentUpon>employee_picker.ashx</DependentUpon>
     </Compile>
     <Compile Include="bussiness\production\lms_admin.aspx.cs">
       <DependentUpon>lms_admin.aspx</DependentUpon>

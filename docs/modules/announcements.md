@@ -24,7 +24,7 @@ Compose splits Campaign, Message, Response and schedule, Audience, Survey questi
 
 ## Targeting
 
-One rule per campaign. Filters combine. Supported fields: Active, Online (`LoginStatus=1` and `LastLogin` within `AutoLogoutTimeoutMinutes`), `WorkState`, `WorkRegion`, `WorkCompany`, `User_RoleType`, `SkillCategory`, `SkillDesignation`, include/exclude `WorkmanSL`.
+One rule per campaign. Filters combine. Supported fields: Active, Online (`LoginStatus=1` and `LastLogin` within `AutoLogoutTimeoutMinutes`), `WorkState`, `WorkRegion`, `WorkCompany`, `User_RoleType`, `SkillCategory`, `SkillDesignation`, include/exclude `WorkmanSL`. Compose Include and Exclude use the shared [employee picker](employee-picker.md): search by name or WorkmanSL, then store the selected WorkmanSL CSV.
 
 ## Schedule
 

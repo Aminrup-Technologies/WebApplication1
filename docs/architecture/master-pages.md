@@ -11,6 +11,7 @@
 3. On `!IsPostBack`, if `USERID`, `RolePermissionDB`, `UserRoleDB`, `USERNAME`, or `WORKMAN` missing → `~/login.aspx`.
 4. `LoadPermissions(RolePermissionDB)` → `tlb_EmployeePermissions` → `Visible` on menu panels.
 5. Announcement chrome: My announcements for every authenticated session. Manage campaigns when `CanAccess(ANNOUNCEMENT_ADMIN)`. Live campaigns for the Session `WORKMAN` open a modal on `webmaster.Master` after `scripts/create_announce_module.sql` is applied.
+6. Shared employee picker assets: `css/employee-picker.css` and `js/employee-picker.js`. Lookup is `employee_picker.ashx` and requires `AuthorizationService.IsAuthenticated`.
 
 ```mermaid
 flowchart TD

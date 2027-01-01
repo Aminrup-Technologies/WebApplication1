@@ -117,8 +117,16 @@
                             <div class="col-md-6 form-group"><asp:DropDownList ID="ddlRole" runat="server" CssClass="form-control"></asp:DropDownList></div>
                             <div class="col-md-6 form-group"><asp:DropDownList ID="ddlSkill" runat="server" CssClass="form-control"></asp:DropDownList></div>
                             <div class="col-md-6 form-group"><asp:DropDownList ID="ddlDesg" runat="server" CssClass="form-control"></asp:DropDownList></div>
-                            <div class="col-md-6 form-group"><asp:TextBox ID="txtInclude" runat="server" CssClass="form-control" placeholder="Include WorkmanSL CSV"></asp:TextBox></div>
-                            <div class="col-md-6 form-group"><asp:TextBox ID="txtExclude" runat="server" CssClass="form-control" placeholder="Exclude WorkmanSL CSV"></asp:TextBox></div>
+                            <div class="col-md-6 form-group">
+                                <label class="emp-picker-label">Include employees</label>
+                                <div class="emp-picker" data-employee-picker="multi" data-target="<%= txtInclude.ClientID %>" data-placeholder="Include by name or WorkmanSL"></div>
+                                <asp:TextBox ID="txtInclude" runat="server" CssClass="form-control emp-picker-value" style="display:none;"></asp:TextBox>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="emp-picker-label">Exclude employees</label>
+                                <div class="emp-picker" data-employee-picker="multi" data-target="<%= txtExclude.ClientID %>" data-placeholder="Exclude by name or WorkmanSL"></div>
+                                <asp:TextBox ID="txtExclude" runat="server" CssClass="form-control emp-picker-value" style="display:none;"></asp:TextBox>
+                            </div>
                         </div>
                     </div>
                 </div>

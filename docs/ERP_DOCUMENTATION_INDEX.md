@@ -97,6 +97,7 @@
 | [e-LMS](modules/e-lms.md) | Source on `feature/e-lms-phase1`; SQL apply still required |
 | [e-LMS Phase-1 blueprint](modules/e-lms-phase1-blueprint.md) | Draft decision record |
 | [Announcements and surveys](modules/announcements.md) | CR-FY2627Q4-007; SQL apply still required |
+| [Employee picker](modules/employee-picker.md) | CR-FY2627Q4-008; shared include/exclude lookup |
 
 Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/README.md`](business/README.md).
 
