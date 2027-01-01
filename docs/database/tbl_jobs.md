@@ -34,7 +34,10 @@ One JOBID header row. Status machine is `EntryExit` / `JOB_Status` / `MasterStat
 
 From `view_jobdetails*.aspx.cs` / `job_360_view.aspx.cs` (not a complete list): `Id`, `CreatedDate`, `JOB_Shift`, `Creator_Workman`, `Creator_Name`, `WorkOrderNo`, `JOB_PermitNo`, `JOBID`, `JOB_Title`, `JOBID_Status`, `JOB_Site`, `JOB_SiteCode`, `JOB_InchargeWrk`, `JOB_InchargeName`, `JOB_Dept`, `JOB_Location`, `PermitDeleteDate`, `PermitDeletedByName`, `PermitDeletedByWrk`, `FinalUpldStatus`, `Incharge_Approval`, `EntryExit`, `JOB_Status`, `MasterStatusCode`, `FileCount`, `UploadType`, `PermitUpload`, `PermitUploadDate`, `ManpowerCount`, `IsBlocked`, `BlockedTimestamp`, `UnblockedUntil`.
 
+`ExitClosedOn` is defined by [scripts/cr-2026q4-036-approval-lock-audit.sql](../../scripts/cr-2026q4-036-approval-lock-audit.sql) and written by Close & Send, Force OUT, and resend. LIVE `ats_erp` apply on 2027-01-01: `COL_LENGTH` 8; 234744 Exit jobs stamped, 0 unstamped (prompter SSMS). The 72-hour approval clock uses `ExitClosedOn`, falling back to `CreatedDate` when the stamp is null.
+
 ## Related tables
 
 - [tbl_attendance.md](tbl_attendance.md)
 - [tbl_jobspermit.md](tbl_jobspermit.md)
+- [tbl_job_approval_lock_audit.md](tbl_job_approval_lock_audit.md)
