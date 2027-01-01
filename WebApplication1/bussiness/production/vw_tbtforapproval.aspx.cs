@@ -132,6 +132,8 @@ namespace WebApplication1.bussiness.production
                 cmd.CommandTimeout = 0;
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "ATTENDANCE DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "All attendance rows deleted for JOB " + dbcode + " from vw_tbtforapproval.aspx.");
             }
             catch (Exception ex)
             {

@@ -586,6 +586,8 @@ namespace WebApplication1.bussiness.production
                         jobdate = $"{dateParts[2]}-{dateParts[1]}-{dateParts[0]}";
                     }
                 }
+                JobWorkflowLogger.LogAction(ddljobid, "3. IN-PUNCH (Record Deleted)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Attendance Id: " + id);
                 Bind_JOBIDDetails(ddljobid);
 
                 string title = "591 : Notifications :";
@@ -1034,6 +1036,11 @@ namespace WebApplication1.bussiness.production
                 dbcl.ConnectDb();
                 flag = cmd.ExecuteNonQuery();
 
+                if (flag != 0)
+                {
+                    JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "3. IN-PUNCH (V1)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                        "- Workman: " + EmployeeWrk + "\n- Name: " + EmployeName);
+                }
                 UpdateJOBTableStatus();
             }
             catch (Exception ex)

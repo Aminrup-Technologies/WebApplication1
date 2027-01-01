@@ -511,6 +511,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOBID", lbl_jobid.Text.ToString());
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "SOP LINKED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "SOPID=" + lbl_ID.Text + " linked to JOB.");
 
 
                 //string title = "Notifications :";

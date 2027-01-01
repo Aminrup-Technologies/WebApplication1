@@ -756,6 +756,8 @@ namespace WebApplication1.bussiness.production
                     ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);
                 }
 
+                JobWorkflowLogger.LogAction(jobid, "PERMIT DOCUMENT DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Permit file '" + file + "' (Id=" + id + ") deleted from JOB " + jobid + ".");
                 Bind_JOBIDDetails(jobid, dbid, supv);
             }
             catch (Exception ex)
@@ -892,6 +894,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOB_Shift", txt_jobshift.Text.ToString());
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(jobid, "JOB DETAILS EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "PermitNo='" + txt_permitno.Text + "', Title='" + txt_jobtitle.Text + "', Shift='" + txt_jobshift.Text + "'.");
             }
             catch (Exception ex)
             {
@@ -1350,6 +1354,8 @@ namespace WebApplication1.bussiness.production
                 //cmd.Parameters.AddWithValue("@GatePassExpiry", ddl_newattencode);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(jobid, "ATTENDANCE EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Id=" + id + ", Worker=" + empwrk + ", Status=" + ddl_newattensttaus + ", Code=" + ddl_newattencode + ".");
 
                 string title = "Notifications 1044 :";
                 string body = "Data has been UPDATED !!";
@@ -1586,6 +1592,8 @@ namespace WebApplication1.bussiness.production
                         StatusChanged = UpdateJOBTableStatus(ref sqlTrans, SuppluMemoIDNo, txt_jobid.Text.ToString(), CmdString);
 
                         sqlTrans.Commit();
+                        JobWorkflowLogger.LogAction(txt_jobid.Text.ToString(), "SUPPLY MEMO CREATED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                            "Level1 billing and JOB_Status updated for memo " + SuppluMemoIDNo + ".");
 
                         string title = "Success :";
                         string body = "Success 1286 : Data saved & Memo Created";
@@ -2049,6 +2057,8 @@ namespace WebApplication1.bussiness.production
 
                             // Commit transaction
                             transaction.Commit();
+                            JobWorkflowLogger.LogAction(txt_jobid.Text.ToString(), "SUPPLY MEMO DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                                "Supply memo " + smjid + " deleted; JOB_Status restored to Approved by Approver.");
                         }
                         catch
                         {

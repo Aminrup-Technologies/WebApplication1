@@ -96,6 +96,8 @@ namespace WebApplication1.bussiness.production
                 cmd.CommandTimeout = 0;
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from manage_jobid.aspx.");
             }
             catch (Exception ex)
             {
@@ -289,6 +291,8 @@ namespace WebApplication1.bussiness.production
             }
             dbcl.Conn.Close();
 
+            JobWorkflowLogger.LogAction(jobid, "STATUS SWAP (BLOCK/UNBLOCK)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                "JOB " + jobid + " status changed to '" + statusdata1 + "'.");
             string CmdString2 = "select * from tbl_jobs where Creator_Workman='" + Session["WORKMAN"].ToString() + "' and Creator_Name='" + Session["USERNAME"].ToString() + "' order by CreatedDate desc";
             BindGrid(CmdString2);
         }

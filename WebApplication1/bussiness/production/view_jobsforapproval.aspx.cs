@@ -131,6 +131,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOBID", dbcode);
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from view_jobsforapproval.aspx.");
             }
             catch (Exception ex)
             {
@@ -154,6 +156,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOBID", dbcode);
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "ATTENDANCE DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "All attendance rows deleted for JOB " + dbcode + " from view_jobsforapproval.aspx.");
             }
             catch (Exception ex)
             {
@@ -323,6 +327,8 @@ namespace WebApplication1.bussiness.production
             }
             dbcl.Conn.Close();
 
+            JobWorkflowLogger.LogAction(jobid, "STATUS SWAP (BLOCK/UNBLOCK)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                "JOB " + jobid + " status changed to '" + statusdata1 + "'.");
             GridBinder(lbl_year.Text, lbl_monthcode.Text);
         }
 

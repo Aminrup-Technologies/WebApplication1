@@ -566,6 +566,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
 
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "2. PERMIT UPLOAD (File Added)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- File Name   : " + Server_FileName + "\n- File Ext    : " + ext);
                 UpdatePermiStatus();
             }
             catch (Exception ex)
@@ -819,6 +821,8 @@ namespace WebApplication1.bussiness.production
                         jobdate = $"{dateParts[2]}-{dateParts[1]}-{dateParts[0]}";
                     }
                 }
+                JobWorkflowLogger.LogAction(jobid, "2. PERMIT UPLOAD (File Removed)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Deleted File: " + file);
                 Bind_JOBIDDetails(ddljobid);
             }
             catch (Exception ex)

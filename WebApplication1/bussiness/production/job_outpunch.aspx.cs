@@ -214,6 +214,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@EntryExit", entryexitstatus);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "5. SHIFT CLOSED & FINALIZED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "V1 OUT-Punch closed the JOB. MasterStatusCode=" + mastercode + ", EntryExit=" + entryexitstatus + ".");
             }
             catch (Exception ex)
             {
@@ -406,6 +408,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
 
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "4. OUT-PUNCH (Record Deleted)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Attendance Id: " + id);
                 string title = "Notifications :";
                 string body = "Data Deleted Successfully";
                 ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);
@@ -531,6 +535,8 @@ namespace WebApplication1.bussiness.production
                     cmd.ExecuteNonQuery();
                     dbcl.Conn.Close();
                     flag = true;
+                    JobWorkflowLogger.LogAction(ddljobid, "4. OUT-PUNCH (Individual)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                        "- Workman: " + emp_wrkman + "\n- Out-Time: " + dtout);
 
                     //DDL_AttenCode.SelectedIndex = 0;
                 }

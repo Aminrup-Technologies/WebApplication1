@@ -892,6 +892,8 @@ namespace WebApplication1.bussiness.production
 
             if (flag != 0)
             {
+                JobWorkflowLogger.LogAction(authorizedJobId, "ATTACH MANPOWER", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Workman: " + EmployeeWrk + "\n- Name: " + EmployeName);
                 lbl_finalmsg.Visible = true;
                 lbl_finalmsg.Text = "Record Inserted Successfully..!";
                 lbl_finalmsg.ForeColor = System.Drawing.Color.DarkGreen;

@@ -523,6 +523,7 @@ namespace WebApplication1.bussiness.production
                     string actorWrk = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
                     string actorName = Session["USERNAME"] != null ? Session["USERNAME"].ToString() : "";
                     JobApprovalLock.WriteAuditForJob(jobid, JobApprovalLock.EventAdminUnlock, actorWrk, actorName, "HR Blocked JOBID admin unlock; JOBID_Status left Blocked.");
+                    JobWorkflowLogger.LogAction(jobid, "ADMIN OVERRIDE: 72H UNLOCK", actorWrk, "24-hour approval shield granted from jobapp_controller. JOBID_Status left Blocked.");
                     ShowNotification("Job with ID " + Id + " has been successfully unblocked for 24 Hours.", "success");
                 }
             }

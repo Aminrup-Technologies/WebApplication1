@@ -427,6 +427,11 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOBID", lbl_jobid.Text.ToString());
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                if (!string.IsNullOrEmpty(lbl_jobid.Text))
+                {
+                    JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "SOP LINKED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                        "SOPID=" + lbl_ID.Text + " linked to JOB.");
+                }
             }
             catch (Exception ex)
             {

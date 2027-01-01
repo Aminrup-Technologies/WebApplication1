@@ -314,6 +314,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
 
+                JobWorkflowLogger.LogAction(dbjobid, "ATTENDANCE DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Attendance Id=" + id + " deleted from JOB " + dbjobid + ".");
                 string title = "Notifications :";
                 string body = "Data has been DELETED !!";
                 ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);
@@ -405,6 +407,8 @@ namespace WebApplication1.bussiness.production
                     ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);
                 }
 
+                JobWorkflowLogger.LogAction(jobid, "PERMIT DOCUMENT DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Permit file '" + file + "' (Id=" + id + ") deleted from JOB " + jobid + ".");
                 string ddljobid = jobid;
                 Bind_JOBIDDetails(ddljobid);
             }
@@ -559,6 +563,8 @@ namespace WebApplication1.bussiness.production
 
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(jobid, "JOB DETAILS EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "PermitNo='" + txt_permitno.Text + "', Title='" + txt_jobtitle.Text + "', Shift='" + txt_jobshift.Text + "'.");
             }
             catch (Exception ex)
             {
@@ -769,6 +775,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@AttendanceCode", ddl_newattencode);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(jobid, "ATTENDANCE EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Id=" + id + ", Worker=" + empwrk + ", Status=" + ddl_newattensttaus + ", Code=" + ddl_newattencode + ".");
 
                 string title = "Notifications :";
                 string body = "Data has been UPDATED !!";
@@ -860,7 +868,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@CreatedDate", crnttym);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
-
+                JobWorkflowLogger.LogAction(jobid, "JOB DATE SWAPPED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "tbl_jobs.CreatedDate set to " + crnttym.ToString("yyyy-MM-dd") + ".");
 
             }
             catch (Exception ex)
@@ -888,7 +897,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@CreatedDate", crnttym);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
-
+                JobWorkflowLogger.LogAction(jobid, "JOB DATE SWAPPED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "tbl_attendance.CreatedDate set to " + crnttym.ToString("yyyy-MM-dd") + ".");
 
             }
             catch (Exception ex)
