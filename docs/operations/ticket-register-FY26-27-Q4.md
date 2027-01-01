@@ -56,7 +56,7 @@ Do not reuse Oct–Dec 2026 IDs (`*-2026Q4-*`) on this line.
 | SR-FY2627Q4-033 | SR | Confirm scorecard shows the audit trail | Done | read-only | 2027-01-01 | 2027-01-01 | Yes. `job_approval_scorecard.aspx` has Counts by in-charge, then Audit trail (`gv_trail`, TOP 300). Same month and filter rules. No code change. No iTop. |
 | CR-FY2627Q4-003 | CR | Add JOB360 tab with lifecycle and block/unblock grids | Done | `cr/003-job360-logs-tab` merged to `Jan_to_Mar_2027_Support_N_Dev_Works` · iTop **R-000416** (id 411) | 2027-01-01 | 2027-01-01 | Logs tab landed. Prompter asked commit and merge. iTop left new; not assigned, resolved, or closed. |
 | IR-FY2627Q4-003 | IR | Restore parked scorecard and rule-book work after CR-003 branch cut | Done | restore stash onto `cr/003-job360-logs-tab` | 2027-01-01 | 2027-01-01 | Restored scorecard JOB360 link, Refresh, date columns, month nav, and localhost-test rule book, then kept the Logs tab. Prompter asked commit and merge. |
-| SR-FY2627Q4-034 | SR | Commit and merge current work to Q4 working line | In Progress | `cr/003-job360-logs-tab` → `Jan_to_Mar_2027_Support_N_Dev_Works` | 2027-01-01 | | Prompter asked commit and merge back to the deployment/working line. Combined uncommitted Q4 work. No push. No iTop resolve. |
+| SR-FY2627Q4-034 | SR | Commit and merge current work to Q4 working line | Done | merge `383ef26` on `Jan_to_Mar_2027_Support_N_Dev_Works` | 2027-01-01 | 2027-01-01 | Commits `2b5c74d` `7f78e0f` `4411c7d` `9412bf2` `756d892` merged. Local line is ahead of origin by 6. Not pushed. iTop tickets not resolved in this turn. |
 
 ## Status values
 
