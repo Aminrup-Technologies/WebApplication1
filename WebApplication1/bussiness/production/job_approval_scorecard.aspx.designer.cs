@@ -8,9 +8,16 @@ namespace WebApplication1.bussiness.production
 {
     public partial class job_approval_scorecard
     {
+        protected global::System.Web.UI.WebControls.Label lbl_month;
+        protected global::System.Web.UI.WebControls.Label lbl_monthcode;
+        protected global::System.Web.UI.WebControls.Label lbl_year;
+        protected global::System.Web.UI.WebControls.LinkButton btn_prevmonth;
+        protected global::System.Web.UI.WebControls.LinkButton btn_currentdata;
+        protected global::System.Web.UI.WebControls.LinkButton btn_nextmonth;
         protected global::System.Web.UI.WebControls.TextBox txt_incharge;
         protected global::System.Web.UI.WebControls.TextBox txt_jobid;
         protected global::System.Web.UI.WebControls.Button btn_search;
+        protected global::System.Web.UI.WebControls.Button btn_refresh;
         protected global::System.Web.UI.WebControls.Button btn_reset;
         protected global::System.Web.UI.WebControls.Button btnBack;
         protected global::System.Web.UI.WebControls.Label lbl_msg;

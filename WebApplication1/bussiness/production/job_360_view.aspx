@@ -44,6 +44,7 @@
                 <li role="presentation"><a href="#cockpit_manpower" class="cockpit-tab" aria-controls="cockpit_manpower" role="tab" data-toggle="tab">Manpower</a></li>
                 <li role="presentation"><a href="#cockpit_csm" class="cockpit-tab" aria-controls="cockpit_csm" role="tab" data-toggle="tab">CSM</a></li>
                 <li role="presentation"><a href="#cockpit_admin" class="cockpit-tab" aria-controls="cockpit_admin" role="tab" data-toggle="tab">Admin</a></li>
+                <li role="presentation"><a href="#cockpit_logs" class="cockpit-tab" aria-controls="cockpit_logs" role="tab" data-toggle="tab">Logs</a></li>
             </ul>
             </div>
             <div class="tab-content cockpit-tab-content">
@@ -573,6 +574,66 @@
                     </div>
                 </div>
             </div>
+            </div>
+
+            <div role="tabpanel" class="tab-pane" id="cockpit_logs">
+            <div class="row">
+                <div class="col-md-12 col-sm-12">
+                    <div class="x_panel modern-panel">
+                        <div class="x_title">
+                            <h2><i class="fa fa-list-alt"></i> Lifecycle events</h2>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="x_content">
+                            <p class="text-muted mb-2">Read-only. Source: workflow log file for this JOBID.</p>
+                            <div class="table-responsive job360-grid-scroll">
+                                <asp:GridView ID="gv_lifecycle_logs" runat="server" AutoGenerateColumns="False"
+                                    CssClass="table table-striped table-hover table-bordered table-sm"
+                                    EmptyDataText="No lifecycle log rows for this JOBID on this server.">
+                                    <Columns>
+                                        <asp:BoundField DataField="EventOn" HeaderText="When" DataFormatString="{0:dd-MMM-yyyy HH:mm:ss}" />
+                                        <asp:BoundField DataField="StepName" HeaderText="Step" />
+                                        <asp:BoundField DataField="WorkmanId" HeaderText="Workman" />
+                                        <asp:BoundField DataField="Detail" HeaderText="Details" />
+                                    </Columns>
+                                </asp:GridView>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <asp:Panel ID="pnl_lock_audit" runat="server" Visible="false">
+            <div class="row">
+                <div class="col-md-12 col-sm-12">
+                    <div class="x_panel modern-panel">
+                        <div class="x_title">
+                            <h2><i class="fa fa-lock"></i> Block / Unblock events</h2>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="x_content">
+                            <p class="text-muted mb-2">Admin only. Source: approval-window lock audit for this JOBID.</p>
+                            <asp:Label ID="lbl_lock_audit_msg" runat="server" CssClass="text-muted"></asp:Label>
+                            <div class="table-responsive job360-grid-scroll">
+                                <asp:GridView ID="gv_lock_audit" runat="server" AutoGenerateColumns="False"
+                                    CssClass="table table-striped table-hover table-bordered table-sm"
+                                    EmptyDataText="No block or unblock audit rows for this JOBID.">
+                                    <Columns>
+                                        <asp:BoundField DataField="EventOn" HeaderText="When" DataFormatString="{0:dd-MMM-yyyy HH:mm}" />
+                                        <asp:BoundField DataField="EventType" HeaderText="Event" />
+                                        <asp:BoundField DataField="JOB_InchargeWrk" HeaderText="In-charge" />
+                                        <asp:BoundField DataField="JOB_InchargeName" HeaderText="Name" />
+                                        <asp:BoundField DataField="ActorWrk" HeaderText="Actor" />
+                                        <asp:BoundField DataField="ActorName" HeaderText="Actor name" />
+                                        <asp:BoundField DataField="UnblockedUntil" HeaderText="Shield until" DataFormatString="{0:dd-MMM-yyyy HH:mm}" NullDisplayText="" />
+                                        <asp:BoundField DataField="Detail" HeaderText="Detail" />
+                                    </Columns>
+                                </asp:GridView>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </asp:Panel>
             </div>
 
             </div>

@@ -7,7 +7,27 @@
         <div class="">
             <div class="page-title">
                 <div class="title_left">
-                    <h5>Approver 72-hour scorecard</h5>
+                    <h5>Approver 72-hour scorecard
+                        <span class="badge" style="background: #e0f2f1; color: #1ABB9C; font-size: 13px; padding: 6px 12px; border: 1px solid #b2dfdb; font-weight: 600; margin-left: 8px;">
+                            <i class="fa fa-calendar"></i>
+                            <asp:Label ID="lbl_month" runat="server"></asp:Label>
+                            <asp:Label ID="lbl_monthcode" Visible="false" runat="server"></asp:Label>
+                            <asp:Label ID="lbl_year" runat="server"></asp:Label>
+                        </span>
+                    </h5>
+                </div>
+                <div class="title_right">
+                    <div class="btn-group" role="group">
+                        <asp:LinkButton ID="btn_prevmonth" runat="server" CssClass="btn btn-default btn-sm" OnClick="btn_prevmonth_Click" Style="font-weight: 600; color: #5a738e; background: #fff;">
+                            <i class="fa fa-chevron-left"></i>
+                        </asp:LinkButton>
+                        <asp:LinkButton ID="btn_currentdata" runat="server" CssClass="btn btn-primary btn-sm" OnClick="btn_currentdata_Click" Style="background-color: #1ABB9C; border-color: #1ABB9C; font-weight: 600;">
+                            Current
+                        </asp:LinkButton>
+                        <asp:LinkButton ID="btn_nextmonth" runat="server" CssClass="btn btn-default btn-sm" OnClick="btn_nextmonth_Click" Style="font-weight: 600; color: #5a738e; background: #fff;">
+                            <i class="fa fa-chevron-right"></i>
+                        </asp:LinkButton>
+                    </div>
                 </div>
             </div>
             <div class="clearfix"></div>
@@ -32,6 +52,7 @@
                                 <label>&nbsp;</label>
                                 <div>
                                     <asp:Button ID="btn_search" runat="server" Text="Search" CssClass="btn btn-success btn-sm" OnClick="btn_search_Click" />
+                                    <asp:Button ID="btn_refresh" runat="server" Text="Refresh" CssClass="btn btn-primary btn-sm" OnClick="btn_refresh_Click" />
                                     <asp:Button ID="btn_reset" runat="server" Text="Reset" CssClass="btn btn-danger btn-sm" OnClick="btn_reset_Click" />
                                     <asp:Button ID="btnBack" runat="server" Text="Back" CssClass="btn btn-sm btn-warning" PostBackUrl="~/bussiness/production/anlys_jobsdeta.aspx" />
                                 </div>
@@ -83,7 +104,14 @@
                                 EmptyDataText="No audit rows.">
                                 <Columns>
                                     <asp:BoundField DataField="EventOn" HeaderText="When" DataFormatString="{0:dd-MMM-yyyy HH:mm}" />
-                                    <asp:BoundField DataField="JOBID" HeaderText="JOBID" />
+                                    <asp:TemplateField HeaderText="JOBID">
+                                        <ItemTemplate>
+                                            <a href='<%# Job360Url(Eval("JOBID")) %>' target="_blank"><%# Server.HtmlEncode(Convert.ToString(Eval("JOBID"))) %></a>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="JobDate" HeaderText="JOBID Date" DataFormatString="{0:dd-MMM-yyyy}" NullDisplayText="" />
+                                    <asp:BoundField DataField="BlockedOn" HeaderText="Blocked on" DataFormatString="{0:dd-MMM-yyyy HH:mm}" NullDisplayText="" />
+                                    <asp:BoundField DataField="UnblockedOn" HeaderText="Unblocked on" DataFormatString="{0:dd-MMM-yyyy HH:mm}" NullDisplayText="" />
                                     <asp:BoundField DataField="JOB_InchargeWrk" HeaderText="In-charge" />
                                     <asp:BoundField DataField="JOB_InchargeName" HeaderText="Name" />
                                     <asp:BoundField DataField="EventType" HeaderText="Event" />

@@ -48,7 +48,9 @@ Encoded `jobid` query string on V2 hops (`JobIdCodec` / `create_jobid_v2.EncodeJ
 
 Call contracts only (SP **bodies not in repo** — audit limitation): `SP_InsertInto_JOBSTable`, attendance punch SPs. Table `tbl_jobs` is referenced throughout JOBID docs. `ExitClosedOn` and `tbl_job_approval_lock_audit` come from `scripts/cr-2026q4-036-approval-lock-audit.sql`; they are not live-catalog claims until that script is applied.
 
-CR-2026Q4-036: the 72-hour approval clock starts at Exit (`ExitClosedOn`). Windows service `ATS_Aminrup` locks Exit jobs whose approval is still Pending/Returned after the window, honouring `UnblockedUntil`. Admin unlock from JOB360 or `jobapp_controller.aspx` clears `IsBlocked`, sets `UnblockedUntil` +24h, and leaves `JOBID_Status='Blocked'`. Miss counts live on the Admin scorecard.
+CR-2026Q4-036: the 72-hour approval clock starts at Exit (`ExitClosedOn`). Windows service `ATS_Aminrup` locks Exit jobs whose approval is still Pending/Returned after the window, honouring `UnblockedUntil`. Admin unlock from JOB360 or `jobapp_controller.aspx` clears `IsBlocked`, sets `UnblockedUntil` +24h, and leaves `JOBID_Status='Blocked'`. Miss counts live on the Admin scorecard. Audit-trail JOBID on `job_approval_scorecard.aspx` links to `job_360_view.aspx?jobid=` with the raw JOBID. Refresh reloads the counts and trail with the current filters. The trail also shows JOBID Date (`tbl_jobs.CreatedDate`), Blocked on (latest `WINDOW_MISSED_LOCK` / `SHIELD_EXPIRED_RELOCK`), and Unblocked on (latest `ADMIN_UNLOCK`). Month navigation matches `manage_jobid_v2.aspx` and filters both grids by `YEAR/MONTH` of JOBID `CreatedDate`.
+
+CR-FY2627Q4-003: `job_360_view.aspx` has a **Logs** tab after Admin. The lifecycle grid reads `~/Logs/Job_Workflow_Logs/{JOBID}.txt` on the current IIS host. The block/unblock grid reads `tbl_job_approval_lock_audit` for that JOBID and is visible only when `AuthorizationService.IsAdmin()` is true. The Admin tab milestone timeline is unchanged.
 
 ## Security
 
@@ -73,4 +75,8 @@ See audit UAT IDs (006, 021, 029, 040, 035, …). Cancel codes `'6'` / `'0'` dec
 | CR-010 | Shared helpers |
 | CR-001 Phase A | Wizard shell `238bd2f` |
 | CR-2026Q4-036 | Exit stamp, 72h service lock, Admin unlock, approval-window audit |
+| SR-FY2627Q4-030 | Scorecard Refresh reloads counts and trail with current filters |
+| CR-FY2627Q4-001 | Scorecard trail shows JOBID Date, Blocked on, and Unblocked on |
+| CR-FY2627Q4-002 | Scorecard month navigation filters by JOBID `CreatedDate` |
+| CR-FY2627Q4-003 | JOB360 Logs tab: lifecycle file grid and Admin-only block/unblock audit grid |
 | Roadmap | `JOBID_V2.2_ROADMAP.md` (label `jobid-v2.2`, not Security Foundation v2.2) |

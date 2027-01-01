@@ -28,6 +28,7 @@ Indexes: `(JOB_InchargeWrk, EventOn)` and `(JOBID, EventOn)`.
 
 - `ATS_Aminrup` `JOBID_Blocker.BlockElapsedJobs` inserts `WINDOW_MISSED_LOCK` or `SHIELD_EXPIRED_RELOCK`
 - `JobApprovalLock.WriteAuditForJob` from JOB360 unlock, HR Blocked JOBID unlock, approval page late decision, and miss-at-unlock
-- `job_approval_scorecard.aspx.cs` reads counts and the trail (`AuthorizationService.IsAdmin()` only)
+- `job_approval_scorecard.aspx.cs` reads counts and the trail (`AuthorizationService.IsAdmin()` only). Trail JOBID Date comes from `tbl_jobs.CreatedDate`. Blocked on is the latest lock/relock `EventOn`. Unblocked on is the latest `ADMIN_UNLOCK` `EventOn`. Month navigation keeps rows whose JOBID `CreatedDate` falls in the selected year and month.
+- `job_360_view.aspx.cs` reads the same table for one JOBID on the Logs tab (`AuthorizationService.IsAdmin()` only)
 
 No stored procedure.
