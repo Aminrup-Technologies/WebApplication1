@@ -50,6 +50,7 @@ namespace WebApplication1.bussiness.production
         public const string LegacyAttachManpower = "LEGACY_ATTACH_MANPOWER";
         public const string LegacyExpenseHeads = "LEGACY_EXPENSE_HEADS";
         public const string LmsAdmin = "LMS_ADMIN";
+        public const string AnnouncementAdmin = "ANNOUNCEMENT_ADMIN";
     }
 
     public static class AuthorizationService
@@ -130,6 +131,11 @@ namespace WebApplication1.bussiness.production
             }
 
             if (string.Equals(code, AuthorizationFeatureCodes.LmsAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
+            {
+                return true;
+            }
+
+            if (string.Equals(code, AuthorizationFeatureCodes.AnnouncementAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
             {
                 return true;
             }
@@ -232,7 +238,8 @@ namespace WebApplication1.bussiness.production
                 AuthorizationFeatureCodes.LegacyPayrollDashboard,
                 AuthorizationFeatureCodes.LegacyAttachManpower,
                 AuthorizationFeatureCodes.LegacyExpenseHeads,
-                AuthorizationFeatureCodes.LmsAdmin
+                AuthorizationFeatureCodes.LmsAdmin,
+                AuthorizationFeatureCodes.AnnouncementAdmin
             };
         }
 
@@ -363,6 +370,14 @@ namespace WebApplication1.bussiness.production
             }
 
             if (string.Equals(code, AuthorizationFeatureCodes.LmsAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
+            {
+                item.Granted = true;
+                item.Source = SourceUserType;
+                item.Detail = "USERTYPE Admin.";
+                return item;
+            }
+
+            if (string.Equals(code, AuthorizationFeatureCodes.AnnouncementAdmin, StringComparison.OrdinalIgnoreCase) && IsAdmin(session))
             {
                 item.Granted = true;
                 item.Source = SourceUserType;
@@ -538,6 +553,10 @@ namespace WebApplication1.bussiness.production
             if (string.Equals(code, AuthorizationFeatureCodes.LegacyAttachManpower, StringComparison.OrdinalIgnoreCase))
             {
                 return AttachManpowerRegionExemptUsersAppSetting;
+            }
+            if (string.Equals(code, AuthorizationFeatureCodes.AnnouncementAdmin, StringComparison.OrdinalIgnoreCase))
+            {
+                return "AnnouncementAuthorizedUsers";
             }
             return "";
         }

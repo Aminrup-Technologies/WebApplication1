@@ -610,5 +610,20 @@ namespace WebApplication1.gentelella_master.production {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblTime;
+
+        protected global::System.Web.UI.WebControls.Panel pnlAnnounce;
+        protected global::System.Web.UI.WebControls.Label lblAnnounceTitle;
+        protected global::System.Web.UI.WebControls.Label lblAnnounceMeta;
+        protected global::System.Web.UI.WebControls.Literal litAnnounceBody;
+        protected global::System.Web.UI.WebControls.PlaceHolder phAnnounceSurvey;
+        protected global::System.Web.UI.WebControls.Label lblAnnounceMsg;
+        protected global::System.Web.UI.WebControls.HiddenField hidAnnounceId;
+        protected global::System.Web.UI.WebControls.Button btnAnnounceOnDuty;
+        protected global::System.Web.UI.WebControls.DropDownList ddlAnnounceSnooze;
+        protected global::System.Web.UI.WebControls.Button btnAnnounceRemind;
+        protected global::System.Web.UI.WebControls.Button btnAnnounceAck;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl AnnounceMenu;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl AnnounceInbox;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl AnnounceAdmin;
     }
 }

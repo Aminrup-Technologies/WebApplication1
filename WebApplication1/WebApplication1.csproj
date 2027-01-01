@@ -326,6 +326,11 @@
     <Content Include="bussiness\production\Live_overall_pnl.aspx" />
     <Content Include="bussiness\production\login.aspx" />
     <Content Include="bussiness\production\lms_admin.aspx" />
+    <Content Include="bussiness\production\announce_admin.aspx" />
+    <Content Include="bussiness\production\announce_edit.aspx" />
+    <Content Include="bussiness\production\announce_results.aspx" />
+    <Content Include="bussiness\production\announce_inbox.aspx" />
+    <Content Include="bussiness\production\announce_upload.ashx" />
     <Content Include="bussiness\production\lms_home.aspx" />
     <Content Include="bussiness\production\lms_assign.aspx" />
     <Content Include="bussiness\production\lms_certificate.aspx" />
@@ -6153,6 +6158,7 @@
     <Compile Include="App_Code\NotificationHelper.cs" />
     <Compile Include="App_Code\ImpersonationAudit.cs" />
     <Compile Include="App_Code\AuthorizationService.cs" />
+    <Compile Include="App_Code\AnnounceStore.cs" />
     <Compile Include="App_Code\PermissionRepository.cs" />
     <Compile Include="App_Code\AuthorizationSnapshot.cs" />
     <Compile Include="bussiness\production\CountChecker.cs" />
@@ -6165,6 +6171,37 @@
     </Compile>
     <Compile Include="bussiness\production\DB_Utility_OH4Y.cs" />
     <Compile Include="bussiness\production\LmsStore.cs" />
+    <Compile Include="bussiness\production\announce_admin.aspx.cs">
+      <DependentUpon>announce_admin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\announce_admin.aspx.designer.cs">
+      <DependentUpon>announce_admin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\announce_edit.aspx.cs">
+      <DependentUpon>announce_edit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\announce_edit.aspx.designer.cs">
+      <DependentUpon>announce_edit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\announce_results.aspx.cs">
+      <DependentUpon>announce_results.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\announce_results.aspx.designer.cs">
+      <DependentUpon>announce_results.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\announce_inbox.aspx.cs">
+      <DependentUpon>announce_inbox.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="bussiness\production\announce_inbox.aspx.designer.cs">
+      <DependentUpon>announce_inbox.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="bussiness\production\announce_upload.ashx.cs">
+      <DependentUpon>announce_upload.ashx</DependentUpon>
+    </Compile>
     <Compile Include="bussiness\production\lms_admin.aspx.cs">
       <DependentUpon>lms_admin.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -10,6 +10,7 @@
 | `AutoLogoutRedirectUrl` | `https://atswork.in/` |
 | `vs:EnableBrowserLink` | `false` |
 | `PayrollAuthorizedUsers` | `J8` |
+| `AnnouncementAuthorizedUsers` | `J1` — `ANNOUNCEMENT_ADMIN` CSV fallback |
 | `SwitchUserAuthorizedUsers` | `J8` |
 | `ValidationSettings:UnobtrusiveValidationMode` | `None` |
 | `TimeThresholdHours` | `72` (job approval page) |

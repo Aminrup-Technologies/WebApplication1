@@ -119,7 +119,7 @@ flowchart TD
 
 Rules during migration:
 
-1. New platform permissions belong in `tlb_permissions`.
+1. New platform permissions belong in `tlb_permissions`. `scripts/create_announce_module.sql` inserts `ANNOUNCEMENT_ADMIN` when that catalog table already exists.
 2. Employee grants belong in `tlb_employee_permissions` (or a group).
 3. Pages call `AuthorizationService.CanAccess`, never a new WorkmanSL list.
 4. Do not use sidebar `tlb_EmployeePermissions` as a substitute grant table.

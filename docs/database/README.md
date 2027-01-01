@@ -22,4 +22,6 @@ Payroll sheet tables beyond the SPs on `pyrl_managedashbrd.aspx.cs` are **not** 
 
 e-LMS tables are defined by `scripts/create_lms_module.sql` and described in [tbl_lms.md](tbl_lms.md). They are not a measured live catalog until that script is applied.
 
+Announcement tables are defined by `scripts/create_announce_module.sql` and described in [tbl_announce.md](tbl_announce.md). They are not a measured live catalog until that script is applied.
+
 `tbl_job_approval_lock_audit` and `tbl_jobs.ExitClosedOn` are defined by `scripts/cr-2026q4-036-approval-lock-audit.sql` and described in [tbl_job_approval_lock_audit.md](tbl_job_approval_lock_audit.md) and [tbl_jobs.md](tbl_jobs.md). LIVE `ats_erp` apply was verified on 2027-01-01.

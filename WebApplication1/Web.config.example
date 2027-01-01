@@ -22,6 +22,8 @@
     <add key="SwitchUserAuthorizedTargets" value="" />
     <!-- WorkmanSL CSV for attach_manpower: grants LEGACY_ATTACH_MANPOWER via config AND skips ExactRegionMatch (JOBID-only ownership). Hardcoded J8/A84/K208/N21 still get the feature without region exemption unless listed here. Example: J8,J1 -->
     <add key="AttachManpowerRegionExemptUsers" value="" />
+    <!-- WorkmanSL CSV that can administer announcements and surveys even when USERTYPE is not Admin. Admin still passes ANNOUNCEMENT_ADMIN. -->
+    <add key="AnnouncementAuthorizedUsers" value="J1" />
     <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
     <add key="TimeThresholdHours" value="72" />
     <add key="F17_GrossBreaker_KPO" value="18500" />

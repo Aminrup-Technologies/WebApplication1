@@ -67,11 +67,22 @@ namespace WebApplication1.gentelella_master.production
                         LMS_Admin.Visible = true;
                         LMS_Assign.Visible = true;
                     }
+                    AnnounceInbox.Visible = true;
+                    AnnounceMenu.Visible = true;
+                    if (AnnounceStore.CanAdminister())
+                    {
+                        AnnounceAdmin.Visible = true;
+                    }
+                    BindAnnouncePrompt();
                     if (pnl_regionLocker.Visible)
                     {
                         BindRegionLocker();
                     }
                 }
+            }
+            else if (IsPostBack && Session["WORKMAN"] != null)
+            {
+                RestoreAnnouncePrompt();
             }
         }
 
@@ -375,6 +386,205 @@ namespace WebApplication1.gentelella_master.production
 
             // 3. Finalize logout (This will clear sessions and redirect)
             LogoutUser(presenceLoginId);
+        }
+
+        private void BindAnnouncePrompt()
+        {
+            pnlAnnounce.Visible = false;
+            phAnnounceSurvey.Controls.Clear();
+            if (!AnnounceStore.TablesReady()) return;
+            if (Session["WORKMAN"] == null) return;
+            System.Data.DataRow campaign = AnnounceStore.NextPrompt(Session["WORKMAN"].ToString());
+            if (campaign == null) return;
+            int id = Convert.ToInt32(campaign["Id"]);
+            AnnounceStore.MarkSeen(id, Session["WORKMAN"].ToString());
+            hidAnnounceId.Value = id.ToString();
+            lblAnnounceTitle.Text = Convert.ToString(campaign["Title"]);
+            lblAnnounceMeta.Text = Convert.ToString(campaign["Priority"]) + " · " + Convert.ToString(campaign["ResponseMode"]);
+            litAnnounceBody.Text = AnnounceStore.SanitizeHtml(Convert.ToString(campaign["BodyHtml"]));
+            string mode = Convert.ToString(campaign["ResponseMode"]);
+            bool allowRemind = Convert.ToBoolean(campaign["AllowRemind"]);
+            btnAnnounceOnDuty.Visible = string.Equals(mode, AnnounceStore.ModeOnDutyThenAck, StringComparison.OrdinalIgnoreCase);
+            btnAnnounceRemind.Visible = allowRemind;
+            ddlAnnounceSnooze.Visible = allowRemind;
+            btnAnnounceAck.Visible = !string.Equals(mode, AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase);
+            if (string.Equals(mode, AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase))
+            {
+                btnAnnounceAck.Visible = true;
+                btnAnnounceAck.Text = "Close";
+            }
+            if (string.Equals(Convert.ToString(campaign["CampaignType"]), AnnounceStore.TypeSurvey, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(mode, AnnounceStore.ModeSurveySubmit, StringComparison.OrdinalIgnoreCase))
+            {
+                BindAnnounceSurvey(id);
+            }
+            pnlAnnounce.Visible = true;
+        }
+
+        private void BindAnnounceSurvey(int campaignId)
+        {
+            System.Data.DataTable questions = AnnounceStore.Questions(campaignId);
+            for (int i = 0; i < questions.Rows.Count; i++)
+            {
+                int qid = Convert.ToInt32(questions.Rows[i]["Id"]);
+                string type = Convert.ToString(questions.Rows[i]["QuestionType"]);
+                phAnnounceSurvey.Controls.Add(new System.Web.UI.LiteralControl("<div style=\"margin-top:10px;\"><strong>" + HttpUtility.HtmlEncode(Convert.ToString(questions.Rows[i]["QuestionText"])) + "</strong><br/>"));
+                if (string.Equals(type, "Text", StringComparison.OrdinalIgnoreCase))
+                {
+                    System.Web.UI.WebControls.TextBox txt = new System.Web.UI.WebControls.TextBox();
+                    txt.ID = "ann_q_" + qid.ToString();
+                    txt.CssClass = "form-control";
+                    txt.TextMode = System.Web.UI.WebControls.TextBoxMode.MultiLine;
+                    phAnnounceSurvey.Controls.Add(txt);
+                }
+                else if (string.Equals(type, "Multi", StringComparison.OrdinalIgnoreCase))
+                {
+                    System.Web.UI.WebControls.CheckBoxList cbl = new System.Web.UI.WebControls.CheckBoxList();
+                    cbl.ID = "ann_q_" + qid.ToString();
+                    cbl.CssClass = "form-control";
+                    System.Data.DataTable options = AnnounceStore.Options(qid);
+                    for (int o = 0; o < options.Rows.Count; o++)
+                        cbl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
+                    phAnnounceSurvey.Controls.Add(cbl);
+                }
+                else
+                {
+                    System.Web.UI.WebControls.DropDownList ddl = new System.Web.UI.WebControls.DropDownList();
+                    ddl.ID = "ann_q_" + qid.ToString();
+                    ddl.CssClass = "form-control";
+                    ddl.Items.Add(new System.Web.UI.WebControls.ListItem("-- Select --", ""));
+                    if (string.Equals(type, "YesNo", StringComparison.OrdinalIgnoreCase))
+                    {
+                        ddl.Items.Add("Yes");
+                        ddl.Items.Add("No");
+                    }
+                    else
+                    {
+                        System.Data.DataTable options = AnnounceStore.Options(qid);
+                        for (int o = 0; o < options.Rows.Count; o++)
+                            ddl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
+                    }
+                    phAnnounceSurvey.Controls.Add(ddl);
+                }
+                phAnnounceSurvey.Controls.Add(new System.Web.UI.LiteralControl("</div>"));
+            }
+        }
+
+        private System.Collections.Generic.Dictionary<int, string> ReadAnnounceAnswers()
+        {
+            System.Collections.Generic.Dictionary<int, string> answers = new System.Collections.Generic.Dictionary<int, string>();
+            int campaignId;
+            if (!int.TryParse(hidAnnounceId.Value, out campaignId)) return answers;
+            System.Data.DataTable questions = AnnounceStore.Questions(campaignId);
+            for (int i = 0; i < questions.Rows.Count; i++)
+            {
+                int qid = Convert.ToInt32(questions.Rows[i]["Id"]);
+                string suffix = "ann_q_" + qid.ToString();
+                string value = "";
+                string[] keys = Request.Form.AllKeys;
+                if (keys != null)
+                {
+                    for (int k = 0; k < keys.Length; k++)
+                    {
+                        if (keys[k] != null && keys[k].EndsWith(suffix, StringComparison.Ordinal))
+                        {
+                            value = Request.Form[keys[k]];
+                            break;
+                        }
+                    }
+                }
+                answers[qid] = value ?? "";
+            }
+            return answers;
+        }
+
+        private System.Web.UI.Control FindAnnounceControl(System.Web.UI.Control parent, string id)
+        {
+            if (parent == null) return null;
+            if (string.Equals(parent.ID, id, StringComparison.Ordinal)) return parent;
+            for (int i = 0; i < parent.Controls.Count; i++)
+            {
+                System.Web.UI.Control found = FindAnnounceControl(parent.Controls[i], id);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void ApplyAnnounceAction(string action, int remindMinutes)
+        {
+            int campaignId;
+            if (!int.TryParse(hidAnnounceId.Value, out campaignId) || Session["WORKMAN"] == null)
+                return;
+            string error = AnnounceStore.ApplyAction(campaignId, Session["WORKMAN"].ToString(), action, remindMinutes, ReadAnnounceAnswers());
+            if (!string.IsNullOrEmpty(error))
+            {
+                lblAnnounceMsg.Text = error;
+                RestoreAnnouncePrompt();
+                return;
+            }
+            Response.Redirect(Request.RawUrl, false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        private void RestoreAnnouncePrompt()
+        {
+            pnlAnnounce.Visible = false;
+            phAnnounceSurvey.Controls.Clear();
+            if (!AnnounceStore.TablesReady()) return;
+            int id;
+            if (!int.TryParse(hidAnnounceId.Value, out id) || id <= 0) return;
+            System.Data.DataRow campaign = AnnounceStore.Campaign(id);
+            if (campaign == null) return;
+            if (!string.Equals(Convert.ToString(campaign["Status"]), AnnounceStore.StatusLive, StringComparison.OrdinalIgnoreCase)) return;
+            lblAnnounceTitle.Text = Convert.ToString(campaign["Title"]);
+            lblAnnounceMeta.Text = Convert.ToString(campaign["Priority"]) + " · " + Convert.ToString(campaign["ResponseMode"]);
+            litAnnounceBody.Text = AnnounceStore.SanitizeHtml(Convert.ToString(campaign["BodyHtml"]));
+            string mode = Convert.ToString(campaign["ResponseMode"]);
+            bool allowRemind = Convert.ToBoolean(campaign["AllowRemind"]);
+            btnAnnounceOnDuty.Visible = string.Equals(mode, AnnounceStore.ModeOnDutyThenAck, StringComparison.OrdinalIgnoreCase);
+            btnAnnounceRemind.Visible = allowRemind;
+            ddlAnnounceSnooze.Visible = allowRemind;
+            btnAnnounceAck.Visible = !string.Equals(mode, AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase);
+            if (string.Equals(mode, AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase))
+            {
+                btnAnnounceAck.Visible = true;
+                btnAnnounceAck.Text = "Close";
+            }
+            if (string.Equals(Convert.ToString(campaign["CampaignType"]), AnnounceStore.TypeSurvey, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(mode, AnnounceStore.ModeSurveySubmit, StringComparison.OrdinalIgnoreCase))
+            {
+                BindAnnounceSurvey(id);
+            }
+            pnlAnnounce.Visible = true;
+        }
+
+        protected void btnAnnounceOnDuty_Click(object sender, EventArgs e)
+        {
+            ApplyAnnounceAction(AnnounceStore.ActionOnDuty, 0);
+        }
+
+        protected void btnAnnounceRemind_Click(object sender, EventArgs e)
+        {
+            int minutes;
+            int.TryParse(ddlAnnounceSnooze.SelectedValue, out minutes);
+            ApplyAnnounceAction(AnnounceStore.ActionRemind, minutes);
+        }
+
+        protected void btnAnnounceAck_Click(object sender, EventArgs e)
+        {
+            int campaignId;
+            if (int.TryParse(hidAnnounceId.Value, out campaignId))
+            {
+                System.Data.DataRow campaign = AnnounceStore.Campaign(campaignId);
+                if (campaign != null && string.Equals(Convert.ToString(campaign["ResponseMode"]), AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase))
+                {
+                    AnnounceStore.MarkSeen(campaignId, Session["WORKMAN"].ToString());
+                    Response.Redirect(Request.RawUrl, false);
+                    Context.ApplicationInstance.CompleteRequest();
+                    return;
+                }
+            }
+            ApplyAnnounceAction(AnnounceStore.ActionAck, 0);
         }
 
         protected void LogoutUser(string presenceLoginId)

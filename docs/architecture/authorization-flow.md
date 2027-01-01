@@ -100,6 +100,7 @@ flowchart LR
 | `LEGACY_PAYROLL_DASHBOARD` | Overlay or hardcoded `J8` |
 | `LEGACY_ATTACH_MANPOWER` | Overlay, `AttachManpowerRegionExemptUsers` CSV, or hardcoded J8/A84/K208/N21. CSV also skips ExactRegionMatch on `attach_manpower`. |
 | `LEGACY_EXPENSE_HEADS` | Overlay or J8/A84/K208 |
+| `ANNOUNCEMENT_ADMIN` | USERTYPE Admin, overlay, or `AnnouncementAuthorizedUsers` CSV |
 
 New platform permissions are added to `tlb_permissions` and checked with `CanAccess`. Do not add a new WorkmanSL string compare on a page.
 

@@ -396,6 +396,27 @@
                 <asp:Label ID="lbl_originalAdmin" runat="server" Font-Bold="true"></asp:Label>.
                 <a href="SwitchUser.aspx">Return to my account</a>
             </div>
+            <asp:Panel ID="pnlAnnounce" runat="server" Visible="false" style="position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:4000; overflow:auto;">
+                <div style="max-width:720px; margin:40px auto; background:#fff; border-radius:8px; padding:20px;">
+                    <h3 style="margin-top:0;"><asp:Label ID="lblAnnounceTitle" runat="server"></asp:Label></h3>
+                    <p class="text-muted"><asp:Label ID="lblAnnounceMeta" runat="server"></asp:Label></p>
+                    <div id="announceBodyView"><asp:Literal ID="litAnnounceBody" runat="server"></asp:Literal></div>
+                    <asp:PlaceHolder ID="phAnnounceSurvey" runat="server"></asp:PlaceHolder>
+                    <asp:Label ID="lblAnnounceMsg" runat="server" CssClass="text-danger"></asp:Label>
+                    <asp:HiddenField ID="hidAnnounceId" runat="server" />
+                    <div style="margin-top:16px;">
+                        <asp:Button ID="btnAnnounceOnDuty" runat="server" Text="On duty / Immediate" CssClass="btn btn-warning" OnClick="btnAnnounceOnDuty_Click" />
+                        <asp:DropDownList ID="ddlAnnounceSnooze" runat="server" CssClass="form-control" style="display:inline-block; width:auto;">
+                            <asp:ListItem Text="Remind in 15 min" Value="15"></asp:ListItem>
+                            <asp:ListItem Text="Remind in 1 hour" Value="60"></asp:ListItem>
+                            <asp:ListItem Text="Remind in 4 hours" Value="240"></asp:ListItem>
+                            <asp:ListItem Text="Remind next login" Value="720"></asp:ListItem>
+                        </asp:DropDownList>
+                        <asp:Button ID="btnAnnounceRemind" runat="server" Text="Remind me later" CssClass="btn btn-default" OnClick="btnAnnounceRemind_Click" />
+                        <asp:Button ID="btnAnnounceAck" runat="server" Text="Acknowledged" CssClass="btn btn-success" OnClick="btnAnnounceAck_Click" />
+                    </div>
+                </div>
+            </asp:Panel>
             <div class="container body">
                 <div class="main_container">
                     <div class="col-md-3 left_col">
@@ -508,6 +529,13 @@
                                                 <li id="LMS_MyLearning" runat="server" visible="false"><a href="lms_mylearning.aspx">My Learning</a></li>
                                                 <li id="LMS_Admin" runat="server" visible="false"><a href="lms_admin.aspx">Courses</a></li>
                                                 <li id="LMS_Assign" runat="server" visible="false"><a href="lms_assign.aspx">Assign Courses</a></li>
+                                            </ul>
+                                        </li>
+
+                                        <li id="AnnounceMenu" runat="server"><a><i class="fa fa-bullhorn"></i>Announcements<span class="fa fa-chevron-down"></span></a>
+                                            <ul class="nav child_menu">
+                                                <li id="AnnounceInbox" runat="server"><a href="announce_inbox.aspx">My announcements</a></li>
+                                                <li id="AnnounceAdmin" runat="server" visible="false"><a href="announce_admin.aspx">Manage campaigns</a></li>
                                             </ul>
                                         </li>
 

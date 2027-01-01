@@ -19,6 +19,7 @@
 | Switch User | Impersonation via `SwitchUser.aspx`; not Forms auth |
 | InProc Session | `sessionState mode="InProc"`; identity is Session, not a Forms ticket |
 | Overlay cache | `PermissionRepository` 5-minute `HttpRuntime.Cache` |
+| `ANNOUNCEMENT_ADMIN` | Overlay / Admin / `AnnouncementAuthorizedUsers` CSV for announcement compose |
 | `DESG` | Homepage-only Session key for CSM KPI chrome |
 | `USTATE` | Homepage-only Session key (state code, including `PI` = pan-India) |
 | `STATE` | `SessionKeys.UserState` from login `WorkState` |

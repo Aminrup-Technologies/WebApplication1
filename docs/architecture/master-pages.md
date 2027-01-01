@@ -10,6 +10,7 @@
 2. `BindImpersonationChrome` (`CanAccess(SWITCH_USER)` / banner).
 3. On `!IsPostBack`, if `USERID`, `RolePermissionDB`, `UserRoleDB`, `USERNAME`, or `WORKMAN` missing → `~/login.aspx`.
 4. `LoadPermissions(RolePermissionDB)` → `tlb_EmployeePermissions` → `Visible` on menu panels.
+5. Announcement chrome: My announcements for every authenticated session. Manage campaigns when `CanAccess(ANNOUNCEMENT_ADMIN)`. Live campaigns for the Session `WORKMAN` open a modal on `webmaster.Master` after `scripts/create_announce_module.sql` is applied.
 
 ```mermaid
 flowchart TD

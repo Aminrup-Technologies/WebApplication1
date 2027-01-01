@@ -96,6 +96,7 @@
 | [Legacy Admin](modules/legacy-admin.md) | Present |
 | [e-LMS](modules/e-lms.md) | Source on `feature/e-lms-phase1`; SQL apply still required |
 | [e-LMS Phase-1 blueprint](modules/e-lms-phase1-blueprint.md) | Draft decision record |
+| [Announcements and surveys](modules/announcements.md) | CR-FY2627Q4-007; SQL apply still required |
 
 Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/README.md`](business/README.md).
 
@@ -116,6 +117,7 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | [Expense logs](database/tbl_expenselogs.md) | Present (call contract) |
 | [SP call contracts](database/stored-procedure-call-contracts.md) | Present |
 | [e-LMS tables](database/tbl_lms.md) | Script only; not a live catalog |
+| [Announcement tables](database/tbl_announce.md) | Script only; not a live catalog |
 
 ## Security
 
