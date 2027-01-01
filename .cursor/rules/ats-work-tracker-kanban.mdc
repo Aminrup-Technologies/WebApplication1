@@ -10,13 +10,13 @@ When the user asks for a Kanban, project tracker, pipeline, “what is planned /
 
 ## Canonical file
 
-`docs/operations/ats-work-tracker-kanban-2026-Q4.md` (or the current-quarter file of the same pattern).
+`docs/operations/ats-work-tracker-kanban-FY26-27-Q4.md` (or the current-quarter file of the same pattern). Until that board exists, do not invent cards; the Oct–Dec board remains [`ats-work-tracker-kanban-2026-Q4.md`](../../docs/operations/ats-work-tracker-kanban-2026-Q4.md).
 
 ## Source of truth (read these first)
 
 | Source | Use for |
 | --- | --- |
-| `docs/operations/ticket-register-2026-Q4.md` | IR/SR/CR status, branch, PR |
+| `docs/operations/ticket-register-FY26-27-Q4.md` | IR/SR/CR status, branch, PR for the current quarter |
 | `docs/operations/gate-0-cr-adjudication-2026-q4.md` | Gate 0 / CR-030–035 |
 | `docs/operations/cr-2026q4-definition-freeze-2026-12-13.md` | Frozen CR catalogue |
 | iTop refs in the register | Live ticket state (do not invent) |

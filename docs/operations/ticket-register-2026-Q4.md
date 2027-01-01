@@ -1,6 +1,7 @@
-# Ticket register — 2026 Q4 (Oct–Dec)
+# Ticket register — 2026 Q4 calendar (Oct–Dec) / FY26-27 Q3
 
 **Branch line:** `Oct_to_Dec_2026_Support_N_Dev_Works`  
+**Status:** prior quarter line. Current development line is `Jan_to_Mar_2027_Support_N_Dev_Works` with register [`ticket-register-FY26-27-Q4.md`](ticket-register-FY26-27-Q4.md). Do not open new tickets here unless the user names this Oct–Dec line.  
 **Types:** **IR** (Incident Request) · **SR** (Service Request) · **CR** (Change Request)  
 **Rule:** One ticket = one pipeline = one record. Do not batch unrelated small tasks.
 
@@ -87,6 +88,8 @@ Assign the next free sequence number for that type (or next global nnn if prefer
 | SR-2026Q4-040 | SR | Record LIVE CR-036 schema apply verification | Done | read-only (prompter SSMS) | 2027-01-01 | 2027-01-01 | LIVE `ats_erp`: `ExitClosedOnLen=8`, `AuditTableId=477960779`, ExitJobs=234744, stamped=234744, unstamped=0. No iTop. |
 | SR-2026Q4-041 | SR | Advise next step after LIVE CR-036 schema apply | Done | read-only | 2027-01-01 | 2027-01-01 | Next: commit/PR on `cr/036-72h-approval-lock-audit`, then deploy ERP + ATS_Aminrup together. UAT SQL apply if that catalog is used first. No iTop. |
 | SR-2026Q4-042 | SR | Commit CR-036 and prepare UAT/LIVE publish packages | Done | `cr/036-72h-approval-lock-audit` @ `d07c59e` | 2027-01-01 | 2027-01-01 | Committed. Release package at `D:\PersonalRnD\AminrupWorks\ATS\ATS_Publish_CR036`. Named UAT/LIVE `.pubxml` files are listed in csproj but missing on this workstation, so IIS Web Deploy was not run. No iTop. |
+| SR-2026Q4-046 | SR | Pull Cursor/repo rules for quarter-line naming | Done | read-only | 2027-01-01 | 2027-01-01 | FY26-27: Oct–Dec 2026 is Q3; Jan–Mar 2027 is Q4. Current Cursor default line is still `Oct_to_Dec_2026_Support_N_Dev_Works`. No Jan–Mar branch on origin. No iTop. |
+| CR-2026Q4-037 | CR | Create FY26-27 Q4 line Jan–Mar 2027 | Done | `Jan_to_Mar_2027_Support_N_Dev_Works` · iTop **R-000413** (id 408) | 2027-01-01 | 2027-01-01 | Cut from Oct–Dec `b320d09`. Cursor default line and FY26-27 Q4 register opened. Oct–Dec kept. Prompter asked commit, push, and GitHub default. iTop created, not assigned. |
 
 ## Status values
 

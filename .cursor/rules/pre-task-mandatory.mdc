@@ -14,8 +14,8 @@ Before writing or changing any code, SQL, config, or docs, complete this checkli
 | Rule | Do |
 | --- | --- |
 | Granularity | Split multi-item asks into separate tickets; finish or park one before starting the next unless the user explicitly prioritizes parallel work |
-| Record | Append/update a row in `docs/operations/ticket-register-2026-Q4.md` (or the current quarter register) |
-| ID | `{IR\|SR\|CR}-2026Q4-{nnn}` — never reuse |
+| Record | Append/update a row in `docs/operations/ticket-register-FY26-27-Q4.md` (or the current quarter register) |
+| ID | `{IR\|SR\|CR}-FY2627Q4-{nnn}` — never reuse |
 | Branch | Prefer `ir/{nnn}-short-slug`, `sr/{nnn}-short-slug`, or `cr/{nnn}-short-slug` cut from the quarter line |
 | PR | One ticket per PR when a PR is created; do not mix tickets |
 
@@ -66,7 +66,7 @@ Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`.
 
 ## 5. Branch and scope
 
-- Default development line: `Oct_to_Dec_2026_Support_N_Dev_Works` (current quarter). Cut ticket branches from it unless the user names another base.
+- Default development line: `Jan_to_Mar_2027_Support_N_Dev_Works` (FY26-27 Q4, Jan–Mar 2027). Cut ticket branches from it unless the user names another base. Keep `Oct_to_Dec_2026_Support_N_Dev_Works` (FY26-27 Q3) and do not delete it.
 - Pipeline: register ticket → confirm type → (optional) ticket branch → implement → update register → PR for that ticket only.
 - Do not force-push, delete release branches, move security tags, or squash-merge temporary UAT integration PRs.
 - Do not mix governance-only edits with runtime/SQL logic in one PR unless the user explicitly requests a combined change (still one ticket, or split tickets first).
@@ -83,7 +83,7 @@ Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`.
 ## 7. Before finishing
 
 - Confirm the work still matches the agreed ticket **IR / SR / CR** (reclassify + new ticket if scope shifted)
-- Update `docs/operations/ticket-register-2026-Q4.md` to `Done` / `Cancelled` with branch/PR and a one-line outcome
+- Update `docs/operations/ticket-register-FY26-27-Q4.md` to `Done` / `Cancelled` with branch/PR and a one-line outcome
 - Note Documentation Impact (module / architecture / database / N/A)
 - For **IR** / debug: leave a short root-cause note; only ship a fix once cause is verified
 - For **CR**: cite the CR id/spec used; do not land unapproved baseline changes

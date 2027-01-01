@@ -23,7 +23,7 @@ Page-level coverage of all 158 `bussiness/production/*.aspx` files is **not** cl
 | Database | 11 | 11 | 100% | First Pass + Evidence Gap (call contracts; SP **bodies** not in repo) |
 | Security | 6 | 6 | 100% | First Pass (hub + threat/verification/change-control + baseline/governance links) |
 | Administration | 5 | 5 | 100% | First Pass |
-| Operations | 3 | 3 | 100% | First Pass (hubs + existing R0 / TEMPLATE packs) |
+| Operations | 3 | 3 | 100% | First Pass (hubs + existing R0 / TEMPLATE packs). Current ledger: FY26-27 Q4 register; Oct–Dec register kept. |
 | Integrations | 1 | 1 | 100% | First Pass (SMTP, MSG91, Superset cited; no invented SaaS) |
 | Developer | 3 | 3 | 100% | First Pass (CONTRIBUTING, CODEOWNERS, handbook) |
 | Troubleshooting | 7 | 7 | 100% | First Pass (history-cited runbooks) |

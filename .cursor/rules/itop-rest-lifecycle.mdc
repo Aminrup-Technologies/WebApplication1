@@ -6,7 +6,7 @@ alwaysApply: true
 # iTop REST lifecycle (Cursor agents)
 
 Normative detail: `docs/operations/itop-rest-agent-playbook.md`.  
-Q4 register: `docs/operations/ticket-register-2026-Q4.md`.
+Current quarter register: `docs/operations/ticket-register-FY26-27-Q4.md`.
 
 ## Auth (this repo only)
 

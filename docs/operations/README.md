@@ -2,8 +2,9 @@
 
 Release and runtime operations. Existing:
 
-- [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — IR / SR / CR register (one ticket = one pipeline)
-- [`ats-work-tracker-kanban-2026-Q4.md`](ats-work-tracker-kanban-2026-Q4.md) — module/feature Kanban **view** of the register and Gate 0 (not a second ledger)
+- [`ticket-register-FY26-27-Q4.md`](ticket-register-FY26-27-Q4.md) — current IR / SR / CR register for FY26-27 Q4 (Jan–Mar 2027) on `Jan_to_Mar_2027_Support_N_Dev_Works`
+- [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md) — Oct–Dec 2026 (FY26-27 Q3) IR / SR / CR register; kept, not the current line
+- [`ats-work-tracker-kanban-2026-Q4.md`](ats-work-tracker-kanban-2026-Q4.md) — Oct–Dec module/feature Kanban **view** of the prior register and Gate 0 (not a second ledger)
 - [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md) — Hire-to-retire / multi-principal HRMS planning (formal CR-001…028 and CR-030…035; CR-029 is not a formal CR; Gate 0 recorded; Gate 1 / CR-001 freeze NO GO; flows + geo analysis)
 - [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md) — authoritative Gate 0 adjudication and status (CR-030…035 definitions, holds, and investigation only; ticket creation deferred)
 - [`cr-2026q4-definition-freeze-2026-12-13.md`](cr-2026q4-definition-freeze-2026-12-13.md) — ATS-CR-FREEZE-2026Q4-001 controlled CR definition baseline freeze (implementation not authorized; draft for Freebuff review)
