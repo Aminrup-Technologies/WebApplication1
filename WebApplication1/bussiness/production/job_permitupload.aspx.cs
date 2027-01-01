@@ -5,6 +5,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Configuration;
+using System.Web;
 
 namespace WebApplication1.bussiness.production
 {
@@ -28,6 +29,18 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            string permitJobId = Request.QueryString["jobid"];
+            if (string.IsNullOrEmpty(permitJobId))
+                permitJobId = Request.QueryString["JOBID"];
+            string permitTarget = "job_permitupload_v2.aspx";
+            if (!string.IsNullOrEmpty(permitJobId))
+            {
+                if (permitJobId.StartsWith("JOB", StringComparison.OrdinalIgnoreCase))
+                    permitJobId = create_jobid_v2.EncodeJobID(permitJobId);
+                permitTarget += "?jobid=" + HttpUtility.UrlEncode(permitJobId);
+            }
+            Response.Redirect(permitTarget);
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)

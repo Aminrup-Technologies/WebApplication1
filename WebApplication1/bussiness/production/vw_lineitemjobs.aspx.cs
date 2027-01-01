@@ -227,7 +227,7 @@ namespace WebApplication1.bussiness.production
 
             if (e.CommandName == "View_Details")
             {
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "");
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "");
             }
             else if (e.CommandName == "CLIMEM")
             {

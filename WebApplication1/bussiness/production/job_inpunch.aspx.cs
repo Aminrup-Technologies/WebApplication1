@@ -25,6 +25,18 @@ namespace WebApplication1.bussiness.production
         DataTable maildataTable = new DataTable();
         protected void Page_Load(object sender, EventArgs e)
         {
+            string punchJobId = Request.QueryString["jobid"];
+            if (string.IsNullOrEmpty(punchJobId))
+                punchJobId = Request.QueryString["JOBID"];
+            string punchTarget = "job_inpunch_v2.aspx";
+            if (!string.IsNullOrEmpty(punchJobId))
+            {
+                if (punchJobId.StartsWith("JOB", StringComparison.OrdinalIgnoreCase))
+                    punchJobId = create_jobid_v2.EncodeJobID(punchJobId);
+                punchTarget += "?jobid=" + HttpUtility.UrlEncode(punchJobId);
+            }
+            Response.Redirect(punchTarget);
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)

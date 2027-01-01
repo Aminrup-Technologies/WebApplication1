@@ -256,7 +256,7 @@ namespace WebApplication1.bussiness.production
             }
             else if (e.CommandName == "View_Details")
             {
-                Response.Write("<script>window.open('view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv + "', '_blank');</script>");
+                Response.Write("<script>window.open('view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv + "', '_blank');</script>");
 
                 //Response.Write("<script>window.open ('view_jobdetails.aspx?JOBID=" + jobid + "','_blank');</script>");
 

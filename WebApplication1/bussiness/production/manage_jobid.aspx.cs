@@ -12,6 +12,8 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Redirect("manage_jobid_v2.aspx");
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
@@ -255,7 +257,7 @@ namespace WebApplication1.bussiness.production
                 //Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "");
 
                 //The below code is added on 28-10-2024 and above is commented
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
 
             }
             else if(e.CommandName == "Delete")

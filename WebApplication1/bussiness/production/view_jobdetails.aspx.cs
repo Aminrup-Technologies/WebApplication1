@@ -35,6 +35,11 @@ namespace WebApplication1.bussiness.production
         //static readonly string rootFolder = @"D:\OH4Y Works\OH4Y_2021\Demo\WebApplication1\WebApplication1\erp_images\Permits";
         protected void Page_Load(object sender, EventArgs e)
         {
+            string detailsTarget = "view_jobdetails_v2.aspx";
+            if (!string.IsNullOrEmpty(Request.Url.Query))
+                detailsTarget += Request.Url.Query;
+            Response.Redirect(detailsTarget);
+            return;
             jobid = Request.QueryString["JOBID"];
             dbid = Request.QueryString["dbid"];
             supv = Request.QueryString["supv"];

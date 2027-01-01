@@ -964,7 +964,7 @@ namespace WebApplication1.bussiness.production
 
             // Redirect to the old version immediately after logging
             // Ensure you change this to the old In-Punch page, not the create page!
-            Response.Redirect("job_inpunch.aspx", false);
+            Response.Redirect("job_inpunch_v2.aspx", false);
         }
     }
 }

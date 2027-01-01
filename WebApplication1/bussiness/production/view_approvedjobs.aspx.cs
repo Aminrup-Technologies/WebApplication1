@@ -186,7 +186,7 @@ namespace WebApplication1.bussiness.production
                 string jobid = (row.FindControl("lbl_JOBID") as Label).Text;
                 string supv = (row.FindControl("lbl_Creator_Workman") as Label).Text;
 
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
             }
         }
 

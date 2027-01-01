@@ -56,6 +56,8 @@ CR-FY2627Q4-004: after a successful JOB360 write, `job_360_view.aspx` appends `J
 
 CR-FY2627Q4-005: other transactional pages that write `tbl_jobs`, `tbl_attendance`, or `tbl_jobspermit` also append `JobWorkflowLogger.LogAction` after a successful write, so those events can appear on the same JOB360 Logs lifecycle grid. This includes V1 create/permit/IN/OUT, attach manpower, V1 job details, remaining approval-page writes, swap date, HR 72h unlock, approval-list delete/status swap, supply memo, CSM TBT/SOP link, legacy manage/delete, monthly attendance edit, and TBT-approval attendance wipe. `ATS_Aminrup` lock/relock remains on the block/unblock audit grid.
 
+CR-FY2627Q4-006: legacy JOB create and lifecycle URLs redirect to the `_v2.aspx` twins. `create_jobid.aspx`, `job_permitupload.aspx`, `job_inpunch.aspx`, `job_outpunch.aspx`, `jobs_and_manpower.aspx`, `manage_jobid.aspx`, and `view_jobdetails.aspx` no longer run the V1 workflow. Punch/permit redirects encode a raw `JOB…` id for the V2 Base64 contract. V2 “Switch to OLD Version” buttons are removed. Approval, JOB360, scorecard, and `swap_jobdate.aspx` stay.
+
 ## Security
 
 - Session presence on pages; JOB360 chrome via `AuthorizationService.CanAccess(JOB360_OVERRIDE)` (Admin **or** Office Staff).
@@ -85,4 +87,5 @@ See audit UAT IDs (006, 021, 029, 040, 035, …). Cancel codes `'6'` / `'0'` dec
 | CR-FY2627Q4-003 | JOB360 Logs tab: lifecycle file grid and Admin-only block/unblock audit grid |
 | CR-FY2627Q4-004 | JOB360 Admin writes append lifecycle log rows for the Logs tab |
 | CR-FY2627Q4-005 | Other JOB-table writers append lifecycle log rows for the Logs tab |
+| CR-FY2627Q4-006 | Legacy JOB create/lifecycle URLs redirect to `_v2.aspx` |
 | Roadmap | `JOBID_V2.2_ROADMAP.md` (label `jobid-v2.2`, not Security Foundation v2.2) |

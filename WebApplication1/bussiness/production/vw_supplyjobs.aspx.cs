@@ -236,7 +236,7 @@ namespace WebApplication1.bussiness.production
 
             if (e.CommandName == "View_Details")
             {
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv);
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv);
             }
             else if (e.CommandName == "CSUPMEM")
             {

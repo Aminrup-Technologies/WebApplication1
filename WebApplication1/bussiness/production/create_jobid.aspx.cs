@@ -52,6 +52,8 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Redirect("create_jobid_v2.aspx");
+            return;
             if (!IsPostBack)
             {
 

@@ -1140,7 +1140,7 @@ namespace WebApplication1.bussiness.production
             }
 
             // Redirect to the old version immediately after logging
-            Response.Redirect("create_jobid.aspx", false);
+            Response.Redirect("create_jobid_v2.aspx", false);
         }
     }
 }

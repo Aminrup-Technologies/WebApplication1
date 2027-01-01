@@ -242,9 +242,6 @@
                     <div class="x_panel modern-panel">
                         <div class="x_title modern-title" style="display: flex; justify-content: space-between; align-items: center;">
                             <h2 style="margin: 0;">Step 4: Manpower OUT-Punch <small style="color: #1ABB9C; font-weight: 600;">Smart Workflow</small></h2>
-                            <a href="job_outpunch.aspx" class="modern-header-btn">
-                                <i class="fa fa-history" style="margin-right: 5px;"></i>Switch to OLD Version
-                            </a>
                             <div class="clearfix"></div>
                         </div>
 
