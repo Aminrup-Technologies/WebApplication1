@@ -59,6 +59,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
 
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from managejobs.aspx.");
                 string title = "Notifications :";
                 string body = "Data Deleted Successfully";
                 ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);

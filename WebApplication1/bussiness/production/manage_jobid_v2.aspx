@@ -207,9 +207,6 @@ Changed: No structural changes; maintained the ultra-compact filter ribbon UI.
                                     <i class="fa fa-chevron-right"></i>
                                 </asp:LinkButton>
                             </div>
-                            <a href="manage_jobid.aspx" class="modern-header-btn" style="padding: 5px 12px; font-size: 12px;">
-                                <i class="fa fa-history"></i>OLD Version
-                            </a>
                         </div>
                     </div>
                     <div class="clearfix"></div>

@@ -345,6 +345,8 @@ namespace WebApplication1.bussiness.production
                         }
 
                         transaction.Commit();
+                        JobWorkflowLogger.LogAction(jobid, "ADMIN 360: WORKER INVALIDATED", Session["WORKMAN"].ToString(),
+                            $"Worker={workmanWrk} invalidated and removed from the active roster.");
                         ShowNotification("Worker Removed", $"Worker {workmanWrk} has been invalidated and removed from the active roster.", "success");
                         Load360View(jobid); // Full refresh to sync state
                     }
@@ -488,6 +490,9 @@ namespace WebApplication1.bussiness.production
 
                     cmd.ExecuteNonQuery();
                 }
+                string coreJobId = (txt_jobid.Text ?? "").Trim();
+                JobWorkflowLogger.LogAction(coreJobId, "ADMIN 360: CORE DETAILS UPDATED", Session["WORKMAN"].ToString(),
+                    $"Shift={txt_EditShift.Text.ToUpper()}, Title={txt_EditTitle.Text}.");
                 ShowNotification("Success", "Core JOB details updated.", "success");
                 Load360View(txt_jobid.Text);
             }
@@ -1126,6 +1131,10 @@ namespace WebApplication1.bussiness.production
                         cmdUpd.ExecuteNonQuery();
                     }
                     dbcl.DisconnectDb();
+
+                    string actorWrk = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
+                    JobWorkflowLogger.LogAction(jobid, "ADMIN 360: PERMIT DOWNLOADED", actorWrk,
+                        $"Permit Id={id}, File={fileName}.");
 
                     if (!string.IsNullOrEmpty(fileName))
                     {
@@ -1785,6 +1794,8 @@ namespace WebApplication1.bussiness.production
                         cmd.Parameters.AddWithValue("@JOBID", jobid);
                         cmd.ExecuteNonQuery();
                     }
+                    string actorWrk = Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "";
+                    JobWorkflowLogger.LogAction(jobid, "ADMIN OVERRIDE: UNBLOCK", actorWrk, "24-hour grace period granted. JOBID_Status set Active.");
                     ShowNotification("Unblocked", "JOB has been unblocked. A 24-hour grace period has been applied.", "success");
                 }
                 Load360View(jobid);
@@ -1815,6 +1826,9 @@ namespace WebApplication1.bussiness.production
                     cmd.Parameters.AddWithValue("@JOBID", txt_jobid.Text);
                     cmd.ExecuteNonQuery();
                 }
+                string bypassJobId = (txt_jobid.Text ?? "").Trim();
+                JobWorkflowLogger.LogAction(bypassJobId, "ADMIN OVERRIDE: PERMIT BYPASS", Session["WORKMAN"].ToString(),
+                    "Safety permits bypassed. JOB unlocked for IN-Punch.");
                 ShowNotification("Bypassed", "Safety Permits have been bypassed. The JOB is unlocked for IN-Punching.", "success");
                 Load360View(txt_jobid.Text);
             }
@@ -1847,6 +1861,9 @@ namespace WebApplication1.bussiness.production
                     cmd.Parameters.AddWithValue("@JOBID", txt_jobid.Text);
                     cmd.ExecuteNonQuery();
                 }
+                string resetJobId = (txt_jobid.Text ?? "").Trim();
+                JobWorkflowLogger.LogAction(resetJobId, "ADMIN OVERRIDE: RESET TO CREATED", Session["WORKMAN"].ToString(),
+                    "JOB rolled back to Step 1 (Created). Permit rows for this JOBID were deleted.");
                 ShowNotification("Reset Successful", "JOB has been rolled back to Step 1 (Created). Permits must be re-uploaded.", "success");
                 Load360View(txt_jobid.Text);
             }
@@ -1877,6 +1894,9 @@ namespace WebApplication1.bussiness.production
                     cmd.Parameters.AddWithValue("@User", Session["USERNAME"].ToString());
                     cmd.ExecuteNonQuery();
                 }
+                string cancelJobId = (txt_jobid.Text ?? "").Trim();
+                JobWorkflowLogger.LogAction(cancelJobId, "ADMIN OVERRIDE: CANCEL SHIFT", Session["WORKMAN"].ToString(),
+                    "Shift cancelled. JOBID_Status=Cancelled, JOB_Status=Voided by Admin.");
                 ShowNotification("Shift Voided", "The Ghost Shift has been cancelled and permanently archived.", "success");
                 Load360View(txt_jobid.Text);
             }
@@ -1917,6 +1937,9 @@ namespace WebApplication1.bussiness.production
                     cmd.ExecuteNonQuery();
                 }
 
+                string deleteJobId = (txt_jobid.Text ?? "").Trim();
+                JobWorkflowLogger.LogAction(deleteJobId, "ADMIN OVERRIDE: DELETE JOB", Session["WORKMAN"].ToString(),
+                    "JOB soft-deleted. DeleteStatus=1, JOBID_Status=Deleted, EntryExit=Deleted.");
                 ShowNotification("Deleted", "JOB has been securely deleted and completely removed from all active operational workflows.", "success");
                 btn_reset_Click(null, null); // Clear the dashboard UI
             }

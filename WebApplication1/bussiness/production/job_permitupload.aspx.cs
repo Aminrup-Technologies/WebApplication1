@@ -5,6 +5,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Configuration;
+using System.Web;
 
 namespace WebApplication1.bussiness.production
 {
@@ -28,6 +29,18 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            string permitJobId = Request.QueryString["jobid"];
+            if (string.IsNullOrEmpty(permitJobId))
+                permitJobId = Request.QueryString["JOBID"];
+            string permitTarget = "job_permitupload_v2.aspx";
+            if (!string.IsNullOrEmpty(permitJobId))
+            {
+                if (permitJobId.StartsWith("JOB", StringComparison.OrdinalIgnoreCase))
+                    permitJobId = create_jobid_v2.EncodeJobID(permitJobId);
+                permitTarget += "?jobid=" + HttpUtility.UrlEncode(permitJobId);
+            }
+            Response.Redirect(permitTarget);
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
@@ -566,6 +579,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
 
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "2. PERMIT UPLOAD (File Added)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- File Name   : " + Server_FileName + "\n- File Ext    : " + ext);
                 UpdatePermiStatus();
             }
             catch (Exception ex)
@@ -819,6 +834,8 @@ namespace WebApplication1.bussiness.production
                         jobdate = $"{dateParts[2]}-{dateParts[1]}-{dateParts[0]}";
                     }
                 }
+                JobWorkflowLogger.LogAction(jobid, "2. PERMIT UPLOAD (File Removed)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Deleted File: " + file);
                 Bind_JOBIDDetails(ddljobid);
             }
             catch (Exception ex)

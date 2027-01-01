@@ -106,6 +106,8 @@ namespace WebApplication1.bussiness.production
                 cmd.CommandTimeout = 0;
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from vw_csm_toolboxtalk.aspx.");
             }
             catch (Exception ex)
             {
@@ -218,7 +220,7 @@ namespace WebApplication1.bussiness.production
 
             if (e.CommandName == "View_JOBDetails")
             {
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "");
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "");
             }
             else if (e.CommandName == "View_TBTDetails")
             {

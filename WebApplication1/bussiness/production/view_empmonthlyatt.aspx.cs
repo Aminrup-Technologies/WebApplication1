@@ -557,6 +557,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@AttendanceCode", ddl_newattencode);
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(jobid, "ATTENDANCE EDITED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Id=" + id + ", Worker=" + empwrk + ", Status=" + ddl_newattensttaus + ", Code=" + ddl_newattencode + ".");
 
                 string title = "Notifications :";
                 string body = "Data has been UPDATED !!";
@@ -592,6 +594,8 @@ namespace WebApplication1.bussiness.production
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
 
+                JobWorkflowLogger.LogAction(jobid, "ATTENDANCE DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "Attendance Id=" + id + " deleted from JOB " + jobid + ".");
                 string title = "Notifications :";
                 string body = "Data has been DELETED !!";
                 ClientScript.RegisterStartupScript(this.GetType(), "Popup", "ShowPopup('" + title + "', '" + body + "');", true);

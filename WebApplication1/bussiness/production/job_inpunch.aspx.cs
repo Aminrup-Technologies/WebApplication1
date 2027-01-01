@@ -25,6 +25,18 @@ namespace WebApplication1.bussiness.production
         DataTable maildataTable = new DataTable();
         protected void Page_Load(object sender, EventArgs e)
         {
+            string punchJobId = Request.QueryString["jobid"];
+            if (string.IsNullOrEmpty(punchJobId))
+                punchJobId = Request.QueryString["JOBID"];
+            string punchTarget = "job_inpunch_v2.aspx";
+            if (!string.IsNullOrEmpty(punchJobId))
+            {
+                if (punchJobId.StartsWith("JOB", StringComparison.OrdinalIgnoreCase))
+                    punchJobId = create_jobid_v2.EncodeJobID(punchJobId);
+                punchTarget += "?jobid=" + HttpUtility.UrlEncode(punchJobId);
+            }
+            Response.Redirect(punchTarget);
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
@@ -586,6 +598,8 @@ namespace WebApplication1.bussiness.production
                         jobdate = $"{dateParts[2]}-{dateParts[1]}-{dateParts[0]}";
                     }
                 }
+                JobWorkflowLogger.LogAction(ddljobid, "3. IN-PUNCH (Record Deleted)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "- Attendance Id: " + id);
                 Bind_JOBIDDetails(ddljobid);
 
                 string title = "591 : Notifications :";
@@ -1034,6 +1048,11 @@ namespace WebApplication1.bussiness.production
                 dbcl.ConnectDb();
                 flag = cmd.ExecuteNonQuery();
 
+                if (flag != 0)
+                {
+                    JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "3. IN-PUNCH (V1)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                        "- Workman: " + EmployeeWrk + "\n- Name: " + EmployeName);
+                }
                 UpdateJOBTableStatus();
             }
             catch (Exception ex)

@@ -12,6 +12,8 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Redirect("manage_jobid_v2.aspx");
+            return;
             if (!IsPostBack)
             {
                 if (Session["USERID"] == null || Session["RolePermissionDB"] == null || Session["UserRoleDB"] == null|| Session["USERNAME"] == null || Session["WORKMAN"] == null || Session["REGION"] == null)
@@ -96,6 +98,8 @@ namespace WebApplication1.bussiness.production
                 cmd.CommandTimeout = 0;
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from manage_jobid.aspx.");
             }
             catch (Exception ex)
             {
@@ -253,7 +257,7 @@ namespace WebApplication1.bussiness.production
                 //Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "");
 
                 //The below code is added on 28-10-2024 and above is commented
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv, false);
 
             }
             else if(e.CommandName == "Delete")
@@ -289,6 +293,8 @@ namespace WebApplication1.bussiness.production
             }
             dbcl.Conn.Close();
 
+            JobWorkflowLogger.LogAction(jobid, "STATUS SWAP (BLOCK/UNBLOCK)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                "JOB " + jobid + " status changed to '" + statusdata1 + "'.");
             string CmdString2 = "select * from tbl_jobs where Creator_Workman='" + Session["WORKMAN"].ToString() + "' and Creator_Name='" + Session["USERNAME"].ToString() + "' order by CreatedDate desc";
             BindGrid(CmdString2);
         }

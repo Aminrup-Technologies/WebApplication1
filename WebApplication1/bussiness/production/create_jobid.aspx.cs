@@ -52,6 +52,8 @@ namespace WebApplication1.bussiness.production
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Redirect("create_jobid_v2.aspx");
+            return;
             if (!IsPostBack)
             {
 
@@ -611,6 +613,8 @@ namespace WebApplication1.bussiness.production
                     lbl_msg.Text = "Record Inserted Successfully..!";
                     lbl_msg.ForeColor = System.Drawing.Color.DarkGreen;
                     dbcl.DisconnectDb();
+                    JobWorkflowLogger.LogAction(JOBID, "1. CREATE JOB (V1)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                        "JOB created from create_jobid.aspx.");
                 }
                 else
                 {

@@ -202,7 +202,7 @@ namespace WebApplication1.bussiness.production
 
             if (e.CommandName == "View_JOBDetails")
             {
-                Response.Redirect("view_jobdetails.aspx?JOBID=" + jobid + "&vw="+viewerid+"");
+                Response.Redirect("view_jobdetails_v2.aspx?JOBID=" + jobid + "&vw="+viewerid+"");
             }
             else if (e.CommandName == "View_Details")
             {

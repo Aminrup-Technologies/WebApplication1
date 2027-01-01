@@ -256,7 +256,7 @@ namespace WebApplication1.bussiness.production
             }
             else if (e.CommandName == "View_Details")
             {
-                Response.Write("<script>window.open('view_jobdetails.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv + "', '_blank');</script>");
+                Response.Write("<script>window.open('view_jobdetails_v2.aspx?JOBID=" + jobid + "&dbid=" + dbid + "&supv=" + supv + "', '_blank');</script>");
 
                 //Response.Write("<script>window.open ('view_jobdetails.aspx?JOBID=" + jobid + "','_blank');</script>");
 
@@ -297,6 +297,8 @@ namespace WebApplication1.bussiness.production
             }
             dbcl.Conn.Close();
 
+            JobWorkflowLogger.LogAction(jobid, "STATUS SWAP (BLOCK/UNBLOCK)", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                "JOB " + jobid + " status changed to '" + statusdata1 + "'.");
             GridBinder();
         }
 
@@ -337,6 +339,8 @@ namespace WebApplication1.bussiness.production
                 cmd.CommandTimeout = 0;
                 cmd.ExecuteNonQuery();
                 dbcl.Conn.Close();
+                JobWorkflowLogger.LogAction(dbcode, "JOB DELETED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "JOB " + dbcode + " (Id=" + id + ") hard-deleted from view_dailyjobs.aspx.");
             }
             catch (Exception ex)
             {

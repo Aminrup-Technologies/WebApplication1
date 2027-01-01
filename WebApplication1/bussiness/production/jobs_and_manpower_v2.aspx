@@ -129,11 +129,6 @@
                 <div class="title_left">
                     <h3>Daily JOB's, Manpower & Billing <span style="color: #1ABB9C; font-size: 16px;">(NEW Version)</span></h3>
                 </div>
-                <div class="title_right text-right">
-                    <a href="#" class="modern-header-btn">
-                        <i class="fa fa-history" style="margin-right: 5px;"></i> Switch to OLD Version
-                    </a>
-                </div>
             </div>
 
             <div class="clearfix"></div>

@@ -1094,6 +1094,8 @@ namespace WebApplication1.bussiness.production
                 cmd.Parameters.AddWithValue("@JOBID", lbl_jobid.Text.ToString());
                 cmd.ExecuteNonQuery();
                 cmd.Dispose();
+                JobWorkflowLogger.LogAction(lbl_jobid.Text.ToString(), "TBT LINKED", Session["WORKMAN"] != null ? Session["WORKMAN"].ToString() : "Unknown",
+                    "TBTID=" + lbl_TBTID.Text + " linked to JOB.");
 
 
                 //string title = "Notifications :";
