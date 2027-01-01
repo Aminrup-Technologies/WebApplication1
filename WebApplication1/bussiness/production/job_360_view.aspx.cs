@@ -1,9 +1,12 @@
 ﻿/* When: 2026-12-03 | Why: Post-approval attendance corrections + V2 IN/OUT parity on JOB 360 | What: Admin add/modify manpower with FindEmployeeDataforInPunch, PO skill, SafetyPass, Lunch/Calc_OT */
 using System;
+using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
@@ -74,6 +77,7 @@ namespace WebApplication1.bussiness.production
         {
             txt_jobid.Text = "";
             MainDashboardRow.Visible = false;
+            ClearJob360Logs();
         }
 
         private void Load360View(string jobid)
@@ -175,6 +179,7 @@ namespace WebApplication1.bussiness.production
                         else
                         {
                             MainDashboardRow.Visible = false;
+                            ClearJob360Logs();
                             ShowNotification("Not Found", "JOBID not found in the database!", "info");
                         }
                     }
@@ -1398,6 +1403,7 @@ namespace WebApplication1.bussiness.production
                 bool isBlocked = row.Table.Columns.Contains("IsBlocked") && row["IsBlocked"] != DBNull.Value && Convert.ToBoolean(row["IsBlocked"]);
                 ActionBarRow.Visible = true;
                 BindAuditTimeline(row, dtMasterJobSysCreation, dtFirstInPunchLogic, dtPermit, dtLastOutPunchUpdated, dtApproval);
+                BindJob360Logs(jobid);
                 EvaluateActionMatrix(row, currentStep, isBlocked, dtFirstInPunchLogic, ParseDateSafe(row["CreatedDate"]), actualWorkerCount);
             }
             catch (Exception ex)
@@ -2248,6 +2254,248 @@ namespace WebApplication1.bussiness.production
             {
                 dbcl.DisconnectDb();
             }
+        }
+
+        private void BindJob360Logs(string jobid)
+        {
+            BindLifecycleLogs(jobid);
+            BindLockAuditLogs(jobid);
+        }
+
+        private void ClearJob360Logs()
+        {
+            if (gv_lifecycle_logs != null)
+            {
+                gv_lifecycle_logs.DataSource = null;
+                gv_lifecycle_logs.DataBind();
+            }
+            if (pnl_lock_audit != null)
+            {
+                pnl_lock_audit.Visible = false;
+            }
+            if (lbl_lock_audit_msg != null)
+            {
+                lbl_lock_audit_msg.Text = "";
+            }
+            if (gv_lock_audit != null)
+            {
+                gv_lock_audit.DataSource = null;
+                gv_lock_audit.DataBind();
+            }
+        }
+
+        private void BindLifecycleLogs(string jobid)
+        {
+            DataTable table = CreateLifecycleLogTable();
+            string safeJobId = SanitizeJobIdForLogFile(jobid);
+            if (safeJobId.Length == 0)
+            {
+                gv_lifecycle_logs.DataSource = table;
+                gv_lifecycle_logs.DataBind();
+                return;
+            }
+
+            try
+            {
+                string logDirectory = Server.MapPath("~/Logs/Job_Workflow_Logs/");
+                string filePath = Path.Combine(logDirectory, safeJobId + ".txt");
+                if (File.Exists(filePath))
+                {
+                    List<LifecycleLogRow> rows = ParseLifecycleLogFile(filePath);
+                    rows.Sort(CompareLifecycleNewestFirst);
+                    int i;
+                    for (i = 0; i < rows.Count; i++)
+                    {
+                        DataRow row = table.NewRow();
+                        row["EventOn"] = rows[i].EventOn;
+                        row["StepName"] = rows[i].StepName;
+                        row["WorkmanId"] = rows[i].WorkmanId;
+                        row["Detail"] = rows[i].Detail;
+                        table.Rows.Add(row);
+                    }
+                }
+            }
+            catch
+            {
+                table = CreateLifecycleLogTable();
+            }
+
+            gv_lifecycle_logs.DataSource = table;
+            gv_lifecycle_logs.DataBind();
+        }
+
+        private void BindLockAuditLogs(string jobid)
+        {
+            bool isAdmin = AuthorizationService.IsAdmin();
+            pnl_lock_audit.Visible = isAdmin;
+            lbl_lock_audit_msg.Text = "";
+            gv_lock_audit.DataSource = null;
+            gv_lock_audit.DataBind();
+            if (!isAdmin)
+            {
+                return;
+            }
+
+            try
+            {
+                string constr = ConfigurationManager.ConnectionStrings["DbConn"].ConnectionString;
+                using (SqlConnection conn = new SqlConnection(constr))
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(
+                        @"SELECT EventOn, EventType, JOB_InchargeWrk, JOB_InchargeName, ActorWrk, ActorName, UnblockedUntil, Detail
+                          FROM tbl_job_approval_lock_audit
+                          WHERE JOBID = @JOBID
+                          ORDER BY EventOn DESC, Id DESC", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@JOBID", jobid);
+                        DataTable dt = new DataTable();
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dt);
+                        }
+                        gv_lock_audit.DataSource = dt;
+                        gv_lock_audit.DataBind();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lbl_lock_audit_msg.Text = "Block/Unblock audit could not be loaded. " + ex.Message;
+                gv_lock_audit.DataSource = null;
+                gv_lock_audit.DataBind();
+            }
+        }
+
+        private static DataTable CreateLifecycleLogTable()
+        {
+            DataTable table = new DataTable();
+            table.Columns.Add("EventOn", typeof(DateTime));
+            table.Columns.Add("StepName", typeof(string));
+            table.Columns.Add("WorkmanId", typeof(string));
+            table.Columns.Add("Detail", typeof(string));
+            return table;
+        }
+
+        private static string SanitizeJobIdForLogFile(string jobid)
+        {
+            if (string.IsNullOrEmpty(jobid))
+            {
+                return "";
+            }
+            string trimmed = jobid.Trim();
+            int i;
+            for (i = 0; i < trimmed.Length; i++)
+            {
+                char c = trimmed[i];
+                if (!char.IsLetterOrDigit(c))
+                {
+                    return "";
+                }
+            }
+            return trimmed;
+        }
+
+        private static List<LifecycleLogRow> ParseLifecycleLogFile(string filePath)
+        {
+            List<LifecycleLogRow> rows = new List<LifecycleLogRow>();
+            string[] lines = File.ReadAllLines(filePath);
+            LifecycleLogRow current = null;
+            StringBuilder detail = new StringBuilder();
+            bool inDetails = false;
+            int i;
+            for (i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i] ?? "";
+                if (line.StartsWith("TIMESTAMP", StringComparison.OrdinalIgnoreCase))
+                {
+                    FinishLifecycleRow(rows, current, detail);
+                    current = new LifecycleLogRow();
+                    current.StepName = "";
+                    current.WorkmanId = "";
+                    current.Detail = "";
+                    current.EventOn = DateTime.MinValue;
+                    detail.Length = 0;
+                    inDetails = false;
+                    DateTime parsed;
+                    string stamp = ReadLogValue(line);
+                    if (DateTime.TryParseExact(stamp, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+                    {
+                        current.EventOn = parsed;
+                    }
+                    else if (DateTime.TryParse(stamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+                    {
+                        current.EventOn = parsed;
+                    }
+                    continue;
+                }
+                if (current == null)
+                {
+                    continue;
+                }
+                if (line.StartsWith("STEP", StringComparison.OrdinalIgnoreCase))
+                {
+                    current.StepName = ReadLogValue(line);
+                    continue;
+                }
+                if (line.StartsWith("WORKMAN ID", StringComparison.OrdinalIgnoreCase))
+                {
+                    current.WorkmanId = ReadLogValue(line);
+                    continue;
+                }
+                if (line.StartsWith("DETAILS:", StringComparison.OrdinalIgnoreCase))
+                {
+                    inDetails = true;
+                    continue;
+                }
+                if (line.StartsWith("=====", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                if (inDetails)
+                {
+                    if (detail.Length > 0)
+                    {
+                        detail.Append(" ");
+                    }
+                    detail.Append(line.Trim());
+                }
+            }
+            FinishLifecycleRow(rows, current, detail);
+            return rows;
+        }
+
+        private static void FinishLifecycleRow(List<LifecycleLogRow> rows, LifecycleLogRow current, StringBuilder detail)
+        {
+            if (current == null)
+            {
+                return;
+            }
+            current.Detail = detail.ToString().Trim();
+            rows.Add(current);
+        }
+
+        private static string ReadLogValue(string line)
+        {
+            int idx = line.IndexOf(':');
+            if (idx < 0 || idx + 1 >= line.Length)
+            {
+                return "";
+            }
+            return line.Substring(idx + 1).Trim();
+        }
+
+        private static int CompareLifecycleNewestFirst(LifecycleLogRow left, LifecycleLogRow right)
+        {
+            return right.EventOn.CompareTo(left.EventOn);
+        }
+
+        private sealed class LifecycleLogRow
+        {
+            public DateTime EventOn;
+            public string StepName;
+            public string WorkmanId;
+            public string Detail;
         }
 
     }
