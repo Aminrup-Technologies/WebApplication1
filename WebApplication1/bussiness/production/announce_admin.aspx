@@ -10,7 +10,7 @@
                 <p class="announce-lead">Create a campaign, start it, or review who has responded.</p>
             </div>
             <div class="title_right" style="text-align:right;">
-                <asp:HyperLink ID="lnkNew" runat="server" NavigateUrl="announce_edit.aspx" CssClass="btn btn-success">New campaign</asp:HyperLink>
+                <asp:HyperLink ID="lnkNew" runat="server" NavigateUrl="announce_edit.aspx" CssClass="btn announce-btn announce-btn-success"><i class="fa fa-plus"></i> New campaign</asp:HyperLink>
             </div>
         </div>
         <div class="clearfix"></div>
@@ -31,10 +31,10 @@
                         <asp:TemplateField HeaderText="Actions">
                             <ItemTemplate>
                                 <span class="announce-row-actions">
-                                    <asp:HyperLink runat="server" NavigateUrl='<%# "announce_edit.aspx?id=" + Eval("Id") %>' Text="Edit" CssClass="btn btn-default btn-xs" />
-                                    <asp:HyperLink runat="server" NavigateUrl='<%# "announce_results.aspx?id=" + Eval("Id") %>' Text="Results" CssClass="btn btn-default btn-xs" />
-                                    <asp:LinkButton runat="server" CommandName="GoLive" CommandArgument='<%# Eval("Id") %>' Text="Start now" CssClass="btn btn-success btn-xs" />
-                                    <asp:LinkButton runat="server" CommandName="CloseNow" CommandArgument='<%# Eval("Id") %>' Text="Close" CssClass="btn btn-warning btn-xs" />
+                                    <asp:HyperLink runat="server" NavigateUrl='<%# "announce_edit.aspx?id=" + Eval("Id") %>' Text="Edit" CssClass="btn announce-btn announce-btn-muted btn-xs" />
+                                    <asp:HyperLink runat="server" NavigateUrl='<%# "announce_results.aspx?id=" + Eval("Id") %>' Text="Results" CssClass="btn announce-btn announce-btn-primary btn-xs" />
+                                    <asp:LinkButton runat="server" CommandName="GoLive" CommandArgument='<%# Eval("Id") %>' Text="Start now" CssClass="btn announce-btn announce-btn-success btn-xs" />
+                                    <asp:LinkButton runat="server" CommandName="CloseNow" CommandArgument='<%# Eval("Id") %>' Text="Close" CssClass="btn announce-btn announce-btn-warning btn-xs" />
                                 </span>
                             </ItemTemplate>
                         </asp:TemplateField>

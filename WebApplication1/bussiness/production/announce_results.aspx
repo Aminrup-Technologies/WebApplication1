@@ -10,8 +10,8 @@
                 <p class="announce-lead"><asp:Label ID="lblTitle" runat="server"></asp:Label></p>
             </div>
             <div class="title_right" style="text-align:right;">
-                <asp:HyperLink runat="server" NavigateUrl="announce_admin.aspx" CssClass="btn btn-default">Back to campaigns</asp:HyperLink>
-                <asp:Button ID="btnExport" runat="server" Text="Export CSV" CssClass="btn btn-primary" OnClick="btnExport_Click" />
+                <asp:HyperLink runat="server" NavigateUrl="announce_admin.aspx" CssClass="btn announce-btn announce-btn-muted"><i class="fa fa-arrow-left"></i> Back to campaigns</asp:HyperLink>
+                <asp:Button ID="btnExport" runat="server" Text="Export CSV" CssClass="btn announce-btn announce-btn-primary" OnClick="btnExport_Click" />
             </div>
         </div>
         <div class="clearfix"></div>

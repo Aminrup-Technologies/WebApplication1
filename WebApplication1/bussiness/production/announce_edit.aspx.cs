@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.IO;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -33,7 +34,27 @@ namespace WebApplication1.bussiness.production
 
         protected void btnUpload_Click(object sender, EventArgs e)
         {
+            SaveImage(false);
+        }
+
+        protected void btnReplaceImage_Click(object sender, EventArgs e)
+        {
+            SaveImage(true);
+        }
+
+        private void SaveImage(bool replace)
+        {
             announceSyncFallback();
+            if (replace)
+            {
+                string current = hidImageSrc.Value ?? "";
+                string bodyNow = hidBody.Value ?? "";
+                if (string.IsNullOrWhiteSpace(current) || bodyNow.IndexOf(current, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    lblMsg.Text = "Select an image in the message before replacing it.";
+                    return;
+                }
+            }
             if (!fuImage.HasFile)
             {
                 lblMsg.Text = "Choose an image file.";
@@ -50,9 +71,31 @@ namespace WebApplication1.bussiness.production
             string name = Guid.NewGuid().ToString("N") + ext;
             fuImage.SaveAs(Path.Combine(folder, name));
             string url = ResolveUrl("~/erp_images/Announcements/" + name);
-            hidBody.Value = (hidBody.Value ?? "") + "<p><img src=\"" + url + "\" alt=\"\" /></p>";
+            string body = hidBody.Value ?? "";
+            if (replace)
+            {
+                string current = hidImageSrc.Value ?? "";
+                if (string.IsNullOrWhiteSpace(current) || body.IndexOf(current, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    lblMsg.Text = "Select an image in the message before replacing it.";
+                    return;
+                }
+                hidBody.Value = ReplaceFirst(body, current, url);
+                hidImageSrc.Value = url;
+                lblMsg.CssClass = "text-success";
+                lblMsg.Text = "Image replaced.";
+                return;
+            }
+            hidBody.Value = body + "<p><img src=\"" + url + "\" alt=\"\" /></p>";
             lblMsg.CssClass = "text-success";
             lblMsg.Text = "Image uploaded.";
+        }
+
+        private static string ReplaceFirst(string text, string find, string replace)
+        {
+            int at = text.IndexOf(find, StringComparison.OrdinalIgnoreCase);
+            if (at < 0) return text;
+            return text.Substring(0, at) + replace + text.Substring(at + find.Length);
         }
 
         protected void btnPreview_Click(object sender, EventArgs e)
@@ -60,8 +103,126 @@ namespace WebApplication1.bussiness.production
             announceSyncFallback();
             int id = SaveInternal(AnnounceStore.StatusDraft);
             if (id <= 0) return;
-            DataTable audience = AnnounceStore.PreviewAudience(id);
-            lblPreview.Text = "Matching employees: " + audience.Rows.Count.ToString();
+            BindPreview(id);
+        }
+
+        private void BindPreview(int campaignId)
+        {
+            DataRow campaign = AnnounceStore.Campaign(campaignId);
+            if (campaign == null)
+            {
+                lblMsg.Text = "Campaign was not found.";
+                return;
+            }
+
+            pnlPreview.Visible = true;
+            lblPreviewTitle.Text = Convert.ToString(campaign["Title"]);
+            lblPreviewMeta.Text = Convert.ToString(campaign["CampaignType"]) + " · " + Convert.ToString(campaign["Priority"]) + " · " + Convert.ToString(campaign["ResponseMode"]);
+            litPreviewBody.Text = AnnounceStore.SanitizeHtml(Convert.ToString(campaign["BodyHtml"]));
+            BindPreviewSurvey(campaignId);
+            BindPreviewActions(campaign);
+
+            DataTable audience = AnnounceStore.PreviewAudience(campaignId);
+            DataTable view = new DataTable();
+            view.Columns.Add("WorkmanSL");
+            view.Columns.Add("FullName");
+            view.Columns.Add("WorkStatus");
+            view.Columns.Add("User_RoleType");
+            view.Columns.Add("WorkRegion");
+            view.Columns.Add("WorkCompany");
+            view.Columns.Add("OnlineNow");
+            int online = 0;
+            int show = audience.Rows.Count;
+            if (show > 200) show = 200;
+            for (int i = 0; i < audience.Rows.Count; i++)
+            {
+                bool isOnline = AnnounceStore.IsCurrentlyOnline(audience.Rows[i]);
+                if (isOnline) online++;
+                if (i >= show) continue;
+                DataRow row = view.NewRow();
+                row["WorkmanSL"] = Convert.ToString(audience.Rows[i]["WorkmanSL"]);
+                row["FullName"] = Convert.ToString(audience.Rows[i]["FullName"]);
+                row["WorkStatus"] = Convert.ToString(audience.Rows[i]["WorkStatus"]);
+                row["User_RoleType"] = Convert.ToString(audience.Rows[i]["User_RoleType"]);
+                row["WorkRegion"] = Convert.ToString(audience.Rows[i]["WorkRegion"]);
+                row["WorkCompany"] = Convert.ToString(audience.Rows[i]["WorkCompany"]);
+                row["OnlineNow"] = isOnline ? "Yes" : "No";
+                view.Rows.Add(row);
+            }
+            gvAudience.DataSource = view;
+            gvAudience.DataBind();
+            string summary = "Matching employees: " + audience.Rows.Count.ToString() + ". Online now: " + online.ToString() + ".";
+            if (audience.Rows.Count > show)
+                summary += " Showing first " + show.ToString() + ".";
+            lblAudienceSummary.Text = summary;
+            lblPreview.Text = summary;
+        }
+
+        private void BindPreviewSurvey(int campaignId)
+        {
+            phPreviewSurvey.Controls.Clear();
+            DataTable questions = AnnounceStore.Questions(campaignId);
+            for (int i = 0; i < questions.Rows.Count; i++)
+            {
+                int qid = Convert.ToInt32(questions.Rows[i]["Id"]);
+                string type = Convert.ToString(questions.Rows[i]["QuestionType"]);
+                phPreviewSurvey.Controls.Add(new LiteralControl("<div class=\"announce-preview-q\"><strong>" + HttpUtility.HtmlEncode(Convert.ToString(questions.Rows[i]["QuestionText"])) + "</strong><br/>"));
+                if (AnnounceStore.IsFreeTextQuestion(type))
+                {
+                    TextBox txt = new TextBox();
+                    txt.CssClass = "form-control";
+                    if (AnnounceStore.IsMultilineQuestion(type))
+                        txt.TextMode = TextBoxMode.MultiLine;
+                    txt.Enabled = false;
+                    phPreviewSurvey.Controls.Add(txt);
+                }
+                else if (string.Equals(type, "Multi", StringComparison.OrdinalIgnoreCase))
+                {
+                    CheckBoxList cbl = new CheckBoxList();
+                    cbl.CssClass = "announce-choice-list";
+                    cbl.Enabled = false;
+                    DataTable options = AnnounceStore.Options(qid);
+                    for (int o = 0; o < options.Rows.Count; o++)
+                        cbl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
+                    phPreviewSurvey.Controls.Add(cbl);
+                }
+                else
+                {
+                    RadioButtonList rbl = new RadioButtonList();
+                    rbl.CssClass = "announce-choice-list";
+                    rbl.Enabled = false;
+                    if (string.Equals(type, "YesNo", StringComparison.OrdinalIgnoreCase))
+                    {
+                        rbl.Items.Add("Yes");
+                        rbl.Items.Add("No");
+                    }
+                    else
+                    {
+                        DataTable options = AnnounceStore.Options(qid);
+                        for (int o = 0; o < options.Rows.Count; o++)
+                            rbl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
+                    }
+                    phPreviewSurvey.Controls.Add(rbl);
+                }
+                phPreviewSurvey.Controls.Add(new LiteralControl("</div>"));
+            }
+        }
+
+        private void BindPreviewActions(DataRow campaign)
+        {
+            string mode = Convert.ToString(campaign["ResponseMode"]);
+            bool allowRemind = Convert.ToBoolean(campaign["AllowRemind"]);
+            List<string> actions = new List<string>();
+            if (string.Equals(mode, AnnounceStore.ModeOnDutyThenAck, StringComparison.OrdinalIgnoreCase))
+                actions.Add("On duty / Immediate");
+            if (allowRemind) actions.Add("Remind me later");
+            if (string.Equals(mode, AnnounceStore.ModeReadOnly, StringComparison.OrdinalIgnoreCase))
+                actions.Add("Close");
+            else if (string.Equals(mode, AnnounceStore.ModeSurveySubmit, StringComparison.OrdinalIgnoreCase))
+                actions.Add("Submit survey");
+            else
+                actions.Add("Acknowledged");
+            lblPreviewActions.Text = string.Join(" · ", actions.ToArray());
         }
 
         protected void btnDraft_Click(object sender, EventArgs e)
@@ -145,7 +306,7 @@ namespace WebApplication1.bussiness.production
             rule["IncludeWorkmanCsv"] = txtInclude.Text;
             rule["ExcludeWorkmanCsv"] = txtExclude.Text;
             AnnounceStore.ReplaceRule(id, rule);
-            AnnounceStore.ReplaceQuestions(id, ParseQuestions(txtQuestions.Text));
+            AnnounceStore.ReplaceQuestions(id, ParseQuestions(hidQuestions.Value));
             return id;
         }
 
@@ -187,7 +348,9 @@ namespace WebApplication1.bussiness.production
             for (int i = 0; i < questions.Rows.Count; i++)
             {
                 int qid = Convert.ToInt32(questions.Rows[i]["Id"]);
-                string line = Convert.ToString(questions.Rows[i]["QuestionType"]) + "|" + Convert.ToString(questions.Rows[i]["QuestionText"]);
+                string storedType = AnnounceStore.NormalizeQuestionType(Convert.ToString(questions.Rows[i]["QuestionType"]));
+                if (storedType == "Text") storedType = "Multiline";
+                string line = storedType + "|" + Convert.ToString(questions.Rows[i]["QuestionText"]);
                 DataTable options = AnnounceStore.Options(qid);
                 if (options.Rows.Count > 0)
                 {
@@ -197,7 +360,7 @@ namespace WebApplication1.bussiness.production
                 }
                 lines.Add(line);
             }
-            txtQuestions.Text = string.Join(Environment.NewLine, lines.ToArray());
+            hidQuestions.Value = string.Join("\n", lines.ToArray());
         }
 
         private void BindLookups()
@@ -242,8 +405,8 @@ namespace WebApplication1.bussiness.production
                 }
                 else
                 {
-                    q.Type = parts[0].Trim();
-                    q.Text = parts[1].Trim();
+                    q.Type = AnnounceStore.NormalizeQuestionType(parts[0]);
+                    q.Text = parts.Length > 1 ? parts[1].Trim() : "";
                     if (parts.Length > 2)
                     {
                         string[] opts = parts[2].Split(';');
@@ -281,6 +444,8 @@ namespace WebApplication1.bussiness.production
         {
             if (string.IsNullOrEmpty(hidBody.Value) && Request.Form[hidBody.UniqueID] != null)
                 hidBody.Value = Request.Form[hidBody.UniqueID];
+            if (string.IsNullOrEmpty(hidQuestions.Value) && Request.Form[hidQuestions.UniqueID] != null)
+                hidQuestions.Value = Request.Form[hidQuestions.UniqueID];
         }
     }
 }

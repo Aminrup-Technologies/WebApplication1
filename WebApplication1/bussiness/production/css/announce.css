@@ -46,6 +46,14 @@
 .announce-page .panel-survey .modern-title h2 { color: #922b21; }
 .announce-page .panel-actions { border-top-color: #2a3f54; }
 .announce-page .panel-actions .modern-title { background: #f4f6f7; }
+.announce-page .panel-preview-message { border-top-color: #16a085; }
+.announce-page .panel-preview-message .modern-title { background: #eefaf6; }
+.announce-page .panel-preview-message .modern-title h2 { color: #0e6655; }
+.announce-page .panel-preview-audience { border-top-color: #2980b9; }
+.announce-page .panel-preview-audience .modern-title { background: #eef6fc; }
+.announce-page .panel-preview-audience .modern-title h2 { color: #1a5276; }
+.announce-preview-card { margin: 0; box-shadow: none; border: 1px solid #e6eaed; }
+.announce-preview-q { margin-top: 10px; }
 .announce-page .panel-list { border-top-color: #148f77; }
 .announce-page .panel-list .modern-title { background: #f3fbf8; }
 .announce-page .panel-list .modern-title h2 { color: #0e6655; }
@@ -61,10 +69,148 @@
     font-size: 12px;
     margin: 0 0 10px;
 }
-.announce-page .announce-toolbar .btn {
+.announce-page .announce-toolbar .btn,
+.announce-page .announce-btn {
     margin-right: 4px;
     margin-bottom: 6px;
-    border-radius: 6px;
+    border-radius: 8px;
+    border: 0;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(42,63,84,0.08);
+}
+.announce-page .announce-btn-muted,
+.announce-btn.announce-btn-muted {
+    background: #eef2f5;
+    color: #2a3f54;
+}
+.announce-page .announce-btn-primary,
+.announce-btn.announce-btn-primary {
+    background: #3498db;
+    color: #fff;
+}
+.announce-page .announce-btn-success,
+.announce-btn.announce-btn-success {
+    background: #1abb9c;
+    color: #fff;
+}
+.announce-page .announce-btn-warning,
+.announce-btn.announce-btn-warning {
+    background: #f0ad4e;
+    color: #fff;
+}
+.announce-page .announce-btn-danger,
+.announce-btn.announce-btn-danger {
+    background: #e74c3c;
+    color: #fff;
+}
+.announce-page .announce-btn-add {
+    background: #c0392b;
+    color: #fff;
+}
+.announce-page .announce-font-label {
+    display: inline-block;
+    margin: 0 6px 0 8px;
+    vertical-align: middle;
+}
+.announce-page .announce-font-select {
+    display: inline-block;
+    width: 110px;
+    height: 30px;
+    padding: 2px 8px;
+    vertical-align: middle;
+}
+.announce-image-tools {
+    margin-top: 14px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e6eaed;
+    border-radius: 8px;
+}
+.announce-image-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.announce-image-thumb {
+    border: 2px solid #dce1e5;
+    border-radius: 8px;
+    padding: 3px;
+    background: #fff;
+    cursor: pointer;
+}
+.announce-image-thumb.is-selected,
+#announceEditor img.announce-img-selected {
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.18);
+}
+.announce-image-thumb img,
+#announceEditor img {
+    max-width: 120px;
+    max-height: 80px;
+    display: block;
+}
+#announceEditor img {
+    max-width: 100%;
+    max-height: none;
+    cursor: pointer;
+}
+.announce-image-actions .btn,
+.announce-image-actions input[type=file] {
+    margin: 6px 8px 0 0;
+    vertical-align: middle;
+}
+.announce-q-card {
+    background: #fff;
+    border: 1px solid #ead4d1;
+    border-radius: 8px;
+    padding: 12px 14px 4px;
+    margin-bottom: 12px;
+}
+.announce-q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.announce-choice-list {
+    margin-top: 6px;
+}
+.announce-choice-list label {
+    font-weight: 400;
+    margin-left: 6px;
+}
+.announce-when-wrap {
+    position: relative;
+}
+.bootstrap-datetimepicker-widget {
+    z-index: 5000;
+}
+.bootstrap-datetimepicker-widget.dropdown-menu {
+    display: block;
+    width: 280px;
+    padding: 8px;
+}
+.bootstrap-datetimepicker-widget .collapse,
+.bootstrap-datetimepicker-widget .collapse.in,
+.bootstrap-datetimepicker-widget .datepicker,
+.bootstrap-datetimepicker-widget .timepicker {
+    display: block;
+}
+.bootstrap-datetimepicker-widget table td,
+.bootstrap-datetimepicker-widget table th {
+    border-radius: 4px;
+}
+.bootstrap-datetimepicker-widget .fa,
+.bootstrap-datetimepicker-widget span.fa {
+    font-family: FontAwesome;
+    font-size: 14px;
+    display: inline-block;
+}
+.bootstrap-datetimepicker-widget .timepicker-hour,
+.bootstrap-datetimepicker-widget .timepicker-minute {
+    font-weight: 600;
+    color: #2a3f54;
 }
 .announce-page #announceEditor {
     min-height: 220px;
@@ -88,8 +234,9 @@
 }
 .announce-page .announce-actions .btn {
     margin: 0 8px 8px 0;
-    border-radius: 6px;
-    min-width: 110px;
+    border-radius: 8px;
+    min-width: 120px;
+    padding: 8px 14px;
 }
 .announce-page .table {
     background: #fff;
@@ -105,6 +252,7 @@
 .announce-page .announce-row-actions .btn,
 .announce-page .announce-row-actions a {
     margin: 0 4px 4px 0;
+    border-radius: 8px;
 }
 .announce-page .announce-msg {
     display: block;
@@ -145,7 +293,8 @@
 }
 .announce-modal-foot .btn {
     margin: 0 8px 8px 0;
-    border-radius: 6px;
+    border-radius: 8px;
+    font-weight: 600;
 }
 .announce-modal-foot .form-control {
     display: inline-block;

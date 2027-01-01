@@ -1,6 +1,6 @@
 # Announcements and surveys
 
-**Ticket:** CR-FY2627Q4-007  
+**Ticket:** CR-FY2627Q4-007 · child preview **CR-FY2627Q4-009** · compose children **SR-FY2627Q4-046** to **SR-FY2627Q4-050**  
 **Status:** Source on `cr/007-announcement-survey`. Tables exist only after [scripts/create_announce_module.sql](../../scripts/create_announce_module.sql) is applied.
 
 ## Purpose
@@ -12,7 +12,7 @@ Admin or a CSV-listed operator publishes announcements and surveys. Recipients s
 | Page | Who |
 | --- | --- |
 | `announce_admin.aspx` | Campaign list, start, close. `ANNOUNCEMENT_ADMIN` |
-| `announce_edit.aspx` | Compose, rich text, image upload, targeting, schedule, required response |
+| `announce_edit.aspx` | Compose, rich text with font size on selected message text, image upload / replace / delete, targeting, date-time pickers for Start On and Close On, required response. Allowed sizes are 12, 14, 18, 22, and 28 px and are kept by Preview. Survey questions are cards: Text, Multiline, MCQ, Multi choice, Yes/No. **Preview** lists matching employees and shows the recipient announcement or survey prompt without marking anyone seen |
 | `announce_results.aspx` | Reach, responses, survey answers, CSV |
 | `announce_inbox.aspx` | History for Session `WORKMAN` |
 
@@ -28,7 +28,11 @@ One rule per campaign. Filters combine. Supported fields: Active, Online (`Login
 
 ## Schedule
 
-`StartOn` / `CloseOn`. Due campaigns move to Live or Closed on page load. No new Windows service in this ticket.
+`StartOn` / `CloseOn` use a date-time picker and still store `yyyy-MM-dd HH:mm`. Due campaigns move to Live or Closed on page load. No new Windows service in this ticket.
+
+## Survey questions
+
+Compose stores `tbl_announce_question.QuestionType` as `TextLine` (single line), `Multiline`, `Single` (MCQ), `Multi`, or `YesNo`. Older rows stored as `Text` still render as multiline until the campaign is saved again; compose then loads them as Multiline.
 
 ## Related
 

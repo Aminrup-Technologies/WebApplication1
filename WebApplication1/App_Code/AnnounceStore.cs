@@ -186,7 +186,7 @@ VALUES (@CampaignId, @Text, @Type, @Sort, @Req);
 SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     IntParam("@CampaignId", campaignId),
                     StrParam("@Text", q.Text.Trim()),
-                    StrParam("@Type", string.IsNullOrWhiteSpace(q.Type) ? "Single" : q.Type),
+                    StrParam("@Type", NormalizeQuestionType(q.Type)),
                     IntParam("@Sort", i + 1),
                     BitParam("@Req", q.Required));
                 int qid = Convert.ToInt32(qidObj);
@@ -427,7 +427,34 @@ ORDER BY a.WorkmanSL, q.SortOrder, a.Id", IntParam("@Id", campaignId));
             s = Regex.Replace(s, @"\son\w+\s*=\s*(""[^""]*""|'[^']*'|[^\s>]+)", "", RegexOptions.IgnoreCase);
             s = Regex.Replace(s, @"javascript\s*:", "", RegexOptions.IgnoreCase);
             s = Regex.Replace(s, @"<img\b([^>]*)>", new MatchEvaluator(SanitizeImage), RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"<span\b([^>]*)>", new MatchEvaluator(SanitizeSpan), RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"<font\b([^>]*)>", new MatchEvaluator(SanitizeFont), RegexOptions.IgnoreCase);
             return s;
+        }
+
+        public static string NormalizeQuestionType(string type)
+        {
+            string value = (type ?? "").Trim();
+            if (string.Equals(value, "MCQ", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(value, "Single", StringComparison.OrdinalIgnoreCase))
+                return "Single";
+            if (string.Equals(value, "Multi", StringComparison.OrdinalIgnoreCase)) return "Multi";
+            if (string.Equals(value, "YesNo", StringComparison.OrdinalIgnoreCase)) return "YesNo";
+            if (string.Equals(value, "Multiline", StringComparison.OrdinalIgnoreCase)) return "Multiline";
+            if (string.Equals(value, "TextLine", StringComparison.OrdinalIgnoreCase)) return "TextLine";
+            return "Text";
+        }
+
+        public static bool IsFreeTextQuestion(string type)
+        {
+            string value = NormalizeQuestionType(type);
+            return value == "Text" || value == "TextLine" || value == "Multiline";
+        }
+
+        public static bool IsMultilineQuestion(string type)
+        {
+            string value = NormalizeQuestionType(type);
+            return value == "Text" || value == "Multiline";
         }
 
         public static DataTable DistinctMuster(string column)
@@ -451,6 +478,38 @@ ORDER BY a.WorkmanSL, q.SortOrder, a.Id", IntParam("@Id", campaignId));
                 return "";
             }
             return "<img src=\"" + HttpUtility.HtmlAttributeEncode(url) + "\" alt=\"\" style=\"max-width:100%;height:auto;\" />";
+        }
+
+        private static string SanitizeSpan(Match match)
+        {
+            string size = AllowedFontSize(match.Groups[1].Value);
+            if (string.IsNullOrEmpty(size)) return "<span>";
+            return "<span style=\"font-size:" + size + ";\">";
+        }
+
+        private static string SanitizeFont(Match match)
+        {
+            string attrs = match.Groups[1].Value;
+            string size = AllowedFontSize(attrs);
+            if (string.IsNullOrEmpty(size))
+            {
+                Match named = Regex.Match(attrs, @"size\s*=\s*(""([1-7])""|'([1-7])'|([1-7]))", RegexOptions.IgnoreCase);
+                if (named.Success)
+                {
+                    string n = named.Groups[2].Success ? named.Groups[2].Value : (named.Groups[3].Success ? named.Groups[3].Value : named.Groups[4].Value);
+                    return "<font size=\"" + n + "\">";
+                }
+                return "<font>";
+            }
+            return "<font style=\"font-size:" + size + ";\">";
+        }
+
+        private static string AllowedFontSize(string attrs)
+        {
+            if (string.IsNullOrEmpty(attrs)) return "";
+            Match size = Regex.Match(attrs, @"font-size\s*:\s*(12|14|16|18|22|28)px", RegexOptions.IgnoreCase);
+            if (!size.Success) return "";
+            return size.Groups[1].Value + "px";
         }
 
         private static string SaveAnswers(int campaignId, string workman, Dictionary<int, string> answers)
@@ -521,6 +580,11 @@ VALUES (@CampaignId, @QuestionId, @Workman, @Answer)",
                 || !string.IsNullOrWhiteSpace(include);
             if (!hasFilter && !ToBool(rule["RequireActive"])) return false;
             return true;
+        }
+
+        public static bool IsCurrentlyOnline(DataRow person)
+        {
+            return IsOnline(person);
         }
 
         private static bool IsOnline(DataRow person)

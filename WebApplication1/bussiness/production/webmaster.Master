@@ -411,15 +411,15 @@
                         <asp:HiddenField ID="hidAnnounceId" runat="server" />
                     </div>
                     <div class="announce-modal-foot">
-                        <asp:Button ID="btnAnnounceOnDuty" runat="server" Text="On duty / Immediate" CssClass="btn btn-warning" OnClick="btnAnnounceOnDuty_Click" />
+                        <asp:Button ID="btnAnnounceOnDuty" runat="server" Text="On duty / Immediate" CssClass="btn announce-btn announce-btn-warning" OnClick="btnAnnounceOnDuty_Click" />
                         <asp:DropDownList ID="ddlAnnounceSnooze" runat="server" CssClass="form-control">
                             <asp:ListItem Text="Remind in 15 min" Value="15"></asp:ListItem>
                             <asp:ListItem Text="Remind in 1 hour" Value="60"></asp:ListItem>
                             <asp:ListItem Text="Remind in 4 hours" Value="240"></asp:ListItem>
                             <asp:ListItem Text="Remind next login" Value="720"></asp:ListItem>
                         </asp:DropDownList>
-                        <asp:Button ID="btnAnnounceRemind" runat="server" Text="Remind me later" CssClass="btn btn-default" OnClick="btnAnnounceRemind_Click" />
-                        <asp:Button ID="btnAnnounceAck" runat="server" Text="Acknowledged" CssClass="btn btn-success" OnClick="btnAnnounceAck_Click" />
+                        <asp:Button ID="btnAnnounceRemind" runat="server" Text="Remind me later" CssClass="btn announce-btn announce-btn-muted" OnClick="btnAnnounceRemind_Click" />
+                        <asp:Button ID="btnAnnounceAck" runat="server" Text="Acknowledged" CssClass="btn announce-btn announce-btn-success" OnClick="btnAnnounceAck_Click" />
                     </div>
                 </div>
             </asp:Panel>

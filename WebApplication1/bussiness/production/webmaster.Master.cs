@@ -429,19 +429,20 @@ namespace WebApplication1.gentelella_master.production
                 int qid = Convert.ToInt32(questions.Rows[i]["Id"]);
                 string type = Convert.ToString(questions.Rows[i]["QuestionType"]);
                 phAnnounceSurvey.Controls.Add(new System.Web.UI.LiteralControl("<div style=\"margin-top:10px;\"><strong>" + HttpUtility.HtmlEncode(Convert.ToString(questions.Rows[i]["QuestionText"])) + "</strong><br/>"));
-                if (string.Equals(type, "Text", StringComparison.OrdinalIgnoreCase))
+                if (AnnounceStore.IsFreeTextQuestion(type))
                 {
                     System.Web.UI.WebControls.TextBox txt = new System.Web.UI.WebControls.TextBox();
                     txt.ID = "ann_q_" + qid.ToString();
                     txt.CssClass = "form-control";
-                    txt.TextMode = System.Web.UI.WebControls.TextBoxMode.MultiLine;
+                    if (AnnounceStore.IsMultilineQuestion(type))
+                        txt.TextMode = System.Web.UI.WebControls.TextBoxMode.MultiLine;
                     phAnnounceSurvey.Controls.Add(txt);
                 }
                 else if (string.Equals(type, "Multi", StringComparison.OrdinalIgnoreCase))
                 {
                     System.Web.UI.WebControls.CheckBoxList cbl = new System.Web.UI.WebControls.CheckBoxList();
                     cbl.ID = "ann_q_" + qid.ToString();
-                    cbl.CssClass = "form-control";
+                    cbl.CssClass = "announce-choice-list";
                     System.Data.DataTable options = AnnounceStore.Options(qid);
                     for (int o = 0; o < options.Rows.Count; o++)
                         cbl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
@@ -449,22 +450,21 @@ namespace WebApplication1.gentelella_master.production
                 }
                 else
                 {
-                    System.Web.UI.WebControls.DropDownList ddl = new System.Web.UI.WebControls.DropDownList();
-                    ddl.ID = "ann_q_" + qid.ToString();
-                    ddl.CssClass = "form-control";
-                    ddl.Items.Add(new System.Web.UI.WebControls.ListItem("-- Select --", ""));
+                    System.Web.UI.WebControls.RadioButtonList rbl = new System.Web.UI.WebControls.RadioButtonList();
+                    rbl.ID = "ann_q_" + qid.ToString();
+                    rbl.CssClass = "announce-choice-list";
                     if (string.Equals(type, "YesNo", StringComparison.OrdinalIgnoreCase))
                     {
-                        ddl.Items.Add("Yes");
-                        ddl.Items.Add("No");
+                        rbl.Items.Add("Yes");
+                        rbl.Items.Add("No");
                     }
                     else
                     {
                         System.Data.DataTable options = AnnounceStore.Options(qid);
                         for (int o = 0; o < options.Rows.Count; o++)
-                            ddl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
+                            rbl.Items.Add(Convert.ToString(options.Rows[o]["OptionText"]));
                     }
-                    phAnnounceSurvey.Controls.Add(ddl);
+                    phAnnounceSurvey.Controls.Add(rbl);
                 }
                 phAnnounceSurvey.Controls.Add(new System.Web.UI.LiteralControl("</div>"));
             }

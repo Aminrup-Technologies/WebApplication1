@@ -8,7 +8,7 @@
 | --- | --- |
 | `tbl_announce_campaign` | Type, title, HTML body, status, priority, required response, schedule, `CreatedBy` = `WorkmanSL` |
 | `tbl_announce_target_rule` | Active / Online plus optional WorkState, WorkRegion, WorkCompany, WorkSite, WorksiteCode, UserRoleType, SkillCategory, SkillDesignation, include/exclude CSV |
-| `tbl_announce_question` | Survey question text, type, sort, required flag |
+| `tbl_announce_question` | Survey question text, type (`TextLine`, `Multiline`, `Single`, `Multi`, `YesNo`; legacy `Text` still accepted), sort, required flag |
 | `tbl_announce_option` | Option text for Single / Multi questions |
 | `tbl_announce_receipt` | One row per campaign + `WorkmanSL`: last action, seen, on-duty, remind, acknowledged, survey submitted |
 | `tbl_announce_receipt_log` | Action trail; `OriginalAdmin` when Switch User is active |
