@@ -24,6 +24,8 @@ Also:
 - Do not modify `.aspx`, `.cs`, or SQL **logic** in a governance-only PR.
 - Keep `WebApplication1.csproj` Compile items unique.
 - After adding or modifying a feature on a ticket / feature branch: **ask** the prompter to test on localhost pointed at UAT DB `atserp_uat` or LIVE DB `ats_erp`. Commit and merge back into `Jan_to_Mar_2027_Support_N_Dev_Works` only after that confirmation. Do not invent test results.
+- **iTop:** create only after prompter confirmation; **assign when work starts**; **resolve when that ticket is committed and merged**; never auto-close. See `.cursor/rules/itop-rest-lifecycle.mdc`.
+- **Child tickets:** small or minor enhancements keep their own ticket ID and are tagged to the parent ticket. See `.cursor/rules/pre-task-mandatory.mdc`.
 
 ## CODEOWNERS
 

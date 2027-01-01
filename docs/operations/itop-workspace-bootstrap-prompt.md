@@ -77,8 +77,8 @@ Triggers must include Context REST/JSON (already configured on this iTop).
 ### Gated actions (prompter-driven — do not spam iTop)
 | Step | When allowed | REST |
 | Create | Only after I confirm the proposed ticket (type + title) | core/create UserRequest |
-| Assign | Only when I ask (e.g. “assign to Sr. Developer”) | ev_assign team 8 + agent |
-| Resolve | When git work for that ticket is done (commit/PR as agreed) or I say resolve | ev_resolve + HTML solution |
+| Assign | When work starts on that ticket | ev_assign team 8 + agent |
+| Resolve | When that ticket is committed and merged, or I say resolve | ev_resolve + HTML solution |
 | Close | NEVER auto. No ev_close unless I explicitly ask in that turn | — |
 
 ### Task-start script
@@ -90,7 +90,8 @@ Triggers must include Context REST/JSON (already configured on this iTop).
 
 ### Hard stops
 - No create before confirmation
-- No assign unless asked
+- Assign when work starts
+- Resolve when committed and merged
 - No auto-close
 - Prefer core/apply_stimulus over raw status updates
 - Prefer AuthorizationService / existing product rules in THIS repo; do not weaken auth “to make iTop work”
