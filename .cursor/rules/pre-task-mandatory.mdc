@@ -86,6 +86,7 @@ Normative rules live in `CONTRIBUTING.md` and `SECURITY_FOUNDATION_BASELINE.md`.
 
 - Confirm the work still matches the agreed ticket **IR / SR / CR** (reclassify + new ticket if scope shifted)
 - For a feature add/modify: stop and ask for localhost testing on UAT DB or LIVE DB; do not commit or merge until the prompter confirms
+- After each successful commit: show the gap between the current branch and default branch `Jan_to_Mar_2027_Support_N_Dev_Works` (see `.cursor/rules/post-commit-default-gap.mdc`)
 - Update `docs/operations/ticket-register-FY26-27-Q4.md` to `Done` / `Cancelled` with branch/PR and a one-line outcome
 - Note Documentation Impact (module / architecture / database / N/A)
 - For **IR** / debug: leave a short root-cause note; only ship a fix once cause is verified

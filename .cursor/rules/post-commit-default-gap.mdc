@@ -1,0 +1,39 @@
+---
+description: After each commit, report the gap between the current branch and the default branch
+alwaysApply: true
+---
+
+# Post-commit default-branch gap
+
+After **each** successful git commit, show the prompter the gap between the current branch and the default branch.
+
+Default branch: `Jan_to_Mar_2027_Support_N_Dev_Works`.
+
+## Do
+
+1. Confirm the commit succeeded (`git status` / `git log -1`).
+2. Compare current `HEAD` to the local default branch. If the local default is missing, use `origin/Jan_to_Mar_2027_Support_N_Dev_Works`.
+3. Report:
+   - current branch name
+   - default branch name
+   - commits ahead of default
+   - commits behind default
+   - short `git log --oneline` of commits on current but not on default (cap at 20; if more, say how many remain)
+4. If current **is** the default branch, still report ahead `0` / behind `0` versus itself, and also ahead/behind versus `origin/Jan_to_Mar_2027_Support_N_Dev_Works` when that remote-tracking branch exists.
+
+## Commands
+
+```text
+git rev-parse --abbrev-ref HEAD
+git rev-list --left-right --count Jan_to_Mar_2027_Support_N_Dev_Works...HEAD
+git log --oneline Jan_to_Mar_2027_Support_N_Dev_Works..HEAD
+git log --oneline HEAD..Jan_to_Mar_2027_Support_N_Dev_Works
+```
+
+`git rev-list --left-right --count A...HEAD` prints `behind ahead` (left = default only, right = current only).
+
+## Do not
+
+- Invent ahead/behind counts.
+- Fetch, pull, push, or merge unless the prompter asked in that turn.
+- Skip the report because the commit was docs-only or the gap is zero.

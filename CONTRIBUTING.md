@@ -77,6 +77,7 @@ After adding or modifying a feature on a ticket / feature branch, do **not** com
    - LIVE DB `ats_erp`.
 2. Wait for the prompter to name the catalog and confirm the localhost result. Do not invent UAT or LIVE test evidence.
 3. Only after that confirmation: commit the ticket branch and merge it back into the default working branch `Jan_to_Mar_2027_Support_N_Dev_Works`.
+4. After each successful commit, report the gap between the current branch and default branch `Jan_to_Mar_2027_Support_N_Dev_Works`: commits ahead, commits behind, and the short commit list. See `.cursor/rules/post-commit-default-gap.mdc`.
 
 Docs-only or governance-only tickets skip the localhost DB test. Runtime, SQL, and config behavior changes do not.
 
