@@ -52,6 +52,8 @@ CR-2026Q4-036: the 72-hour approval clock starts at Exit (`ExitClosedOn`). Windo
 
 CR-FY2627Q4-003: `job_360_view.aspx` has a **Logs** tab after Admin. The lifecycle grid reads `~/Logs/Job_Workflow_Logs/{JOBID}.txt` on the current IIS host. The block/unblock grid reads `tbl_job_approval_lock_audit` for that JOBID and is visible only when `AuthorizationService.IsAdmin()` is true. The Admin tab milestone timeline is unchanged.
 
+CR-FY2627Q4-004: after a successful JOB360 write, `job_360_view.aspx` appends `JobWorkflowLogger.LogAction` for that JOBID so the Logs lifecycle grid can show the event. Covered writes include attendance edit/add (already logged), core details, worker invalidate, permit download, Exit 72h unlock, non-Exit unblock, permit bypass, reset to created, cancel/void, delete, fix & resubmit, force OUT-punch, and approval rollback. Hop redirects and Raw Inspector stay off the lifecycle file.
+
 ## Security
 
 - Session presence on pages; JOB360 chrome via `AuthorizationService.CanAccess(JOB360_OVERRIDE)` (Admin **or** Office Staff).
@@ -79,4 +81,5 @@ See audit UAT IDs (006, 021, 029, 040, 035, …). Cancel codes `'6'` / `'0'` dec
 | CR-FY2627Q4-001 | Scorecard trail shows JOBID Date, Blocked on, and Unblocked on |
 | CR-FY2627Q4-002 | Scorecard month navigation filters by JOBID `CreatedDate` |
 | CR-FY2627Q4-003 | JOB360 Logs tab: lifecycle file grid and Admin-only block/unblock audit grid |
+| CR-FY2627Q4-004 | JOB360 Admin writes append lifecycle log rows for the Logs tab |
 | Roadmap | `JOBID_V2.2_ROADMAP.md` (label `jobid-v2.2`, not Security Foundation v2.2) |
