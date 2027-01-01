@@ -5228,7 +5228,6 @@
     <None Include="connections.config.example" />
     <None Include="Properties\PublishProfiles\atsuat.aminruptechnologies.co.in - Web Deploy.pubxml" />
     <None Include="Properties\PublishProfiles\atswork.co.in - Web Deploy.pubxml" />
-    <None Include="Properties\PublishProfiles\ats_live.pubxml" />
     <None Include="Properties\PublishProfiles\deploy.pubxml" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
