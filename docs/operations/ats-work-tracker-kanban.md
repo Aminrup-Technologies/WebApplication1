@@ -1,6 +1,6 @@
 # ATS work tracker (Kanban)
 
-Rendered on GitHub from branch **`sr/040-itop-create-on-ask`**. Open this file in the GitHub blob viewer (not the raw view) so tables render.
+Rendered on GitHub from branch **`Jan_to_Mar_2027_Support_N_Dev_Works`**. Open this file in the GitHub blob viewer (not the raw view) so tables render.
 
 **Living board.** Refresh this file after every ticket-register change.  
 **View of:** [`ticket-register-FY26-27-Q4.md`](ticket-register-FY26-27-Q4.md), [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md), [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md), [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md), [`../architecture/README.md`](../architecture/README.md)  
@@ -94,8 +94,8 @@ Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 | --- | --- | --- | --- |
 | Completed | SR-FY2627Q4-027 | Add localhost UAT/LIVE test gate before commit and merge | Register Done |
 | Completed | SR-FY2627Q4-028 | Confirm feature branch after ticket type is finalized | Register Done; read-only |
-| Completed | SR-FY2627Q4-040 | Ask to create iTop after planning finalization and after task delivery | Register Done; prompter declined iTop; living Kanban restored on this branch |
-| Completed | SR-FY2627Q4-041 | Place always-on Cursor rule books on the Q4 line | Register Done; post-commit gap rule always-on; prompter declined iTop |
+| Completed | SR-FY2627Q4-040 | Ask to create iTop after planning finalization and after task delivery | Register Done; merged via `4a6d5cd`; prompter declined iTop |
+| Completed | SR-FY2627Q4-041 | Place always-on Cursor rule books on the Q4 line | Register Done; merge `4a6d5cd`; post-commit gap rule always-on; prompter declined iTop |
 
 ---
 
