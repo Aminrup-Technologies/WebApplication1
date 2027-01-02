@@ -6,7 +6,7 @@ Rendered on GitHub from branch **`sr/040-itop-create-on-ask`**. Open this file i
 **View of:** [`ticket-register-FY26-27-Q4.md`](ticket-register-FY26-27-Q4.md), [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md), [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md), [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md), [`../architecture/README.md`](../architecture/README.md)  
 **History snapshot:** [`ats-work-tracker-kanban-2026-Q4.md`](ats-work-tracker-kanban-2026-Q4.md) (frozen; do not use for live status)  
 **Not:** a second ledger, Gate 0 closure, or implementation authorization  
-**Updated:** 2027-01-02 · **Refresh:** SR-FY2627Q4-040  
+**Updated:** 2027-01-02 · **Refresh:** SR-FY2627Q4-041  
 **Rule:** `.cursor/rules/ats-work-tracker-kanban.mdc`  
 **Default line:** `Jan_to_Mar_2027_Support_N_Dev_Works`
 
@@ -26,11 +26,11 @@ HRMS CR-001…028 stay **Proposed**. Gate 0 CR-030…035 stay **OPEN**. Implemen
 
 | Stream | Planning | Pipeline | Completed | Runtime impl in routing |
 | --- | ---: | ---: | ---: | ---: |
-| Current quarter (FY26-27 Q4 register) | 0 | 4 | 49 | **1** (CR-FY2627Q4-010) |
+| Current quarter (FY26-27 Q4 register) | 0 | 4 | 50 | **1** (CR-FY2627Q4-010) |
 | Leftover Oct–Dec product (CR-036) | 0 | 1 | 0 | **1** |
 | A — HRMS | 28 | 1 (PR #131 docs) | 2 | **0** |
 | B — ERP architecture / Gate 0 | 6 | 1 (PR #132 docs) | 10 | **0** |
-| **Total cards** | **34** | **7** | **61** | **2** |
+| **Total cards** | **34** | **7** | **62** | **2** |
 
 Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 
@@ -95,6 +95,7 @@ Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 | Completed | SR-FY2627Q4-027 | Add localhost UAT/LIVE test gate before commit and merge | Register Done |
 | Completed | SR-FY2627Q4-028 | Confirm feature branch after ticket type is finalized | Register Done; read-only |
 | Completed | SR-FY2627Q4-040 | Ask to create iTop after planning finalization and after task delivery | Register Done; prompter declined iTop; living Kanban restored on this branch |
+| Completed | SR-FY2627Q4-041 | Place always-on Cursor rule books on the Q4 line | Register Done; post-commit gap rule always-on; prompter declined iTop |
 
 ---
 

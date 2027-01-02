@@ -24,6 +24,7 @@ Also:
 - Do not modify `.aspx`, `.cs`, or SQL **logic** in a governance-only PR.
 - Keep `WebApplication1.csproj` Compile items unique.
 - After adding or modifying a feature on a ticket / feature branch: **ask** the prompter to test on localhost pointed at UAT DB `atserp_uat` or LIVE DB `ats_erp`. Commit and merge back into `Jan_to_Mar_2027_Support_N_Dev_Works` only after that confirmation. Do not invent test results.
+- Cursor always-on rule books live in `.cursor/rules/` with `alwaysApply: true`: `ats-org-context.mdc`, `pre-task-mandatory.mdc`, `itop-rest-lifecycle.mdc`, `ats-work-tracker-kanban.mdc`, `post-commit-default-gap.mdc`. After each successful commit, report the current-branch gap versus the default line.
 
 ## CODEOWNERS
 

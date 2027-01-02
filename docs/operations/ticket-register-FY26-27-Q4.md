@@ -69,6 +69,7 @@ Do not reuse Oct–Dec 2026 IDs (`*-2026Q4-*`) on this line.
 | SR-FY2627Q4-038 | SR | Create and assign iTop for CR-FY2627Q4-010 | Done | iTop **R-000423** (id 418) | 2027-01-02 | 2027-01-02 | Created UserRequest org 6, service 4, sub 54. ev_assign team 8 IT Support, agent 13 Sr. Developer. Status assigned. Left assigned; not resolved or closed. |
 | SR-FY2627Q4-039 | SR | Create and assign iTop for IR-FY2627Q4-005 | Done | iTop **R-000424** (id 419) | 2027-01-02 | 2027-01-02 | Created UserRequest org 6, service 2, sub 52. ev_assign team 8 IT Support, agent 13 Sr. Developer. Status assigned. Left assigned; not resolved or closed. |
 | SR-FY2627Q4-040 | SR | Ask to create iTop after planning finalization and after task delivery | Done | `sr/040-itop-create-on-ask` | 2027-01-02 | 2027-01-02 | Agent asks to create iTop after planning finalization / move to build, and again after task delivery if iTop is missing. Create only after yes. Prompter declined iTop for this SR. Living Kanban restored and refreshed. No iTop. |
+| SR-FY2627Q4-041 | SR | Place always-on Cursor rule books on the Q4 line | Done | `sr/041-always-on-rule-books` | 2027-01-02 | 2027-01-02 | Restored `post-commit-default-gap.mdc` with `alwaysApply: true`. All five Cursor rule books are always-on. Prompter declined iTop. Prompter asked commit and merge to default. No iTop. |
 
 ## Status values
 
