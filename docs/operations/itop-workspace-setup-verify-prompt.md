@@ -33,7 +33,7 @@ Audit whether THIS workspace has the same iTop REST + ticket lifecycle setup we 
 - [ ] `.cursor/rules/itop-rest-lifecycle.mdc` exists with `alwaysApply: true`
 - [ ] Rule encodes auth from `.itop.local.env` only (not User env)
 - [ ] Rule maps IR→2/52, SR→2/53, CR→4/54
-- [ ] Rule gates: create only after prompter confirm; assign only when asked; resolve on commit/PR done; never auto `ev_close`
+- [ ] Rule gates: ask to create iTop after planning finalization / move to build, and after task delivery if iTop is missing; create only after the prompter says yes; assign only when asked; resolve on commit/PR done; never auto `ev_close`
 - [ ] `.cursor/rules/pre-task-mandatory.mdc` (or equivalent) exists with `alwaysApply: true`
 - [ ] Pre-task: one task → one ticket → one pipeline; IR/SR/CR definitions; task-start line `Ticket: {ID} · Type · Title`
 - [ ] Pre-task points at iTop gates / lifecycle rule

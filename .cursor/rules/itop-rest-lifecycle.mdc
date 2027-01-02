@@ -1,5 +1,5 @@
 ---
-description: iTop REST — map IR/SR/CR; create after confirm; assign on ask; resolve on PR/commit; never auto-close
+description: iTop REST — map IR/SR/CR; ask to create after planning and after delivery; create only on yes; assign on ask; never auto-close
 alwaysApply: true
 ---
 
@@ -33,7 +33,8 @@ Do **not** spam iTop. Follow the prompter’s explicit gates:
 
 | Step | When the agent may do it | REST |
 | --- | --- | --- |
-| **Create** | Only **after the prompter confirms** the Q4 ticket (type + title). Confirmation phrases include “confirm”, “yes create iTop”, “proceed with ticket creation”, or clear assent after the agent proposed the ticket. | `core/create` `UserRequest` with mapped service/sub |
+| **Ask to create** | After **planning finalization**, when moving to **build**, the agent must ask: create the iTop ticket for this Q4 ID? After **task delivery**, if no iTop exists yet, ask again. Asking is mandatory. Creating is not. | — |
+| **Create** | Only after the prompter answers **yes** to that ask, or explicitly asks to create in the current turn (e.g. “create iTop”, “yes create iTop”, “Create and Assign”). Planning confirm, CR approval, and build start do **not** create iTop by themselves. | `core/create` `UserRequest` with mapped service/sub |
 | **Assign** | Only when the **prompter asks** to assign (e.g. “assign to Sr. Developer”). Do not assign on create by default. | `ev_assign` (team 8 + named agent) |
 | **Resolve** | When the **task is finished in git**: PR opened/merged as agreed **and** the resolution commit is done (or the prompter says the work is complete and to resolve). Put root cause + fix + PR link in `solution`. | `ev_resolve` only |
 | **Close** | **Never** auto. No `ev_close` unless the prompter explicitly asks to close that ticket in the current turn. | — |
@@ -41,9 +42,11 @@ Do **not** spam iTop. Follow the prompter’s explicit gates:
 ### Create flow (checklist)
 
 1. Propose `Ticket: {ID} · Type · Title` and register row (`Proposed` / `Confirmed`).  
-2. Wait for **prompter confirmation**.  
-3. Then create iTop with auto tags; write `ref` / id back to the register Notes.  
-4. Do **not** assign unless asked in the same or a later message.
+2. Wait for **prompter confirmation** of the Q4 ticket / planning finalization.  
+3. When moving to **build**, **ask** whether to create the iTop ticket. Do not create until the prompter says yes.  
+4. After **task delivery**, if iTop was not created, **ask** again. Do not create until the prompter says yes.  
+5. On yes: create with auto tags; write `ref` / id back to the register Notes.  
+6. Do **not** assign unless asked in the same or a later message.
 
 ### Resolve flow (checklist)
 
@@ -54,7 +57,9 @@ Do **not** spam iTop. Follow the prompter’s explicit gates:
 
 ## 3. Hard stops
 
-- No iTop create before prompter confirmation.  
+- After planning finalization / move to build, and after task delivery if iTop is still missing, the agent must ask to create the iTop ticket.  
+- No iTop create unless the prompter says yes or explicitly asks to create.  
+- Q4 confirm, planning finalization, and build start are not themselves iTop create.  
 - No assign unless prompter asks.  
 - No `ev_close` in the default pipeline.  
 - One Q4 ticket ↔ one iTop UserRequest when mirroring; do not reuse IDs.
