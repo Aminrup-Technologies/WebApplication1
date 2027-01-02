@@ -1,0 +1,24 @@
+---
+description: UAT ERP connections.config always uses catalog atserp_uat until the prompter names another catalog
+alwaysApply: true
+---
+
+# UAT connections catalog
+
+UAT site `atsuat.aminruptechnologies.co.in` uses SQL catalog **`atserp_uat`**.
+
+## Do
+
+- Keep UAT `connections.config` `Initial Catalog=atserp_uat`.
+- After any UAT publish or config restore, dump UAT `connections.config` and confirm the catalog is `atserp_uat`.
+- Keep LIVE `atswork.co.in` on `ats_erp`. Do not copy LIVE `connections.config` onto UAT.
+
+## Do not
+
+- Point UAT `connections.config` at `ats_erp` unless the prompter explicitly names that catalog in the current turn.
+- Publish local or LIVE `connections.config` to UAT.
+- Print connection passwords.
+
+## Until
+
+This catalog stays `atserp_uat` until the prompter explicitly mentions a different UAT catalog.
