@@ -6150,6 +6150,7 @@
     <Compile Include="App_Code\JobIdCodec.cs" />
     <Compile Include="App_Code\JobApprovalLock.cs" />
     <Compile Include="App_Code\JobStatusConstants.cs" />
+    <Compile Include="App_Code\JobInboxWindow.cs" />
     <Compile Include="App_Code\NotificationHelper.cs" />
     <Compile Include="App_Code\ImpersonationAudit.cs" />
     <Compile Include="App_Code\AuthorizationService.cs" />

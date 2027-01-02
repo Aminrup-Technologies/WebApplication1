@@ -99,12 +99,15 @@ namespace WebApplication1.bussiness.production
 
         private void ActiveJOB_Checker()
         {
-            string query = "SELECT CONCAT(JOBID, ' : ', CONVERT(VARCHAR, CreatedDate, 105)) AS DisplayText, JOBID as ValueField FROM tbl_jobs WHERE [CreatedDate] >= DATEADD(DAY, -3, GETDATE()) AND Creator_Workman=@Workman AND JOBID_Status='Active' AND MasterStatusCode='3' AND EntryExit='Entry' ORDER BY CreatedDate DESC";
+            // CR-FY2627Q4-010: same CreatedDate window as IN-Punch so HR can OUT/Close after a backdated IN.
+            int inboxDays = JobInboxWindow.GetInboxDays(Session["WORKMAN"].ToString());
+            string query = "SELECT CONCAT(JOBID, ' : ', CONVERT(VARCHAR, CreatedDate, 105)) AS DisplayText, JOBID as ValueField FROM tbl_jobs WHERE [CreatedDate] >= DATEADD(DAY, -@InboxDays, GETDATE()) AND Creator_Workman=@Workman AND JOBID_Status='Active' AND MasterStatusCode='3' AND EntryExit='Entry' ORDER BY CreatedDate DESC";
 
             dbcl.Sqlconnection();
             dbcl.ConnectDb();
             using (SqlCommand cmd = new SqlCommand(query, dbcl.Conn))
             {
+                cmd.Parameters.AddWithValue("@InboxDays", inboxDays);
                 cmd.Parameters.AddWithValue("@Workman", Session["WORKMAN"].ToString());
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {

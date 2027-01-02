@@ -14,6 +14,7 @@ Reverse-document tables from **code and scripts**, not from an assumed schema du
 | `tbl_job_approval_lock_audit` | [tbl_job_approval_lock_audit.md](tbl_job_approval_lock_audit.md) |
 | `tbl_attendance` | [tbl_attendance.md](tbl_attendance.md) |
 | `tbl_jobspermit` | [tbl_jobspermit.md](tbl_jobspermit.md) |
+| `tlb_Backdate_Exceptions` | [tlb_backdate_exceptions.md](tlb_backdate_exceptions.md) |
 | Geo catalogs | [geo-catalog.md](geo-catalog.md) |
 | Expense logs | [tbl_expenselogs.md](tbl_expenselogs.md) |
 | SP call list | [stored-procedure-call-contracts.md](stored-procedure-call-contracts.md) |

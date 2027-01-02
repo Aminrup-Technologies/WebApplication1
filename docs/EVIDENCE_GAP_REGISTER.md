@@ -22,6 +22,7 @@ Close a row only when the cited **Future source** lands in git (script, export, 
 | EG-013 | Attach manpower | `SP_Insert_EmployeeAttendance` body | [jobid.md](modules/jobid.md) / attendance wrap | Extra attendance insert path | SP body or params from `attach_manpower.aspx.cs` |
 | EG-014 | Public / legacy | `ApplyformSp`, `GetActiveJobOpenings`, `Product_Crud`, `Category_Crud`, `Cart_Crud`, `Dashboard`, `User_Crud` | [public-site.md](modules/public-site.md), [legacy-admin.md](modules/legacy-admin.md) | Out of ERP Session model; not in ERP table priority | Only if those apps are brought into the ERP program |
 | EG-015 | Overlay groups UI | v2.3 overlay CRUD / groups pages | Architecture notes “not started” | No UI to document | Future `feature/security-admin-v2.3` with evidence |
+| EG-016 | JOBID backdate | `tlb_Backdate_Exceptions` CREATE TABLE / full column list | [tlb_backdate_exceptions.md](database/tlb_backdate_exceptions.md) call contract | Cannot claim live catalog shape | SQL export or `scripts/` CREATE |
 
 ## How to add a row
 

@@ -8,6 +8,9 @@ When: 05-Sep-2026
 Why: UAT-006 / UAT-021 — restore legacy IN-Punch inbox eligibility so permit-required (ARC, MasterStatusCode='1') jobs appear immediately after create. Duplicate Entry checks and parameterized SQL are unchanged.
 When: 05-Sep-2026
 Why: UAT-046 / UAT-047 / UAT-048 / UAT-049 — Page_Load catches FormatException from DecodeJobID so invalid jobid tokens do not 500. Decode algorithm and inbox authorization are unchanged.
+When: 02-Jan-2027
+Why: CR-FY2627Q4-010 — HR can create backdated JOBIDs beyond the 3-day inbox, then cannot add manpower.
+What: ActiveJOB_Checker uses JobInboxWindow so an active backdate exception can widen CreatedDate; creator and Active stay. Worker scan checks unchanged.
 ======================================================================================
 */
 
@@ -111,13 +114,16 @@ namespace WebApplication1.bussiness.production
         {
             // Legacy parity with job_inpunch.aspx.cs ActiveJOB_Checker():
             // permit-required (ARC / MasterStatusCode='1') jobs are IN-Punch eligible immediately after create.
-            // Do not require MasterStatusCode='3'. Keep the 3-day Active creator inbox and parameterized SQL.
-            string query = "SELECT CONCAT(JOBID, ' : ', CONVERT(VARCHAR, CreatedDate, 105)) AS DisplayText, JOBID as ValueField FROM tbl_jobs WHERE [CreatedDate] >= DATEADD(DAY, -3, GETDATE()) AND Creator_Workman=@Workman AND JOBID_Status='Active' ORDER BY CreatedDate DESC";
+            // Do not require MasterStatusCode='3'. Default inbox stays 3-day Active creator.
+            // CR-FY2627Q4-010: active backdate exception may widen CreatedDate only.
+            int inboxDays = JobInboxWindow.GetInboxDays(Session["WORKMAN"].ToString());
+            string query = "SELECT CONCAT(JOBID, ' : ', CONVERT(VARCHAR, CreatedDate, 105)) AS DisplayText, JOBID as ValueField FROM tbl_jobs WHERE [CreatedDate] >= DATEADD(DAY, -@InboxDays, GETDATE()) AND Creator_Workman=@Workman AND JOBID_Status='Active' ORDER BY CreatedDate DESC";
 
             dbcl.Sqlconnection();
             dbcl.ConnectDb();
             using (SqlCommand cmd = new SqlCommand(query, dbcl.Conn))
             {
+                cmd.Parameters.AddWithValue("@InboxDays", inboxDays);
                 cmd.Parameters.AddWithValue("@Workman", Session["WORKMAN"].ToString());
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {

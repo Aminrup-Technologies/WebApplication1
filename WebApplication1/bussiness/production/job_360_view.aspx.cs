@@ -1473,6 +1473,8 @@ namespace WebApplication1.bussiness.production
             {
                 divBottleneck.Attributes["class"] = "alert alert-danger text-white font-weight-bold";
                 lbl_bottleneck.Text = "SYSTEM LOCKOUT: Job is older than 3 days. Standard processing is disabled.";
+                if (IsAdmin())
+                    lbl_bottleneck.Text += " Admin / Office Staff can still add manpower from the Manpower tab.";
                 ApplyLockoutForceOutVisibility(entryExitStatus, dtFirstInPunchLogic);
             }
 

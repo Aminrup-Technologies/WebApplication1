@@ -24,6 +24,10 @@ Sidebar: `RolePermissionDB` → `tlb_EmployeePermissions`. Page tools: overlay /
 
 UAT Admin **J8** can have `UserRoleDB=ATS-OS` / `RolePermissionDB=OS-HR` while `User_RoleType=Admin`.
 
+## JOB manpower after a backdated create (CR-FY2627Q4-010)
+
+HR creators with an active `tlb_Backdate_Exceptions` grant can create a JOBID older than 3 days. V2 IN-Punch and OUT-Punch then list that creator’s Active jobs for `Max_Backdate_Days` instead of 3. JOB360 Manpower **Add Manpower** is the Admin / Office Staff path when the job is outside the default 3-day inbox, including cross-region creates. Supervisors without a backdate exception keep the 3-day inbox.
+
 ## Related
 
 - [role-catalog-and-menus.md](../database/role-catalog-and-menus.md)
