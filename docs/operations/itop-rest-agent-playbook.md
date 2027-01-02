@@ -109,7 +109,7 @@ Team “new/resolved” still requires `service_id` with `lnkContactToService` (
 **Gated by prompter** (SR-2026Q4-015 / `.cursor/rules/itop-rest-lifecycle.mdc`):
 
 1. **Map** IR/SR/CR from task nature → auto tags **IR→2/52**, **SR→2/53**, **CR→4/54**.  
-2. **Create** iTop `UserRequest` only **after prompter confirmation** of the Q4 ticket.  
+2. After **planning finalization**, when moving to **build**, **ask** whether to create the iTop ticket. After **task delivery**, if iTop is still missing, **ask** again. **Create** only after the prompter says yes or explicitly asks to create.  
 3. **Assign** (`ev_assign`, team **8**, agent **13** / Tech Lead **6**) only when the **prompter asks**.  
 4. Do work; keep Q4 register in sync.  
 5. **Resolve** (`ev_resolve` + `solution`) when the ticket’s **commit/PR resolution** is done. **Last agent step.**  
@@ -230,7 +230,7 @@ function Invoke-Itop([string]$JsonData) {
 9. **Reassignment emails** (SR-2026Q4-011, filter fixed by IR-2026Q4-005): Trigger **Ticket Reassigned** (id 12, `agent_id` / `assignment_date`) → Action **10** caller + Action **11** agent. Its OQL filter matches only when history already has an `agent_id` change whose previous value was a real agent (`oldvalue` not `0` or empty). The first `ev_assign` therefore sends only **Ticket - Assigned**. A later agent change sends only the reassignment pair.  
 10. **Auto tags** (SR-2026Q4-013): IR→`2/52`, SR→`2/53`, CR→`4/54`. Pending/Closed/Resolve-agent notifies added; full path proven on **R-000328**.  
 11. **No auto-close** (SR-2026Q4-014): stop at **`resolved`**; rule `.cursor/rules/itop-rest-lifecycle.mdc` (`alwaysApply`).  
-12. **Prompter gates** (SR-2026Q4-015): create after confirm; assign on ask; resolve on PR/commit done.
+12. **Prompter gates** (SR-2026Q4-015 / SR-FY2627Q4-040): ask to create after planning finalization / move to build, and after task delivery if iTop is missing; create only after yes; assign on ask; resolve on PR/commit done.
 
 ## Related
 

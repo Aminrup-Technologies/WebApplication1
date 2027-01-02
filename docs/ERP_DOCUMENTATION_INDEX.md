@@ -39,7 +39,8 @@
 ## Progress tracker
 
 **Current quarter ledger (FY26-27 Q4, Jan–Mar 2027):** [ticket register](operations/ticket-register-FY26-27-Q4.md) on `Jan_to_Mar_2027_Support_N_Dev_Works`.  
-**Oct–Dec 2026 programme board (GitHub markdown viewer):** [ATS work tracker Kanban 2026 Q4](operations/ats-work-tracker-kanban-2026-Q4.md) — HRMS CR-001…028 and ERP architecture (nine hub topics + Gate 0). Prior ledger: [Oct–Dec ticket register](operations/ticket-register-2026-Q4.md).
+**Living board:** [ATS work tracker Kanban](operations/ats-work-tracker-kanban.md).  
+**Oct–Dec 2026 history snapshot:** [ATS work tracker Kanban 2026 Q4](operations/ats-work-tracker-kanban-2026-Q4.md). Prior ledger: [Oct–Dec ticket register](operations/ticket-register-2026-Q4.md).
 
 | Phase | Status |
 | --- | --- |
@@ -146,7 +147,8 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | Document | Status |
 | --- | --- |
 | [Operations hub](operations/README.md) | Present |
-| [Q4 work tracker (Kanban)](operations/ats-work-tracker-kanban-2026-Q4.md) | Present |
+| [Living ATS Kanban](operations/ats-work-tracker-kanban.md) | Present |
+| [Oct–Dec Kanban snapshot](operations/ats-work-tracker-kanban-2026-Q4.md) | Frozen history |
 | [FY26-27 Q4 ticket register](operations/ticket-register-FY26-27-Q4.md) | Present |
 | [Oct–Dec 2026 ticket register](operations/ticket-register-2026-Q4.md) | Present |
 | [Release template](release/TEMPLATE/README.md) | Present |
