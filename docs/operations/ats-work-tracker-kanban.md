@@ -6,7 +6,7 @@ Rendered on GitHub from branch **`Jan_to_Mar_2027_Support_N_Dev_Works`**. Open t
 **View of:** [`ticket-register-FY26-27-Q4.md`](ticket-register-FY26-27-Q4.md), [`ticket-register-2026-Q4.md`](ticket-register-2026-Q4.md), [`gate-0-cr-adjudication-2026-q4.md`](gate-0-cr-adjudication-2026-q4.md), [`cr-2026q4-r2r-hrms-planning-pack.md`](cr-2026q4-r2r-hrms-planning-pack.md), [`../architecture/README.md`](../architecture/README.md)  
 **History snapshot:** [`ats-work-tracker-kanban-2026-Q4.md`](ats-work-tracker-kanban-2026-Q4.md) (frozen; do not use for live status)  
 **Not:** a second ledger, Gate 0 closure, or implementation authorization  
-**Updated:** 2027-01-02 · **Refresh:** SR-FY2627Q4-045  
+**Updated:** 2027-01-02 · **Refresh:** SR-FY2627Q4-046  
 **Rule:** `.cursor/rules/ats-work-tracker-kanban.mdc`  
 **Default line:** `Jan_to_Mar_2027_Support_N_Dev_Works`
 
@@ -26,11 +26,11 @@ HRMS CR-001…028 stay **Proposed**. Gate 0 CR-030…035 stay **OPEN**. Implemen
 
 | Stream | Planning | Pipeline | Completed | Runtime impl in routing |
 | --- | ---: | ---: | ---: | ---: |
-| Current quarter (FY26-27 Q4 register) | 0 | 6 | 52 | **1** (CR-FY2627Q4-010) |
+| Current quarter (FY26-27 Q4 register) | 0 | 5 | 54 | **1** (CR-FY2627Q4-010) |
 | Leftover Oct–Dec product (CR-036) | 0 | 1 | 0 | **1** |
 | A — HRMS | 28 | 1 (PR #131 docs) | 2 | **0** |
 | B — ERP architecture / Gate 0 | 6 | 1 (PR #132 docs) | 10 | **0** |
-| **Total cards** | **34** | **9** | **64** | **2** |
+| **Total cards** | **34** | **8** | **66** | **2** |
 
 Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 
@@ -44,7 +44,6 @@ Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 | Blocked | SR-FY2627Q4-029 | Localhost test scorecard JOB360 link on LIVE DB | Register Blocked; login page HTTP 200; Admin session still needed |
 | In Progress | IR-FY2627Q4-001 | Restore J1 scorecard visibility after user name change | Register In Progress; LIVE `ats_erp` data restore; re-login required |
 | Blocked | SR-FY2627Q4-043 | Deploy Q4 working line ERP to UAT | Register Blocked; code published; UAT secrets still empty |
-| In Progress | SR-FY2627Q4-045 | Commit UAT catalog rule and sync Q4 line with origin | Register In Progress; no iTop |
 | Pipeline | PR #131 | Hire-to-retire / Gate 0 docs pack | Draft PR still open. Docs only; not HRMS implementation |
 | Pipeline | PR #132 | Authorization governance checkpoint | Draft PR still open. Docs only; Gate 0 stays OPEN |
 
@@ -77,7 +76,8 @@ Cancelled, listed separately: **1** (`SR-2026Q4-007`).
 | Completed | SR-FY2627Q4-042 | Sync Q4 working line with origin | Register Done; `origin` `a2ac851`; prompter declined iTop |
 | Pipeline | SR-FY2627Q4-043 | Deploy Q4 working line ERP to UAT | Register Blocked; code on UAT; secrets restore pending |
 | Completed | SR-FY2627Q4-044 | Keep UAT connections.config on atserp_uat | Register Done; UAT catalog `atserp_uat`; prompter declined iTop |
-| Pipeline | SR-FY2627Q4-045 | Commit UAT catalog rule and sync Q4 line with origin | Register In Progress |
+| Completed | SR-FY2627Q4-045 | Commit UAT catalog rule and sync Q4 line with origin | Register Done; `origin` `f388a1d` |
+| Completed | SR-FY2627Q4-046 | Commit SR-045 register and Kanban notes | Register Done; docs only; not pushed |
 
 ---
 
