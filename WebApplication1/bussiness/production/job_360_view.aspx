@@ -916,6 +916,12 @@
         </div>
     </div>
     <script type="text/javascript">
+        function showPNotify(title, text, type) {
+            new PNotify({
+                title: title, text: text, type: type, styling: 'bootstrap3', delay: 5000
+            });
+        }
+
         $(document).ready(function () {
             $('[title]').tooltip({
                 placement: 'bottom',
