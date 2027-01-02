@@ -10,6 +10,19 @@
 
 ---
 
+## Post-audit change — CR-FY2627Q4-010 (02-Jan-2027)
+
+HR backdate grants can create a JOBID whose `CreatedDate` is older than 3 days. V2 IN-Punch and OUT-Punch inboxes now use `JobInboxWindow`: default 3 days; if the creator has an active `tlb_Backdate_Exceptions` row with `Max_Backdate_Days` greater than 3, that day count is used. Creator, Active, and OUT `MasterStatusCode='3'` / `EntryExit='Entry'` stay. Permit inbox and hub KPI 3-day meanings stay. JOB360 Add Manpower stays available to Admin / Office Staff after the 3-day hop lockout.
+
+| Field | Value |
+|---|---|
+| **Change Request** | `CR-FY2627Q4-010` |
+| **Files changed** | `job_inpunch_v2.aspx.cs`, `job_outpunch_v2.aspx.cs`, `JobInboxWindow.cs`, `job_360_view.aspx`, `job_360_view.aspx.cs` |
+| **Inbox predicates changed** | V2 IN/OUT `CreatedDate` window only, and only for an active backdate exception |
+| **Unchanged** | Close & Send writes, approval predicates, permit inbox, dashboard KPI SQL, worker scan checks |
+
+---
+
 ## Post-audit fix — UAT-006 / UAT-021 (05-Sep-2026)
 
 Restore legacy-compatible IN-Punch eligibility for permit-required jobs. V2 no longer waits for `MasterStatusCode='3'` before listing a job on IN-Punch.
@@ -1003,7 +1016,7 @@ Workflow logs add/remove/complete/error. Disk + DB blob.
 Step 3: stage scans, batch-insert Entry attendance, heal job to Entry.
 
 ### Entry Conditions
-USERID+WORKMAN. Inbox: Active, 3 days, creator — **no `MasterStatusCode='3'` gate** (legacy parity as of UAT-006 / UAT-021). Method: `ActiveJOB_Checker()`. QueryString decoded JOB selected only if already in dropdown; `FormatException` from `DecodeJobID` is caught (UAT-048).
+USERID+WORKMAN. Inbox: Active, 3 days, creator — **no `MasterStatusCode='3'` gate** (legacy parity as of UAT-006 / UAT-021). CR-FY2627Q4-010: if the creator has an active `tlb_Backdate_Exceptions` row with `Max_Backdate_Days` greater than 3, `ActiveJOB_Checker()` uses that day count for `CreatedDate` only. Method: `ActiveJOB_Checker()`. QueryString decoded JOB selected only if already in dropdown; `FormatException` from `DecodeJobID` is caught (UAT-048).
 
 ### Inputs
 JOB, IN date/time, workman scan, GP override, V1-switch reason.
@@ -1051,7 +1064,7 @@ Workflow logs (scan reject, batch, GP, error, downgrade). NotificationQueue. No 
 Step 4: individual OUT, optional hard-delete, **last-OUT confirmation then legacy `UpdateJOBTable1()` close**.
 
 ### Entry Conditions
-USERID+WORKMAN. Inbox: Active, 3 days, creator, `MasterStatusCode='3'`, `EntryExit='Entry'`. Selection also requires `FinalUpldStatus='Yes'`. Methods: `ActiveJOB_Checker()`, `Pull_PermitStatus()`. QueryString Base64, must exist in dropdown; `FormatException` from `DecodeJobID` is caught (UAT-048).
+USERID+WORKMAN. Inbox: Active, 3 days, creator, `MasterStatusCode='3'`, `EntryExit='Entry'`. CR-FY2627Q4-010: the same backdate `CreatedDate` window as V2 IN-Punch. Selection also requires `FinalUpldStatus='Yes'`. Methods: `ActiveJOB_Checker()`, `Pull_PermitStatus()`. QueryString Base64, must exist in dropdown; `FormatException` from `DecodeJobID` is caught (UAT-048).
 
 ### Inputs
 OUT date (UI min = job date−1 day), time, lunch, code, OT.

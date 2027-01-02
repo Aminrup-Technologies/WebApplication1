@@ -58,6 +58,8 @@ CR-FY2627Q4-005: other transactional pages that write `tbl_jobs`, `tbl_attendanc
 
 CR-FY2627Q4-006: legacy JOB create and lifecycle URLs redirect to the `_v2.aspx` twins. `create_jobid.aspx`, `job_permitupload.aspx`, `job_inpunch.aspx`, `job_outpunch.aspx`, `jobs_and_manpower.aspx`, `manage_jobid.aspx`, and `view_jobdetails.aspx` no longer run the V1 workflow. Punch/permit redirects encode a raw `JOB…` id for the V2 Base64 contract. V2 “Switch to OLD Version” buttons are removed. Approval, JOB360, scorecard, and `swap_jobdate.aspx` stay.
 
+CR-FY2627Q4-010: V2 IN-Punch and OUT-Punch inbox `CreatedDate` windows stay 3 days by default. If the creator has an active `tlb_Backdate_Exceptions` row, the window becomes `Max_Backdate_Days` when that value is greater than 3. Creator and `JOBID_Status='Active'` stay. Permit inbox stays 3 days. Hub KPI 3-day meanings stay. JOB360 **Add Manpower** remains available to `JOB360_OVERRIDE` after the 3-day hop lockout, including backdated jobs that are not on the default IN-Punch inbox.
+
 ## Security
 
 - Session presence on pages; JOB360 chrome via `AuthorizationService.CanAccess(JOB360_OVERRIDE)` (Admin **or** Office Staff).
@@ -88,4 +90,5 @@ See audit UAT IDs (006, 021, 029, 040, 035, …). Cancel codes `'6'` / `'0'` dec
 | CR-FY2627Q4-004 | JOB360 Admin writes append lifecycle log rows for the Logs tab |
 | CR-FY2627Q4-005 | Other JOB-table writers append lifecycle log rows for the Logs tab |
 | CR-FY2627Q4-006 | Legacy JOB create/lifecycle URLs redirect to `_v2.aspx` |
+| CR-FY2627Q4-010 | HR backdate exception widens V2 IN/OUT inbox `CreatedDate`; JOB360 Add Manpower stays after 3-day lockout |
 | Roadmap | `JOBID_V2.2_ROADMAP.md` (label `jobid-v2.2`, not Security Foundation v2.2) |

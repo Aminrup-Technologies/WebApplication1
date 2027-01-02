@@ -301,7 +301,7 @@
                             <div style="display: flex; align-items: center;">
                                 <asp:LinkButton ID="btn_AddManpower" runat="server" CssClass="btn btn-success btn-sm mr-3" OnClick="btn_AddManpower_Click"
                                     Visible="false" CausesValidation="false"
-                                    ToolTip="Admin only: add a worker to this JOB attendance roster (including after approval).">
+                                    ToolTip="Admin / Office Staff: add a worker to this JOB attendance roster, including backdated jobs outside the 3-day IN-Punch inbox and after approval.">
                                     <i class="fa fa-user-plus"></i> Add Manpower
                                 </asp:LinkButton>
 

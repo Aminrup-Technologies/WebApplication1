@@ -112,6 +112,7 @@ Hub: [`modules/README.md`](modules/README.md). Cross-page notes: [`business/READ
 | [`tbl_job_approval_lock_audit`](database/tbl_job_approval_lock_audit.md) | Script contract; LIVE apply verified 2027-01-01 |
 | [`tbl_attendance`](database/tbl_attendance.md) | Present (call contract) |
 | [`tbl_jobspermit`](database/tbl_jobspermit.md) | Present (call contract) |
+| [`tlb_Backdate_Exceptions`](database/tlb_backdate_exceptions.md) | Present (call contract) |
 | [Geo catalogs](database/geo-catalog.md) | Present |
 | [Expense logs](database/tbl_expenselogs.md) | Present (call contract) |
 | [SP call contracts](database/stored-procedure-call-contracts.md) | Present |
